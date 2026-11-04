@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verilog · Electrónica Digital</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Lógica programable con Verilog en la DE1-SoC: todos los temas de las presentaciones en el orden del curso, con calculadoras, simuladores y enlaces a las vistas dobles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / En paralelo</p>
+        <h1>Lógica programable con Verilog</h1>
+        <p class="lead">Verilog avanza junto con la teoría: compuertas, conmutadores, memoria y máquinas de estados. Aquí está cada tema de las presentaciones, en el orden del curso, con enlaces a las vistas dobles donde ves el circuito, su código y la DE1-SoC al mismo tiempo.</p>
+        <nav class="toc" aria-label="Contenido">
+          <a href="#v00">00 La FPGA y la DE1-SoC</a><a href="#v01">01 Introducción y módulos</a><a href="#v02">02 Elementos básicos</a><a href="#v03">03 Operadores</a><a href="#v04">04 Niveles de abstracción</a><a href="#v05">05 Tipos de descripción</a><a href="#v06">06 Bancos de prueba</a><a href="#v07">07 Elementos de memoria</a><a href="#v08">08 Bloqueo y sin bloqueo</a><a href="#v09">09 Registros de desplazamiento</a><a href="#v10">10 Contadores</a><a href="#v11">11 Máquinas de estados</a><a href="#v12">12 Memoria RAM</a>
+        </nav>
+      </div>
+      <div class="side"><a class="slides-chip" href="presentaciones/v-diseno-digital-en-fpga-2024.pdf" target="_blank" rel="noopener"><b>Diseño digital en FPGA</b>Presentación general · PDF</a></div>
+    </div>
+  </section>
+
+  <!-- 00 -->
+  <section class="section" id="v00" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">00</span><h2>La FPGA y la DE1-SoC</h2></div>
+      <div class="slinks"><a href="presentaciones/v-diseno-digital-en-fpga-2024.pdf" target="_blank" rel="noopener">Diseño digital en FPGA</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>Una <b>FPGA</b> (Field Programmable Gate Array, matriz de compuertas programable en campo) es un chip formado por bloques funcionales unidos por una red de conexiones programables. Al configurar qué se conecta con qué, se forma el circuito digital que queremos; con otras conexiones, otro circuito. A eso se le llama <b>reconfigurar</b> la FPGA.</p>
+          <p>Tiene tres tipos de bloques: <b>bloques lógicos</b> (tablas de búsqueda o LUT, multiplexores y registros: implementan cualquier función booleana), <b>bloques de entrada y salida</b> (cada pin puede ser entrada, salida o bidireccional) e <b>interruptores programables</b> que los conectan. Las FPGA actuales traen además bloques de memoria RAM, multiplicadores y bloques DSP.</p>
+          <p>El circuito se escribe en un <b>HDL</b> (Verilog o VHDL). La herramienta lo convierte en un <b>bitstream</b>, la tira de bits que configura todas las conexiones y que se carga desde el exterior:</p>
+          <div class="vflow" aria-label="Flujo de diseño"><span>Código HDL</span><i>→</i><span>Síntesis</span><i>→</i><span>Lista de conexiones</span><i>→</i><span>Mapeo</span><i>→</i><span>Emplazado y enrutado</span><i>→</i><span>Bitstream</span></div>
+        </div>
+        <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th></th><th>Microcontrolador o microprocesador</th><th>FPGA</th></tr></thead><tbody>
+          <tr><td class="l"><b>El chip</b></td><td class="l" style="font-family:var(--body)">Ya está diseñado, con un número limitado de operaciones</td><td class="l" style="font-family:var(--body)">Está en blanco: tú diseñas el circuito</td></tr>
+          <tr><td class="l"><b>Se programa con</b></td><td class="l" style="font-family:var(--body)">Un lenguaje de programación (C, C++)</td><td class="l" style="font-family:var(--body)">Un lenguaje de descripción de hardware (Verilog, VHDL)</td></tr>
+          <tr><td class="l"><b>Controlas</b></td><td class="l" style="font-family:var(--body)">El software</td><td class="l" style="font-family:var(--body)">El hardware</td></tr>
+          <tr><td class="l"><b>Ejecución</b></td><td class="l" style="font-family:var(--body)">Instrucciones una tras otra</td><td class="l" style="font-family:var(--body)">Procesamiento en paralelo</td></tr>
+          <tr><td class="l"><b>A considerar</b></td><td class="l" style="font-family:var(--body)">Más barato y sencillo</td><td class="l" style="font-family:var(--body)">Más cara, usa más energía que un ASIC y es volátil: pierde la configuración al apagarse</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <h3 class="vsub">La tarjeta del curso</h3>
+      <div class="vt">
+        <div class="prose">
+          <p>Usamos la <b>DE1-SoC</b> de Terasic, con una FPGA Intel <b>Cyclone V 5CSEMA5F31C6</b>. Para las prácticas basta con sus interruptores, botones, LED y displays. Los botones y los displays trabajan con <b>lógica negada</b>: un botón vale 0 mientras lo presionas y un segmento se enciende con 0.</p>
+          <p>Cada vista doble del sitio tiene una pestaña <b>En la DE1-SoC</b> con el módulo de nivel superior, la tabla de pines y las líneas del archivo .qsf listas para copiar.</p>
+          <p><b>Programas que necesitas:</b> Intel Quartus Prime Lite Edition 18.1, ModelSim-Intel FPGA Edition, el soporte para dispositivos Cyclone V, la herramienta System Builder de Terasic (crea el proyecto con todos los pines) y el manual de usuario de la DE1-SoC.</p>
+          <ol style="font-size:15px;padding-left:20px;margin-top:6px"><li>Crea el proyecto con System Builder o con <b>File → New Project Wizard</b> y el dispositivo 5CSEMA5F31C6.</li><li>Agrega tu archivo .v y marca el módulo de nivel superior como <b>Top-Level Entity</b>.</li><li>Asigna los pines (Pin Planner o importando el .qsf).</li><li><b>Processing → Start Compilation</b>.</li><li><b>Tools → Programmer</b>, hardware <b>DE-SoC</b>, y programa el archivo .sof.</li></ol>
+        </div>
+        <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th>Señal</th><th>Qué es</th><th>Activo en</th><th>Pines</th></tr></thead><tbody id="pin-tb"></tbody></table>
+          <p style="font-size:13px;color:var(--muted);margin-top:6px">Pines de HEX2 a HEX5: en el manual de la DE1-SoC o en el archivo que genera System Builder.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="section" id="v01" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">01</span><h2>Introducción y módulos</h2></div>
+      <div class="slinks"><a href="presentaciones/v-00-introduccion-a-verilog.pdf" target="_blank" rel="noopener">Introducción a Verilog</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p><b>Verilog</b> es un lenguaje de descripción de hardware (HDL), como VHDL y SystemVerilog. No le dice a una computadora qué hacer paso a paso: describe cómo está conectado un circuito. Su sintaxis se parece a C, pero el software es <b>secuencial</b> y el hardware es <b>concurrente</b>: todas las partes del circuito trabajan al mismo tiempo, y el orden de las asignaciones no importa.</p>
+          <p>Todo diseño se organiza en <b>módulos</b>. Un módulo declara sus <b>puertos</b> (input, output o inout, con su rango si son vectores), sus señales internas y su descripción, y termina con <code class="mono">endmodule</code>.</p>
+          <p>La <b>jerarquía</b> se forma instanciando módulos dentro de otros. El módulo de más arriba es el <b>módulo principal</b> (Top-Level Entity en Quartus). Los puertos de una instancia se conectan por orden o por nombre.</p>
+          <div class="chips" id="pt-pick"><button type="button" data-k="and">Compuerta AND</button><button type="button" data-k="pt1">Puertos · sintaxis 1</button><button type="button" data-k="pt2">Puertos · sintaxis 2</button><button type="button" data-k="hier">Jerarquía</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="pt">Copiar</button><pre class="code" id="pt-code"></pre></div>
+      </div>
+      <div class="slinks rel"><a href="unidad3.html#vd-gates">Compuertas en la DE1-SoC</a></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="section" id="v02" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">02</span><h2>Elementos básicos</h2></div>
+      <div class="slinks"><a href="presentaciones/v-01-elementos-basicos.pdf" target="_blank" rel="noopener">Elementos básicos</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p><b>Números:</b> &lt;tamaño&gt;'&lt;base&gt;&lt;valor&gt;. El tamaño es el número de bits en decimal; si se omite, el número usa 32 bits. La base es 'b (binaria), 'o (octal), 'd (decimal) o 'h (hexadecimal). El guion bajo solo separa dígitos.</p>
+          <p>Cada bit tiene <b>cuatro valores</b> posibles: 0, 1, <b>x</b> (desconocido) y <b>z</b> (alta impedancia).</p>
+          <p><b>Comentarios:</b> // hasta el final de la línea, y /* … */ para varias líneas.</p>
+        </div>
+        <div class="demo" style="margin-top:0">
+          <div class="demo-head"><h3>¿Cómo se guarda este número?</h3><p>Escribe un número de Verilog o elige uno de la presentación.</p></div>
+          <div class="field"><label for="nm-in">Número</label><input id="nm-in" value="6'hCA" autocomplete="off" spellcheck="false"></div>
+          <div class="chips" id="nm-ex" style="margin-top:8px"></div>
+          <div class="answer" id="nm-out"></div>
+        </div>
+      </div>
+      <div class="vt" style="margin-top:20px">
+        <div class="prose">
+          <p><b>Tipos de datos:</b> &lt;tipo&gt; [&lt;MSB&gt;:&lt;LSB&gt;] &lt;nombre&gt;;. Sin rango, la variable es de un bit.</p>
+          <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th>Tipo</th><th>Qué representa</th></tr></thead><tbody>
+            <tr><td><b>wire</b></td><td class="l" style="font-family:var(--body)">Una conexión entre componentes (un nodo). No guarda nada; se asigna con assign o con la salida de una instancia.</td></tr>
+            <tr><td><b>reg</b></td><td class="l" style="font-family:var(--body)">Una variable que guarda su valor hasta que se le asigna otro. Se asigna dentro de always o initial.</td></tr>
+            <tr><td><b>integer</b></td><td class="l" style="font-family:var(--body)">Registro de 32 bits con signo. Útil para contadores de ciclos en los bancos de prueba.</td></tr>
+            <tr><td><b>real</b></td><td class="l" style="font-family:var(--body)">Número en punto flotante. Solo para simulación.</td></tr>
+            <tr><td><b>time</b></td><td class="l" style="font-family:var(--body)">Registro sin signo de 64 bits para guardar tiempos de simulación.</td></tr>
+          </tbody></table></div>
+          <p style="margin-top:10px">Un <b>wire</b> también sirve para nombrar los cables internos de un circuito, como las salidas de las AND en el multiplexor 2 a 1.</p>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="dt">Copiar</button><pre class="code" id="dt-code"></pre><div class="chips" id="dt-pick" style="margin-top:8px"><button type="button" data-k="dtypes">Declaraciones</button><button type="button" data-k="mux2wire">Mux 2 a 1 con wire</button></div></div>
+      </div>
+      <div class="slinks rel"><a href="unidad4.html#vd-mux2">Multiplexor 2 a 1: circuito, código y tarjeta</a></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="section" id="v03" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">03</span><h2>Operadores</h2></div>
+      <div class="slinks"><a href="presentaciones/v-01-elementos-basicos.pdf" target="_blank" rel="noopener">Elementos básicos y operadores</a></div>
+      <div class="prose" style="max-width:80ch">
+        <p>Siete grupos: lógica de bit, aritméticos, igualdad, relacionales, lógicos, reducción y otros (desplazamiento, concatenación, repetición y condicional). Los de bit y aritméticos devuelven un vector; igualdad, relacionales, lógicos y reducción devuelven un solo bit.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Calculadora de operadores</h3><p>a y b son vectores de 4 bits: <span class="mono">reg [3:0] a, b;</span>. Cambia sus bits y mira todos los resultados.</p></div>
+        <div class="inrow"><div><span class="tlabel">a</span><div class="toggles" id="op-a"></div></div><div><span class="tlabel">b</span><div class="toggles" id="op-b"></div></div></div>
+        <div class="tablewrap" style="margin-top:12px"><table class="tt" id="op-tt" style="border:1px solid var(--line)"></table></div>
+      </div>
+      <div class="note"><b>Para no equivocarse.</b> ~&amp; y ~| solo existen como operadores de reducción (~&amp;a); la NAND de dos vectores se escribe ~(a &amp; b). La XNOR sí existe entre dos vectores: a ~^ b. === y !== también comparan x y z, así que solo tienen sentido en simulación. &gt;&gt;&gt; desplaza a la derecha copiando el bit de signo cuando el operando es signed; con vectores sin signo es igual que &gt;&gt;. En la repetición, la copia va entre sus propias llaves: {{3{1'b0}}, a}.</div>
+      <div class="slinks rel" style="margin-top:14px"><a href="unidad4.html#vd-cmp">Relacionales: comparador de 4 bits</a><a href="unidad4.html#vd-add">Suma y concatenación: sumador de 4 bits</a><a href="unidad4.html#vd-mux4">?: en el multiplexor 4 a 1</a></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="section" id="v04" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">04</span><h2>Niveles de abstracción</h2></div>
+      <div class="slinks"><a href="presentaciones/v-02-niveles-de-abstraccion.pdf" target="_blank" rel="noopener">Niveles de abstracción</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>El mismo circuito se puede describir con más o menos detalle. De menor a mayor abstracción:</p>
+          <p><b>Transistor:</b> se describen los transistores pmos y nmos. <b>Compuerta lógica:</b> se instancian compuertas primitivas (and, or, not). <b>Flujo de datos:</b> ecuaciones con <code class="mono">assign</code>. <b>Comportamiento:</b> se describe qué hace el circuito con <code class="mono">always</code>, if y case; la herramienta de síntesis decide las compuertas.</p>
+          <div class="chips" id="lv-pick"><button type="button" data-k="lv_tr">Transistor</button><button type="button" data-k="lv_gate">Compuerta</button><button type="button" data-k="lv_df">Flujo de datos</button><button type="button" data-k="lv_beh">Comportamiento</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="lv">Copiar</button><pre class="code" id="lv-code"></pre></div>
+      </div>
+      <div class="slinks rel"><a href="unidad3.html#vd-gates">Compuerta y flujo de datos: las compuertas</a><a href="unidad4.html#vd-mux2">Comportamiento: mux 2 a 1</a></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="section" id="v05" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">05</span><h2>Tipos de descripción</h2></div>
+      <div class="slinks"><a href="presentaciones/v-03-tipos-de-descripcion.pdf" target="_blank" rel="noopener">Tipos de descripción</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p><b>Funcional:</b> asignaciones continuas con <code class="mono">assign</code> para circuitos combinacionales; todas se ejecutan de forma concurrente.</p>
+          <p><b>Estructural:</b> el diseño se arma <b>instanciando</b> módulos ya definidos o compuertas primitivas, y conectándolos con cables. La conexión puede ser explícita, <span class="mono">.puerto(señal)</span>, o posicional, en el orden de los puertos.</p>
+          <p><b>Procedimental:</b> descripción algorítmica con estructuras de control dentro de procesos. Cada proceso se ejecuta en orden por dentro, pero todos los procesos corren en paralelo.</p>
+          <p>Aquí está el multiplexor 4 a 1 de la clase escrito de todas las formas de la presentación:</p>
+          <div class="chips" id="ds-pick"><button type="button" data-k="m4_gate">Nivel compuerta</button><button type="button" data-k="m4_func">Funcional</button><button type="button" data-k="m4_struct">Estructural</button><button type="button" data-k="m4_case">case</button><button type="button" data-k="m4_if">if-else</button><button type="button" data-k="m4_cond">?:</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="ds">Copiar</button><pre class="code" id="ds-code"></pre></div>
+      </div>
+      <div class="vt" style="margin-top:20px">
+        <div class="prose">
+          <p><b>Procesos initial y always.</b> <code class="mono">initial</code> se ejecuta una sola vez al empezar la simulación y no es sintetizable: se usa en los bancos de prueba. <code class="mono">always</code> se repite continuamente y sí es sintetizable; se dispara con los eventos de su <b>lista de sensibilidad</b>.</p>
+          <p>Toda variable que se asigna dentro de un always debe ser <b>reg</b>. En un <b>case</b> que no cubre todos los valores se usa <b>default</b>; con varias sentencias en una rama se agrupan en begin-end. La <b>expresión condicional</b> elige entre dos opciones, y anidada, entre cuatro.</p>
+          <div class="chips" id="pr-pick"><button type="button" data-k="pr_init">initial</button><button type="button" data-k="pr_alw">always</button><button type="button" data-k="pr_case">Sintaxis de case</button><button type="button" data-k="pr_if">Sintaxis de if-else</button><button type="button" data-k="pr_cond">Sintaxis de ?:</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="pr">Copiar</button><pre class="code" id="pr-code"></pre></div>
+      </div>
+      <div class="slinks rel"><a href="unidad4.html#vd-mux4">Las seis formas del mux 4 a 1, con su circuito</a><a href="unidad3.html#vd-votador">Procedimental contra funcional: el votador</a><a href="unidad4.html#vd-dec7">case: decodificador a 7 segmentos</a></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="section" id="v06" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">06</span><h2>Bancos de prueba</h2></div>
+      <div class="slinks"><a href="presentaciones/v-04-bancos-de-prueba.pdf" target="_blank" rel="noopener">Bancos de prueba</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>Un <b>banco de pruebas</b> (testbench) automatiza la simulación: es un módulo sin puertos que instancia el diseño bajo prueba, genera sus estímulos y observa sus salidas. Las entradas del diseño se declaran como <code class="mono">reg</code> (guardan el valor que les pones) y las salidas como <code class="mono">wire</code>.</p>
+          <p><code class="mono">initial</code> inicia la descripción, <code class="mono">#10</code> espera 10 unidades de tiempo y <code class="mono">$monitor</code> imprime cada vez que cambia una de sus señales.</p>
+          <div class="chips" id="tb-pick"><button type="button" data-k="and">AND</button><button type="button" data-k="or">OR</button><button type="button" data-k="xor">XOR</button><button type="button" data-k="nand">NAND</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="tb">Copiar</button><pre class="code" id="tb-code"></pre></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Resultado de la simulación</h3><p>Lo que verías en ModelSim al correr este banco de pruebas.</p></div>
+        <div class="twocol" style="gap:16px">
+          <div class="codes" id="tb-log" style="max-height:none;margin-top:0"></div>
+          <div class="wavebox" id="tb-wave" style="margin-top:0"></div>
+        </div>
+      </div>
+      <div class="vt" style="margin-top:20px">
+        <div class="prose">
+          <p><b>Tareas del sistema</b> más usadas:</p>
+          <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th>Tarea</th><th>Qué hace</th></tr></thead><tbody>
+            <tr><td><b>$monitor</b></td><td class="l" style="font-family:var(--body)">Imprime cada vez que cambia una de sus señales.</td></tr>
+            <tr><td><b>$display</b></td><td class="l" style="font-family:var(--body)">Imprime una vez, en el momento en que se ejecuta.</td></tr>
+            <tr><td><b>$strobe</b></td><td class="l" style="font-family:var(--body)">Imprime al final del paso de tiempo, cuando ya se hicieron las asignaciones sin bloqueo.</td></tr>
+            <tr><td><b>$time</b></td><td class="l" style="font-family:var(--body)">El tiempo actual de simulación.</td></tr>
+            <tr><td><b>$random</b></td><td class="l" style="font-family:var(--body)">Un número al azar de 32 bits; se trunca al ancho de la variable.</td></tr>
+            <tr><td><b>$stop</b> · <b>$finish</b></td><td class="l" style="font-family:var(--body)">Pausa la simulación · la termina.</td></tr>
+          </tbody></table></div>
+          <p style="margin-top:10px">Formatos: %b binario, %d decimal, %h hexadecimal, %0t tiempo; %0d quita los espacios.</p>
+          <div class="chips" id="tp-pick"><button type="button" data-k="tp_loop">Todas las combinaciones (for)</button><button type="button" data-k="tp_clk">Reloj y reinicio</button><button type="button" data-k="tp_self">Autocomprobación</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="tp">Copiar</button><pre class="code" id="tp-code"></pre></div>
+      </div>
+      <p class="note">Cada vista doble del sitio tiene una pestaña <b>Banco de pruebas</b> con el testbench de ese circuito y otra de <b>Simulación</b> con la consola y el diagrama de tiempos que da.</p>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="section" id="v07" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">07</span><h2>Elementos de memoria</h2></div>
+      <div class="slinks"><a href="presentaciones/v-05-elementos-de-memoria.pdf" target="_blank" rel="noopener">Elementos de memoria</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>La diferencia entre un latch y un flip-flop está en la <b>lista de sensibilidad</b>. El latch reacciona a niveles: <span class="mono">always @(D, LD, RST)</span>. El flip-flop reacciona a flancos: <span class="mono">always @(negedge RST, posedge CLK)</span>, y con <span class="mono">negedge CLK</span> cambia en el flanco descendente.</p>
+          <p>Un <b>registro</b> es el mismo flip-flop con vectores. Con <code class="mono">parameter</code> el ancho se define en un solo lugar y se cambia al instanciar: <span class="mono">ffd #(.n(4)) U0 (...)</span>.</p>
+          <div class="chips" id="mm-pick"><button type="button" data-k="ld">Latch D</button><button type="button" data-k="ffd">Flip-flop D</button><button type="button" data-k="regn">Registro de n bits</button><button type="button" data-k="par">parameter</button><button type="button" data-k="cat">Concatenación y repetición</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="mm">Copiar</button><pre class="code" id="mm-code"></pre></div>
+      </div>
+      <div class="slinks rel"><a href="unidad5.html#vd-latch">Latch D en la DE1-SoC</a><a href="unidad5.html#vd-ffd">Flip-flop D</a><a href="unidad5.html#vd-reg">Registro de 8 bits</a><a href="unidad5.html#flipflops">Latch contra flip-flop en el tiempo</a></div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="section" id="v08" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">08</span><h2>Bloqueo y sin bloqueo</h2></div>
+      <div class="slinks"><a href="presentaciones/v-06-bloqueo-o-sin-bloqueo.pdf" target="_blank" rel="noopener">Bloqueo o sin bloqueo</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>RHS es el lado derecho de una asignación y LHS el izquierdo.</p>
+          <p><b>Con bloqueo (=):</b> un solo paso. Evalúa el RHS y actualiza el LHS sin que otra sentencia lo interrumpa; “bloquea” a las siguientes hasta terminar.</p>
+          <p><b>Sin bloqueo (&lt;=):</b> dos pasos. Evalúa todos los RHS al comienzo del paso de tiempo y actualiza los LHS al final. Solo se usa dentro de always o initial, nunca en un assign.</p>
+          <p>Una <b>condición de carrera</b> ocurre cuando dos sentencias del mismo paso de tiempo dan resultados distintos según el orden en que el simulador las ejecute. Si no sigues las reglas, la síntesis puede salir bien pero la simulación no coincidir con el circuito.</p>
+          <div class="chips" id="bx-pick"><button type="button" data-k="bk">= contra &lt;=</button><button type="button" data-k="bk_race">Carrera</button><button type="button" data-k="bk_strobe">$display contra $strobe</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="bx">Copiar</button><pre class="code" id="bk-code"></pre></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Mismo código, distinto circuito</h3><p>Cambia a en cada ciclo y da flancos de reloj. Con &lt;= se forma una cadena de dos flip-flops; con =, c recibe a en el mismo flanco.</p></div>
+        <div class="inrow"><div class="tg"><small>a</small><button type="button" id="bk-a" aria-pressed="true">1</button></div><button type="button" class="btn primary" id="bk-clk">Flanco ↑</button><button type="button" class="btn" id="bk-rst">Reiniciar</button></div>
+        <div class="twocol" style="gap:16px">
+          <div><p class="tlabel" style="margin-top:12px">Sin bloqueo · b &lt;= a; c &lt;= b;</p><div class="wavebox" id="bk-w1"></div></div>
+          <div><p class="tlabel" style="margin-top:12px">Con bloqueo · b = a; c = b;</p><div class="wavebox" id="bk-w2"></div></div>
+        </div>
+      </div>
+      <h3 class="vsub">Las ocho reglas</h3>
+      <ol class="rules">
+        <li>Lógica secuencial: asignaciones sin bloqueo (&lt;=).</li>
+        <li>Latches: sin bloqueo (&lt;=).</li>
+        <li>Lógica combinacional en un always: con bloqueo (=).</li>
+        <li>Lógica secuencial y combinacional en el mismo always: sin bloqueo (&lt;=).</li>
+        <li>No mezcles = y &lt;= en el mismo bloque always.</li>
+        <li>No asignes la misma variable desde más de un bloque always.</li>
+        <li>Usa $strobe para mostrar valores asignados con &lt;=.</li>
+        <li>No hagas asignaciones con retardos de #0.</li>
+      </ol>
+      <div class="slinks rel"><a href="unidad5.html#vd-shift">&lt;= en un registro de desplazamiento</a><a href="unidad6.html#vd-mealy">= y &lt;= en una FSM</a></div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="section" id="v09" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">09</span><h2>Registros de desplazamiento</h2></div>
+      <div class="slinks"><a href="presentaciones/v-07-registros-especiales.pdf" target="_blank" rel="noopener">Registros especiales</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>Los flip-flops forman una cadena: en cada flanco, cada uno toma el valor del vecino y los bits avanzan un lugar. Con cuatro asignaciones sin bloqueo (ff1 &lt;= ff0; ff2 &lt;= ff1; …) o en una sola línea con concatenación:</p>
+          <div class="mb">Izquierda: ff &lt;= {ff[n-2:0], shift_in}; &nbsp;salida ff[n-1]<br>Derecha: &nbsp;&nbsp;ff &lt;= {shift_in, ff[n-1:1]}; salida ff[0]</div>
+          <p style="margin-top:10px">Otra forma usa los operadores de desplazamiento, pero hay que meter el dato nuevo en la misma asignación, <span class="mono">ff &lt;= (ff &lt;&lt; 1) | shift_in;</span>. Si se escribe <span class="mono">ff[0] &lt;= shift_in;</span> y luego <span class="mono">ff &lt;= ff &lt;&lt; 1;</span>, la segunda asignación gana y el dato se pierde.</p>
+          <div class="segc" id="sh-dir" style="margin-top:12px"><button type="button" data-d="L" aria-pressed="true">A la izquierda</button><button type="button" data-d="R" aria-pressed="false">A la derecha</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="sh">Copiar</button><pre class="code" id="sh-code"></pre></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Registro de desplazamiento de 4 bits</h3><p>Pon un valor en shift_in y da flancos. Mira cómo el bit entra por un extremo y sale por el otro cuatro ciclos después.</p></div>
+        <div class="inrow"><div class="tg"><small>shift_in</small><button type="button" id="sh-in" aria-pressed="true">1</button></div><button type="button" class="btn primary" id="sh-clk">Flanco ↑</button><button type="button" class="btn" id="sh-rst">resetn</button><div><span class="tlabel">ff[3] … ff[0]</span><div class="toggles" id="sh-ff"></div></div></div>
+        <div class="wavebox" id="sh-wave"></div>
+      </div>
+      <div class="slinks rel"><a href="unidad5.html#vd-shift">Las cuatro versiones con su circuito y la DE1-SoC</a></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="section" id="v10" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">10</span><h2>Contadores</h2></div>
+      <div class="slinks"><a href="presentaciones/v-08-contadores.pdf" target="_blank" rel="noopener">Contadores</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>Un contador se puede diseñar con su diagrama de estados y flip-flops, pero cuando es grande conviene describirlo como <b>estructura digital</b>: un registro guarda la cuenta y lógica combinacional calcula el valor siguiente. La presentación tiene cuatro: creciente, decreciente, creciente-decreciente y módulo N.</p>
+          <p>El contador <b>módulo N</b> regresa a 0 al llegar a N − 1; con <code class="mono">parameter</code> se eligen N y el ancho.</p>
+          <div class="inrow" style="margin-top:6px">
+            <div class="field" style="max-width:120px"><label for="cn-n">N</label><input id="cn-n" type="number" min="2" max="64" value="10"></div>
+            <div><span class="tlabel">Sentido</span><div class="segc" id="cn-dir"><button type="button" data-d="up" aria-pressed="true">Creciente</button><button type="button" data-d="down" aria-pressed="false">Decreciente</button></div></div>
+          </div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="cn">Copiar</button><pre class="code" id="cn-code"></pre></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Contador módulo N</h3><p>Da flancos de reloj y observa cuándo regresa al inicio.</p></div>
+        <div class="inrow"><button type="button" class="btn primary" id="cn-clk">Flanco ↑</button><button type="button" class="btn" id="cn-run">Contar solo</button><button type="button" class="btn" id="cn-rst">resetn</button><div class="answer" id="cn-q" style="margin-top:0;flex:1 1 200px"></div></div>
+        <div class="wavebox" id="cn-wave"></div>
+      </div>
+      <div class="slinks rel"><a href="unidad5.html#vd-count">Los cuatro contadores con LEDR y HEX0</a></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="section" id="v11" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">11</span><h2>Máquinas de estados</h2></div>
+      <div class="slinks"><a href="presentaciones/v-09-maquinas-de-estados-finitos.pdf" target="_blank" rel="noopener">Máquinas de estados finitos</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>Un circuito secuencial síncrono con un número finito de estados es una <b>FSM</b>. En una <b>Mealy</b> el estado siguiente y las salidas dependen de las entradas y del estado presente. En una <b>Moore</b> las salidas dependen solo del estado presente.</p>
+          <p>En Verilog se escribe con <b>dos bloques always</b>: uno combinacional, con un <code class="mono">case</code> sobre el estado, que calcula el estado siguiente y la salida (con =), y uno secuencial que guarda el estado en cada flanco y lo reinicia con rstN (con &lt;=).</p>
+          <p>El <a href="unidad6.html#diseno">diseñador de detectores de la Unidad 6</a> genera este código para cualquier secuencia de 2 a 4 bits, tipo Moore o Mealy, con o sin traslape.</p>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="fsm">Copiar</button><pre class="code" data-code="fsm"></pre></div>
+      </div>
+      <div class="slinks rel"><a href="unidad6.html#vd-mealy">Mealy: detector de 100 de la presentación</a><a href="unidad6.html#vd-moore">Moore: máquina expendedora</a></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="section" id="v12" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">12</span><h2>Memoria RAM</h2></div>
+      <div class="slinks"><a href="presentaciones/v-10-memoria-ram-verilog.pdf" target="_blank" rel="noopener">Memoria RAM</a></div>
+      <div class="vt">
+        <div class="prose">
+          <p>En una RAM se puede leer y escribir. Se especifica como <b>M × N</b>: M direcciones de N bits. Tiene un bus de datos de entrada, un bus de direcciones de <b>A</b> bits con 2<sup>A</sup> = M, una señal de escritura (we), un reloj y una salida de datos.</p>
+          <p>En una FPGA hay dos formas de hacerla. La <b>memoria distribuida</b> se arma con los elementos lógicos y se puede leer de forma síncrona o asíncrona. La <b>memoria de bloque</b> usa bloques dedicados, no gasta lógica, y se lee de forma síncrona: el dato sale en el siguiente ciclo de reloj.</p>
+          <div class="inrow" style="margin-top:8px"><div class="field" style="max-width:120px"><label for="rc-m">M (direcciones)</label><input id="rc-m" type="number" min="2" max="65536" value="32"></div><div class="field" style="max-width:120px"><label for="rc-n">N (bits)</label><input id="rc-n" type="number" min="1" max="64" value="8"></div><div class="answer" id="rc-out" style="margin-top:0;flex:1 1 200px"></div></div>
+        </div>
+        <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th>we</th><th>clk</th><th>Evento</th></tr></thead><tbody>
+          <tr><td>0</td><td>0</td><td class="l" style="font-family:var(--body)">No se cargan datos</td></tr><tr><td>0</td><td>1</td><td class="l" style="font-family:var(--body)">No se cargan datos</td></tr><tr><td>1</td><td>0</td><td class="l" style="font-family:var(--body)">No se cargan datos</td></tr><tr><td>1</td><td>↑</td><td class="l" style="font-family:var(--body)"><b>Se cargan los datos</b> en mem[addr]</td></tr>
+        </tbody></table>
+          <p style="font-size:14px;margin-top:10px"><b>Al escribir y leer la misma dirección</b>, según lo que muestra la salida:</p>
+          <ul style="font-size:14px;padding-left:20px"><li><b>Primero lectura:</b> el dato que estaba guardado.</li><li><b>Primero escritura:</b> el dato que se está escribiendo.</li><li><b>Sin cambio:</b> la salida no cambia mientras se escribe.</li></ul>
+        </div>
+      </div>
+      <div class="vt" style="margin-top:20px">
+        <div class="prose">
+          <p><b>En la DE1-SoC.</b> La Cyclone V tiene bloques de memoria <b>M10K</b> (10 Kbits cada uno) y <b>MLAB</b> (memoria distribuida de 640 bits); en total la tarjeta ofrece 4,450 Kbits de memoria embebida. Quartus elige el recurso según cómo esté escrito el código:</p>
+          <ul style="font-size:15px;padding-left:20px"><li>Con <b>lectura síncrona</b> (el dato de salida se guarda en un registro) Quartus puede usar bloques M10K.</li><li>Con <b>lectura asíncrona</b> no puede usar M10K: la arma con MLAB o con registros y lógica.</li><li>Si un reset borra toda la memoria, o se escribe en más direcciones a la vez, deja de reconocerla como RAM y gasta muchos registros.</li></ul>
+          <p>Revisa en el reporte de compilación cuántos bits de memoria de bloque usó tu diseño.</p>
+          <div class="chips" id="ram-pick"><button type="button" data-k="ram">Lectura asíncrona</button><button type="button" data-k="ram_rf">Síncrona · primero lectura</button><button type="button" data-k="ram_wf">Síncrona · primero escritura</button><button type="button" data-k="ram_nc">Síncrona · sin cambio</button></div>
+        </div>
+        <div class="codewrap"><button type="button" class="copy" data-copy="rm">Copiar</button><pre class="code" id="ram-code"></pre></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>RAM de 8 × 4</h3><p>Elige una dirección y un dato. Con we = 1, el flanco escribe; la lectura es asíncrona, como en la memoria distribuida.</p></div>
+        <div class="inrow">
+          <div><span class="tlabel">addr</span><div class="toggles" id="rm-a"></div></div>
+          <div><span class="tlabel">data_in</span><div class="toggles" id="rm-d"></div></div>
+          <div class="tg"><small>we</small><button type="button" id="rm-we" aria-pressed="true">1</button></div>
+          <button type="button" class="btn primary" id="rm-clk">Flanco ↑</button>
+          <div class="answer" id="rm-out" style="margin-top:0;flex:1 1 160px"></div>
+        </div>
+        <div class="tablewrap" style="margin-top:12px"><table class="tt" id="rm-tt" style="border:1px solid var(--line);max-width:520px"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="index.html#temario"><small>Volver</small><b>Temario completo</b></a>
+        <a href="unidad6.html"><small>Unidad 6</small><b>Máquinas de estados finitos</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+function binN(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+var CODE={};
+CODE.and=`// Compuerta AND: primer módulo
+module compuerta_and(a, b, s);
+  input a, b;      // entradas
+  output s;        // salida
+  assign s = a & b;
+endmodule`;
+CODE.mux2wire=`// Multiplexor 2 a 1 con cables internos
+module mux2a1(a, b, s, y);
+  input a, b, s;
+  output y;
+  wire n0, n1;     // cables internos
+
+  assign n0 = a & ~s;
+  assign n1 = b & s;
+  assign y  = n0 | n1;   // y = a s' + b s
+endmodule`;
+CODE.lv_tr=`// Nivel de transistor: inversor CMOS
+module inverter(IN, OUT);
+  input IN;
+  output OUT;
+  supply0 VSS;
+  supply1 VDD;
+  pmos P1(OUT, VDD, IN);
+  nmos N1(OUT, VSS, IN);
+endmodule`;
+CODE.lv_gate=`// Nivel de compuerta lógica: primitivas
+module compuertas(A, B, Y1, Y2, Y3);
+  input A, B;
+  output Y1, Y2, Y3;
+  and A1 (Y1, A, B);
+  or  O1 (Y2, A, B);
+  not N1 (Y3, A);
+endmodule`;
+CODE.lv_df=`// Nivel de flujo de datos: ecuación
+module compuertaXOR(A, B, Y);
+  input A, B;
+  output Y;
+  assign Y = (~A & B) | (A & ~B);
+endmodule`;
+CODE.lv_beh=`// Nivel de comportamiento: qué hace, no cómo
+module mux2a1(opcion1, opcion2, selector, salida);
+  input opcion1, opcion2, selector;
+  output salida;
+  reg salida;
+
+  always @(opcion1, opcion2, selector)
+  begin
+    if (selector)
+      salida = opcion2;
+    else
+      salida = opcion1;
+  end
+endmodule`;
+CODE.m4_func=`// Funcional: y = s1's0'a + s1's0b + s1s0'c + s1s0d
+module Mux4a1(a, b, c, d, s, y);
+  input a, b, c, d;
+  input [1:0] s;     // vector de 2 bits
+  output y;
+  assign y = (a & ~s[1] & ~s[0]) | (b & ~s[1] & s[0])
+           | (c &  s[1] & ~s[0]) | (d &  s[1] & s[0]);
+endmodule`;
+CODE.m4_struct=`// Estructural: tres mux 2 a 1 instanciados
+module Mux4a1(a, b, c, d, s, y);
+  input a, b, c, d;
+  input [1:0] s;
+  output y;
+  wire m0, m1;
+
+  // Instanciación explícita: .puerto(señal)
+  mux2a1 U0 (.a(a), .b(b), .s(s[0]), .y(m0));
+  mux2a1 U1 (.a(c), .b(d), .s(s[0]), .y(m1));
+  // Instanciación posicional: en el orden de los puertos
+  mux2a1 U2 (m0, m1, s[1], y);
+endmodule`;
+CODE.m4_case=`// Procedimental con case
+module Mux4a1(a, b, c, d, s, y);
+  input a, b, c, d;
+  input [1:0] s;
+  output reg y;
+
+  always @(a, b, c, d, s)
+  begin
+    case (s)
+      2'b00: y = a;
+      2'b01: y = b;
+      2'b10: y = c;
+      default: y = d;
+    endcase
+  end
+endmodule`;
+CODE.m4_if=`// Procedimental con if-else
+module Mux4a1(a, b, c, d, s, y);
+  input a, b, c, d;
+  input [1:0] s;
+  output reg y;
+
+  always @(a, b, c, d, s)
+  begin
+    if (s == 2'b00)      y = a;
+    else if (s == 2'b01) y = b;
+    else if (s == 2'b10) y = c;
+    else                 y = d;
+  end
+endmodule`;
+CODE.m4_cond=`// Expresión condicional ?:
+module Mux4a1(a, b, c, d, s, y);
+  input a, b, c, d;
+  input [1:0] s;
+  output y;
+  assign y = s[1] ? (s[0] ? d : c) : (s[0] ? b : a);
+endmodule`;
+CODE.ld=`// Latch D activo en nivel alto con reset negado
+module ld(RST, LD, D, Q);
+  input RST, LD, D;
+  output Q;
+  reg Q;
+
+  always @(D, LD, RST)
+  begin
+    if (RST == 0)
+      Q <= 1'b0;
+    else if (LD == 1)
+      Q <= D;
+  end
+endmodule`;
+CODE.ffd=`// Flip-flop D activo en flanco ascendente de reloj
+module ffd(RST, CLK, D, Q);
+  input RST, CLK, D;
+  output Q;
+  reg Q;
+
+  always @(negedge RST, posedge CLK)
+  begin
+    if (RST == 0)
+      Q <= 1'b0;
+    else
+      Q <= D;
+  end
+endmodule`;
+CODE.regn=`// Registro de n bits con parameter
+module registro #(parameter n = 8) (RST, CLK, D, Q);
+  input RST, CLK;
+  input [n-1:0] D;
+  output reg [n-1:0] Q;
+
+  always @(negedge RST, posedge CLK)
+  begin
+    if (RST == 0)
+      Q <= {n{1'b0}};   // repetición: n ceros
+    else
+      Q <= D;
+  end
+endmodule
+
+// Uso: registro #(.n(16)) R1 (rst, clk, dato, salida);`;
+CODE.bk=`always @(posedge clk)   // sin bloqueo
+begin
+  b <= a;
+  c <= b;   // usa el valor ANTERIOR de b
+end
+
+always @(posedge clk)   // con bloqueo
+begin
+  b = a;
+  c = b;    // usa el valor NUEVO de b: c = a
+end`;
+CODE.fsm=`// FSM Mealy: detector de 101 con traslape
+module FSMMealy (
+  input clk, rstN, x,
+  output reg z
+);
+reg [1:0] state, stateNext;
+
+always @(state, x)          // combinacional
+begin
+  case (state)
+    2'b00: begin
+      z = 1'b0;
+      if (x) stateNext = 2'b01;
+      else   stateNext = 2'b00;
+    end
+    2'b01: begin
+      z = 1'b0;
+      if (x) stateNext = 2'b01;
+      else   stateNext = 2'b10;
+    end
+    default: begin          // 2'b10
+      if (x) begin
+        z = 1'b1;
+        stateNext = 2'b01;
+      end
+      else begin
+        z = 1'b0;
+        stateNext = 2'b00;
+      end
+    end
+  endcase
+end
+
+always @(posedge clk or negedge rstN)   // secuencial
+begin
+  if (!rstN)
+    state <= 2'b00;
+  else
+    state <= stateNext;
+end
+endmodule`;
+CODE.ram=`// RAM de M x N: escritura síncrona, lectura asíncrona
+module ram #(parameter A = 3, N = 4) (
+  input clk, we,
+  input  [A-1:0] addr,
+  input  [N-1:0] data_in,
+  output [N-1:0] data_out
+);
+  reg [N-1:0] mem [0:(1<<A)-1];   // 2^A palabras de N bits
+
+  always @(posedge clk)
+  begin
+    if (we)
+      mem[addr] <= data_in;
+  end
+
+  assign data_out = mem[addr];
+endmodule`;
+function shCode(d){
+  return d==='L'?`// Registro de desplazamiento a la izquierda
+// entrada y salida en serie, reset asíncrono negado
+module shiftregister #(parameter n = 4) (
+  input clock, resetn, shift_in,
+  output shift_out
+);
+  reg [n-1:0] ff;
+
+  always @(posedge clock, negedge resetn)
+  begin
+    if (~resetn)
+      ff <= 0;
+    else
+      ff <= {ff[n-2:0], shift_in};
+  end
+
+  assign shift_out = ff[n-1];
+endmodule`:`// Registro de desplazamiento a la derecha
+// entrada y salida en serie, reset asíncrono negado
+module shiftregister #(parameter n = 4) (
+  input clock, resetn, shift_in,
+  output shift_out
+);
+  reg [n-1:0] ff;
+
+  always @(posedge clock, negedge resetn)
+  begin
+    if (~resetn)
+      ff <= 0;
+    else
+      ff <= {shift_in, ff[n-1:1]};
+  end
+
+  assign shift_out = ff[0];
+endmodule`;}
+function cnCode(N,dir){
+  var W=Math.max(1,Math.ceil(Math.log2(N)));
+  return `// Contador módulo N ${dir==='up'?'creciente':'decreciente'}
+module counter_module_N
+  #(parameter N = ${N},
+    parameter WIDTH = ${W})
+  (input clk, resetn,
+   output reg [WIDTH-1:0] Q);
+
+  always @(posedge clk, negedge resetn)
+  begin
+    if (~resetn)
+      Q <= ${dir==='up'?'0':'N - 1'};
+    else if (Q == ${dir==='up'?'N - 1':'0'})
+      Q <= ${dir==='up'?'0':'N - 1'};
+    else
+      Q <= Q ${dir==='up'?'+':'-'} 1;
+  end
+endmodule`;}
+var TBG={and:['&','compuerta_and','AND'],or:['|','compuerta_or','OR'],xor:['^','compuerta_xor','XOR'],nand:['~&','compuerta_nand','NAND']};
+function tbCode(k){var g=TBG[k],ex=k==='nand'?'~(a & b)':'a '+g[0]+' b';return `module ${g[1]}(a, b, s);
+  input a, b;
+  output s;
+  assign s = ${ex};
+endmodule
+
+// Banco de pruebas
+module ${g[1]}_TB;
+  reg a, b;      // entradas: reg
+  wire s;        // salidas: wire
+
+  ${g[1]} UUT (.a(a), .b(b), .s(s));
+
+  initial
+    $monitor("t = %0t: a = %b, b = %b, s = %b", $time, a, b, s);
+
+  initial
+  begin
+    #0  a = 1'b0; b = 1'b0;
+    #10 a = 1'b0; b = 1'b1;
+    #10 a = 1'b1; b = 1'b0;
+    #10 a = 1'b1; b = 1'b1;
+    #10 $stop;
+  end
+endmodule`;}
+
+CODE.pt1=`// Sintaxis 1: los puertos se listan y luego se declaran
+module mi_modulo(a, b, s, io);
+  input a;
+  input [1:0] b;     // vector de 2 bits
+  output s;
+  inout io;          // entrada-salida
+  wire cable_interno;    // señales internas
+  reg  variable_a;
+
+  // < funcionalidad del módulo >
+endmodule`;
+CODE.pt2=`// Sintaxis 2 (Verilog 2001): se declaran en la lista
+module mi_modulo(
+  input  a,
+  input  [1:0] b,
+  output s,
+  inout  io
+);
+  // < funcionalidad del módulo >
+endmodule`;
+CODE.hier=`// Jerarquía: un módulo principal que instancia a otros
+module and3(a, b, c, s);     // AND de 3 entradas
+  input a, b, c;
+  output s;
+  wire t;                    // cable entre las dos instancias
+
+  // por nombre: .puerto(señal)
+  compuerta_and U0 (.a(a), .b(b), .s(t));
+  // por orden: en el orden de los puertos (a, b, s)
+  compuerta_and U1 (t, c, s);
+endmodule
+
+module compuerta_and(a, b, s);
+  input a, b;
+  output s;
+  assign s = a & b;
+endmodule`;
+CODE.dtypes=`// <tipo> [<MSB>:<LSB>] <nombre>;
+wire outA;          // net (cable o nodo) de un bit
+reg [5:0] data;     // registro de 6 bits: data[5] es el MSB, data[0] el LSB
+integer numA;       // registro de 32 bits con signo
+reg [31:0] numB;    // también 32 bits, sin signo
+real voltaje;       // punto flotante (solo simulación)
+time t0;            // 64 bits para tiempos de simulación`;
+CODE.m4_gate=`// Nivel compuerta: primitivas and y or
+module Mux4a1(a, b, c, d, s, y);
+  input a, b, c, d;
+  input [1:0] s;     // vector de 2 bits
+  output y;
+  wire net0, net1, net2, net3;
+
+  and and_0 (net0, a, ~s[1], ~s[0]),
+      and_1 (net1, b, ~s[1],  s[0]),
+      and_2 (net2, c,  s[1], ~s[0]),
+      and_3 (net3, d,  s[1],  s[0]);
+  or  or_0  (y, net0, net1, net2, net3);
+endmodule`;
+CODE.pr_init=`// initial: se ejecuta una vez al inicio (no sintetizable)
+initial
+begin
+  clk = 0;
+  rst = 0;
+  enable = 0;
+  data = 0;
+end`;
+CODE.pr_alw=`// always: se repite cada vez que cambia algo de su lista
+always @(a or b or sel)     // lista de sensibilidad
+begin
+  if (sel == 1)
+    y = a;
+  else
+    y = b;
+end`;
+CODE.pr_case=`case (expresion)
+  caso_1: begin
+    sentencias_1;
+  end
+  caso_2: begin
+    sentencias_2;
+  end
+  // ...
+  default: begin          // si ningún caso coincide
+    sentencias_d;
+  end
+endcase`;
+CODE.pr_if=`if (expresion)
+begin
+  sentencias_1;
+end
+else
+begin
+  sentencias_2;
+end`;
+CODE.pr_cond=`// Dos opciones
+condicion ? expresion_verdadera : expresion_falsa;
+
+// Cuatro opciones, anidando
+cond ? (cond1 ? verdadera1 : falsa1)
+     : (cond2 ? verdadera2 : falsa2);
+
+// Ejemplo: mux 2 a 1
+assign y = s ? b : a;`;
+CODE.tp_loop=`\`timescale 1ns / 1ns
+module mux4a1_TB;
+  reg  [3:0] d;
+  reg  [1:0] s;
+  wire y;
+  integer i;
+
+  mux4a1 UUT (.s(s), .d(d), .y(y));
+
+  initial
+    $monitor("t=%0t s=%b d=%b y=%b", $time, s, d, y);
+
+  initial begin
+    for (i = 0; i < 64; i = i + 1) begin
+      {s, d} = i;      // las 64 combinaciones de 6 bits
+      #10;
+    end
+    $finish;
+  end
+endmodule`;
+CODE.tp_clk=`\`timescale 1ns / 1ns
+module contador_TB;
+  reg clk, resetn;
+  wire [3:0] Q;
+
+  up_counter UUT (.clk(clk), .resetn(resetn), .Q(Q));
+
+  initial clk = 0;
+  always #5 clk = ~clk;      // reloj de 10 ns (100 MHz)
+
+  initial begin
+    resetn = 0;              // reinicio activo en bajo
+    #20 resetn = 1;
+    #200 $finish;
+  end
+
+  initial
+    $monitor("t=%0t resetn=%b Q=%0d", $time, resetn, Q);
+endmodule`;
+CODE.tp_self=`\`timescale 1ns / 1ns
+module sumador4_TB;
+  reg  [3:0] a, b;
+  reg  cin;
+  wire [3:0] s;
+  wire cout;
+  integer n, errores = 0;
+
+  sumador4 UUT (.a(a), .b(b), .cin(cin), .s(s), .cout(cout));
+
+  initial begin
+    for (n = 0; n < 100; n = n + 1) begin
+      a = $random;  b = $random;  cin = $random;
+      #10;
+      // el banco calcula la respuesta y la compara
+      if ({cout, s} !== a + b + cin) begin
+        errores = errores + 1;
+        $display("Falla: %d + %d + %d = %d", a, b, cin, {cout, s});
+      end
+    end
+    if (errores == 0) $display("PRUEBA EXITOSA");
+    else              $display("%0d errores", errores);
+    $finish;
+  end
+endmodule`;
+CODE.par=`// Sintaxis
+parameter par_1 = valor, par_2 = valor;
+parameter [rango] par_3 = valor;
+
+// Después de declarar las terminales
+parameter ancho_de_bus = 7;
+parameter add = 2'b00, sub = 3'b111;
+parameter n = 4;
+parameter [3:0] st4 = 4'b1010;
+reg [n-1:0] registro;     // 4 bits, por el parámetro n
+
+// Antes de declarar las terminales
+module sum
+#(parameter no_bits = 8)
+(
+  input sel_op,
+  input [no_bits-1:0] sum1, sum2,
+  output reg [no_bits-1:0] res
+);`;
+CODE.cat=`// Concatenación { }: une operandos en un vector mayor
+wire [1:0] a, b;  wire [2:0] x;  wire [3:0] y;
+assign x = {1'b0, a};        // x[2]=0, x[1]=a[1], x[0]=a[0]
+assign y = {a, b};           // y = a[1] a[0] b[1] b[0]
+assign {cout, sum} = a + b + cin;   // el resultado se reparte
+
+// Repetición {n{item}}: n copias de item
+wire [4:0] p;  wire [9:0] q;  wire [3:0] z;
+assign p = {{3{1'b0}}, a};   // = {0, 0, 0, a}
+assign q = {{2{a}}, {3{b}}}; // = {a, a, b, b, b}
+assign z = {4{1'b1}};        // = 4'b1111`;
+CODE.bk_race=`// Condición de carrera: dos always con = en el mismo flanco
+always @(posedge clk) a = b;
+always @(posedge clk) b = a;
+// Si el simulador ejecuta primero el de arriba, a y b quedan
+// con el valor de b; si ejecuta primero el de abajo, con el de a.
+
+// Con <= no hay carrera: se intercambian los valores
+always @(posedge clk) a <= b;
+always @(posedge clk) b <= a;`;
+CODE.bk_strobe=`initial begin
+  a = 0;
+  a <= 1;                       // se actualiza al final del paso
+  $display("display: a = %b", a);   // imprime 0
+  $strobe ("strobe:  a = %b", a);   // imprime 1
+end`;
+CODE.ram_rf=`// Lectura síncrona, primero lectura (old data):
+// al escribir, q muestra lo que había en esa dirección
+module ram_rf #(parameter A = 5, N = 8) (
+  input clk, we,
+  input  [A-1:0] addr,
+  input  [N-1:0] data_in,
+  output reg [N-1:0] q
+);
+  reg [N-1:0] mem [0:(1<<A)-1];
+
+  always @(posedge clk)
+  begin
+    if (we)
+      mem[addr] <= data_in;
+    q <= mem[addr];      // lee el valor anterior
+  end
+endmodule`;
+CODE.ram_wf=`// Lectura síncrona, primero escritura (new data):
+// se registra la dirección y se lee después de escribir
+module ram_wf #(parameter A = 5, N = 8) (
+  input clk, we,
+  input  [A-1:0] addr,
+  input  [N-1:0] data_in,
+  output [N-1:0] q
+);
+  reg [N-1:0] mem [0:(1<<A)-1];
+  reg [A-1:0] addr_reg;
+
+  always @(posedge clk)
+  begin
+    if (we)
+      mem[addr] <= data_in;
+    addr_reg <= addr;
+  end
+
+  assign q = mem[addr_reg];   // muestra el dato recién escrito
+endmodule`;
+CODE.ram_nc=`// Lectura síncrona, sin cambio:
+// mientras se escribe, q conserva su valor
+module ram_nc #(parameter A = 5, N = 8) (
+  input clk, we,
+  input  [A-1:0] addr,
+  input  [N-1:0] data_in,
+  output reg [N-1:0] q
+);
+  reg [N-1:0] mem [0:(1<<A)-1];
+
+  always @(posedge clk)
+  begin
+    if (we)
+      mem[addr] <= data_in;
+    else
+      q <= mem[addr];
+  end
+endmodule`;
+
+/* Pinta todos los bloques de código fijos */
+$$('pre[data-code]').forEach(function(p){p.innerHTML=ED.hlVerilog(CODE[p.dataset.code]);});
+var CUR={lv:'lv_df',ds:'m4_func',mm:'ffd',tb:'and',sh:'L',cn:{n:10,d:'up'},pt:'and',dt:'dtypes',pr:'pr_init',tp:'tp_loop',bx:'bk',rm:'ram'};
+function getCode(k){
+  if(k==='lv')return CODE[CUR.lv];if(k==='ds')return CODE[CUR.ds];if(k==='mm')return CODE[CUR.mm];
+  if(k==='tb')return tbCode(CUR.tb);if(k==='sh')return shCode(CUR.sh);if(k==='cn')return cnCode(CUR.cn.n,CUR.cn.d);if(typeof CUR[k]==='string'&&CODE[CUR[k]])return CODE[CUR[k]];return CODE[k];
+}
+$$('button.copy[data-copy]').forEach(function(b){ED.copyBtn(b,function(){return getCode(b.dataset.copy);});});
+function chipSet(sel,key,codeEl,after){
+  var box=$(sel);
+  function show(){$$('button',box).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===CUR[key]?'true':'false');});$(codeEl).innerHTML=ED.hlVerilog(getCode(key));if(after)after();}
+  box.addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;CUR[key]=b.dataset.k;show();});
+  show();
+}
+chipSet('#lv-pick','lv','#lv-code');
+chipSet('#ds-pick','ds','#ds-code');
+chipSet('#mm-pick','mm','#mm-code');
+chipSet('#pt-pick','pt','#pt-code');chipSet('#dt-pick','dt','#dt-code');chipSet('#pr-pick','pr','#pr-code');chipSet('#tp-pick','tp','#tp-code');chipSet('#bx-pick','bx','#bk-code');chipSet('#ram-pick','rm','#ram-code');
+
+/* ================= 00 PINES DE LA DE1-SoC ================= */
+(function(){var P=ED.PINS;function list(a,p){return a.map(function(x,i){return p+'['+i+'] '+x;}).join(' · ');}
+  var rows=[['SW[9:0]','10 interruptores deslizables','1 (arriba)',list(P.SW,'SW')],['KEY[3:0]','4 botones con antirrebote','0 (presionado)',list(P.KEY,'KEY')],['LEDR[9:0]','10 LED rojos','1',list(P.LEDR,'LEDR')],
+    ['HEX0[6:0]','Display de 7 segmentos (a = bit 0 … g = bit 6)','0',list(P.HEX0,'HEX0')],['HEX1[6:0]','Segundo display','0',list(P.HEX1,'HEX1')],['CLOCK_50','Reloj de 50 MHz','—','PIN_'+P.CLOCK_50]];
+  $('#pin-tb').innerHTML=rows.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td class="l" style="font-family:var(--body)">'+r[1]+'</td><td>'+r[2]+'</td><td class="l" style="font-size:12px;white-space:normal">'+r[3]+'</td></tr>';}).join('');})();
+
+/* ================= 02 NÚMEROS ================= */
+(function(){
+  var EX=['187',"8'h0a","3'b1","'o73","2'b1x","4'bz","'b1000_0001","6'hCA","-4'b10","4'd9"];
+  $('#nm-ex').innerHTML=EX.map(function(e){return '<button type="button">'+e+'</button>';}).join('');
+  $('#nm-ex').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('#nm-in').value=b.textContent;run();});
+  $('#nm-in').addEventListener('input',run);
+  function run(){
+    var s=$('#nm-in').value.replace(/\s+/g,''),m,neg=false,size=null,base='d',val,notes=[];
+    if((m=s.match(/^(-)?(\d+)$/))){neg=!!m[1];val=m[2];notes.push('Sin tamaño ni base: decimal de 32 bits.');}
+    else if((m=s.match(/^(-)?(\d*)'([sS]?)([bodhBODH])([0-9a-fA-FxXzZ_?]+)$/))){neg=!!m[1];size=m[2]?+m[2]:null;base=m[4].toLowerCase();val=m[5].replace(/_/g,'');if(!m[2])notes.push('Sin tamaño: usa 32 bits.');if(/_/.test(m[5]))notes.push('El guion bajo solo separa dígitos.');}
+    else{$('#nm-out').innerHTML='Formato: &lt;tamaño&gt;\'&lt;base&gt;&lt;valor&gt;, por ejemplo 8\'hFF.<small>Bases: b, o, d, h.</small>';return;}
+    if(size===0||size>64){$('#nm-out').innerHTML='Usa un tamaño entre 1 y 64 bits.';return;}
+    var W=size||32,bits='',per={b:1,o:3,h:4}[base],ok=true;
+    if(base==='d'){if(/^[xXzZ?]$/.test(val))bits=val.toLowerCase().replace('?','z');else if(/^\d+$/.test(val)){var n=BigInt(val);bits=n.toString(2);}else ok=false;}
+    else{for(var i=0;i<val.length;i++){var c=val[i].toLowerCase();if(c==='x'||c==='z'||c==='?'){bits+=(c==='?'?'z':c).repeat(per);continue;}var d=parseInt(c,16);if(isNaN(d)||d>=(1<<per)){ok=false;break;}var t=d.toString(2);while(t.length<per)t='0'+t;bits+=t;}}
+    if(!ok){$('#nm-out').innerHTML='Hay un dígito que no existe en base '+base+'.';return;}
+    if(bits.length>W){var cut=bits.slice(0,bits.length-W);bits=bits.slice(-W);if(/[1xz]/.test(cut))notes.push('El valor no cabe en '+W+' bits: se trunca y se pierden los bits más significativos.');}
+    else if(bits.length<W){var f=/[xz]/.test(bits[0])?bits[0]:'0';if(f!=='0')notes.push('El bit más significativo es '+f+': se rellena con '+f+'.');bits=f.repeat(W-bits.length)+bits;}
+    var unk=/[xz]/.test(bits);
+    if(neg){if(unk){notes.push('Un número con x o z no se puede negar: el resultado es desconocido.');bits='x'.repeat(W);}else{var v=(BigInt('0b'+bits)^((1n<<BigInt(W))-1n))+1n;v&=(1n<<BigInt(W))-1n;bits=v.toString(2).padStart(W,'0');notes.push('El signo menos guarda el complemento a 2.');}}
+    var grp=bits.replace(/(.)(?=(.{4})+$)/g,'$1 ');
+    var dec=/[xz]/.test(bits)?'no tiene valor decimal (tiene x o z)':'= '+BigInt('0b'+bits).toString()+' en decimal';
+    $('#nm-out').innerHTML='<span class="mono">'+grp+'</span><small>'+W+' bits · '+dec+(notes.length?'<br>'+notes.join(' '):'')+'</small>';
+  }
+  run();
+})();
+
+/* ================= 12 TAMAÑO DE UNA RAM ================= */
+(function(){function run(){var M=Math.max(2,+$('#rc-m').value||2),N=Math.max(1,+$('#rc-n').value||1),A=Math.ceil(Math.log2(M));
+  $('#rc-out').innerHTML='A = '+A+'<small>bits de dirección · 2<sup>'+A+'</sup> = '+Math.pow(2,A)+(Math.pow(2,A)!==M?' (sobran '+(Math.pow(2,A)-M)+' direcciones)':'')+' · guarda '+(M*N).toLocaleString('es-MX')+' bits</small>';}
+  $('#rc-m').addEventListener('input',run);$('#rc-n').addEventListener('input',run);run();})();
+
+/* ================= 02 OPERADORES ================= */
+var OP={a:[1,0,1,1],b:[0,1,1,0]};
+function tg(el,names,st,cb){el.innerHTML=names.map(function(n,i){return '<div class="tg"><small>'+n+'</small><button type="button" data-i="'+i+'" aria-pressed="'+(st[i]?'true':'false')+'">'+st[i]+'</button></div>';}).join('');el.onclick=function(e){var b=e.target.closest('button[data-i]');if(!b)return;st[+b.dataset.i]^=1;cb();};}
+function v4(b){return b.reduce(function(x,y){return x*2+y;},0);}
+function renderOp(){
+  tg($('#op-a'),['a[3]','a[2]','a[1]','a[0]'],OP.a,renderOp);tg($('#op-b'),['b[3]','b[2]','b[1]','b[0]'],OP.b,renderOp);
+  var a=v4(OP.a),b=v4(OP.b),m=15,r4=function(x){return "4'b"+binN(x&m,4);},r1=function(x){return "1'b"+(x?1:0);};
+  var red=function(x,f){var bs=binN(x,4).split('').map(Number);return bs.reduce(f);};
+  var rows=[
+    ['Lógica de bit','~a','Negación bit a bit',r4(~a)],['','a & b','AND bit a bit',r4(a&b)],['','a | b','OR bit a bit',r4(a|b)],['','a ^ b','XOR bit a bit',r4(a^b)],['','a ~^ b','XNOR bit a bit',r4(~(a^b))],
+    ['Aritméticos','a + b','Suma (el acarreo se pierde con 4 bits)',r4(a+b)+' = '+((a+b)&m)+(a+b>m?' (fuera de rango: '+(a+b)+')':'')],['','a - b','Resta en complemento a 2',r4(a-b)+' = '+((a-b)&m)],['','a * b','Producto (truncado a 4 bits)',r4(a*b)+' = '+((a*b)&m)],['','a / b','División entera',b?r4(Math.floor(a/b))+' = '+Math.floor(a/b):"4'bxxxx (división entre 0)"],['','a % b','Residuo',b?r4(a%b)+' = '+(a%b):"4'bxxxx"],
+    ['Igualdad','a == b','¿Iguales?',r1(a===b)],['','a != b','¿Distintos?',r1(a!==b)],['','a === b','¿Iguales, comparando también x y z?',r1(a===b)],['','a !== b','¿Distintos, comparando también x y z?',r1(a!==b)],
+    ['Relacionales','a > b','Mayor que',r1(a>b)],['','a < b','Menor que',r1(a<b)],['','a >= b','Mayor o igual',r1(a>=b)],['','a <= b','Menor o igual',r1(a<=b)],
+    ['Lógicos','!a','NOT lógico: 1 solo si a vale 0',r1(!a)],['','a && b','AND lógico: ¿ambos distintos de 0?',r1(a&&b)],['','a || b','OR lógico',r1(a||b)],
+    ['Reducción','&a','AND de todos los bits de a',r1(red(a,function(x,y){return x&y;}))],['','|a','OR de todos los bits',r1(red(a,function(x,y){return x|y;}))],['','^a','XOR de todos los bits (paridad)',r1(red(a,function(x,y){return x^y;}))],['','~&a','NAND de todos los bits',r1(!red(a,function(x,y){return x&y;}))],['','~|a','NOR de todos los bits',r1(!red(a,function(x,y){return x|y;}))],['','~^a','XNOR de todos los bits',r1(!red(a,function(x,y){return x^y;}))],
+    ['Desplazamiento','a << 1','Recorre a la izquierda',r4(a<<1)],['','a >> 1','Recorre a la derecha',r4(a>>1)],['','a <<< 1','Aritmético a la izquierda: igual que <<',r4(a<<1)],['','a >>> 1','Aritmético a la derecha: con reg sin signo, igual que >>',r4(a>>1)],
+    ['Concatenación','{a, b}','Une los vectores: 8 bits',"8'b"+binN(a,4)+binN(b,4)],['Repetición','{2{a}}','Repite a dos veces',"8'b"+binN(a,4)+binN(a,4)],['Condicional','(a > b) ? a : b','El mayor de los dos',r4(a>b?a:b)]
+  ];
+  $('#op-tt').innerHTML='<thead><tr><th>Tipo</th><th>Expresión</th><th>Qué hace</th><th>Resultado con a = '+binN(a,4)+', b = '+binN(b,4)+'</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td class="l" style="font-family:var(--body);color:var(--muted)">'+r[0]+'</td><td class="l"><b>'+r[1]+'</b></td><td class="l" style="font-family:var(--body)">'+r[2]+'</td><td class="l">'+r[3]+'</td></tr>';}).join('')+'</tbody>';
+}
+
+/* ================= 05 BANCO DE PRUEBAS ================= */
+function renderTb(){
+  $$('#tb-pick button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===CUR.tb?'true':'false');});
+  $('#tb-code').innerHTML=ED.hlVerilog(tbCode(CUR.tb));
+  var f={and:function(a,b){return a&b;},or:function(a,b){return a|b;},xor:function(a,b){return a^b;},nand:function(a,b){return 1-(a&b);}}[CUR.tb];
+  var st=[[0,0],[0,1],[1,0],[1,1]],log='',A=[],B=[],Sg=[];
+  st.forEach(function(p,i){var s=f(p[0],p[1]);log+='<div>t = '+(i*10)+': a = '+p[0]+', b = '+p[1]+', s = '+s+'</div>';for(var k=0;k<5;k++){A.push(p[0]);B.push(p[1]);Sg.push(s);}});
+  log+='<div><span>** Nota: $stop en t = 40</span></div>';
+  $('#tb-log').innerHTML=log;
+  $('#tb-wave').innerHTML=ED.wave([{name:'a',v:A},{name:'b',v:B},{name:'s',v:Sg,cls:'alt2'}],{cell:14,label:30,marks:[0,5,10,15,20]});
+}
+$('#tb-pick').addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;CUR.tb=b.dataset.k;renderTb();});
+
+/* ================= 07 BLOQUEO ================= */
+var BK={a:1,h:[]};
+function bkReset(){BK.h=[{clk:0,a:BK.a,b1:0,c1:0,b2:0,c2:0}];}
+function bkRender(){
+  var H=BK.h,b=$('#bk-a');b.textContent=BK.a;b.setAttribute('aria-pressed',BK.a?'true':'false');
+  var clk=H.map(function(x){return x.clk;}),A=H.map(function(x){return x.a;});
+  $('#bk-w1').innerHTML=ED.wave([{name:'clk',v:clk},{name:'a',v:A,cls:'alt'},{name:'b',v:H.map(function(x){return x.b1;}),cls:'alt2'},{name:'c',v:H.map(function(x){return x.c1;}),cls:'alt3'}],{cell:20,label:36});
+  $('#bk-w2').innerHTML=ED.wave([{name:'clk',v:clk},{name:'a',v:A,cls:'alt'},{name:'b',v:H.map(function(x){return x.b2;}),cls:'alt2'},{name:'c',v:H.map(function(x){return x.c2;}),cls:'alt3'}],{cell:20,label:36});
+}
+$('#bk-a').addEventListener('click',function(){BK.a^=1;var l=BK.h[BK.h.length-1];BK.h.push({clk:0,a:BK.a,b1:l.b1,c1:l.c1,b2:l.b2,c2:l.c2});if(BK.h.length>30)BK.h.shift();bkRender();});
+$('#bk-clk').addEventListener('click',function(){var l=BK.h[BK.h.length-1];
+  var nb1=l.a,nc1=l.b1;            /* sin bloqueo: c toma el b anterior */
+  var nb2=l.a,nc2=nb2;             /* con bloqueo: c toma el b nuevo */
+  BK.h.push({clk:1,a:BK.a,b1:nb1,c1:nc1,b2:nb2,c2:nc2});BK.h.push({clk:0,a:BK.a,b1:nb1,c1:nc1,b2:nb2,c2:nc2});
+  while(BK.h.length>30)BK.h.shift();bkRender();});
+$('#bk-rst').addEventListener('click',function(){bkReset();bkRender();});
+
+/* ================= 08 DESPLAZAMIENTO ================= */
+var SH={inb:1,ff:[0,0,0,0],h:[]};  /* ff[0] es el índice 0 */
+function shOut(){return CUR.sh==='L'?SH.ff[3]:SH.ff[0];}
+function shPush(c){SH.h.push({c:c,i:SH.inb,ff:SH.ff.slice().reverse().join(''),o:shOut()});if(SH.h.length>32)SH.h.shift();}
+function shRender(){
+  $$('#sh-dir button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===CUR.sh?'true':'false');});
+  $('#sh-code').innerHTML=ED.hlVerilog(shCode(CUR.sh));
+  var b=$('#sh-in');b.textContent=SH.inb;b.setAttribute('aria-pressed',SH.inb?'true':'false');
+  var outIdx=CUR.sh==='L'?3:0;
+  $('#sh-ff').innerHTML=[3,2,1,0].map(function(i){return '<div class="tg"><small>ff['+i+']'+(i===outIdx?' →out':'')+'</small><div class="led'+(SH.ff[i]?' on':'')+'">'+SH.ff[i]+'</div></div>';}).join('');
+  var H=SH.h;
+  $('#sh-wave').innerHTML=ED.wave([{name:'clock',v:H.map(function(x){return x.c;})},{name:'shift_in',v:H.map(function(x){return x.i;}),cls:'alt'},{name:'ff',v:H.map(function(x){return x.ff;}),bus:true},{name:'shift_out',v:H.map(function(x){return x.o;}),cls:'alt2'}],{cell:24,label:78});
+}
+$('#sh-in').addEventListener('click',function(){SH.inb^=1;shPush(0);shRender();});
+$('#sh-clk').addEventListener('click',function(){
+  if(CUR.sh==='L')SH.ff=[SH.inb,SH.ff[0],SH.ff[1],SH.ff[2]];   /* ff <= {ff[2:0], shift_in} */
+  else SH.ff=[SH.ff[1],SH.ff[2],SH.ff[3],SH.inb];              /* ff <= {shift_in, ff[3:1]} */
+  shPush(1);shPush(0);shRender();});
+$('#sh-rst').addEventListener('click',function(){SH.ff=[0,0,0,0];shPush(0);shRender();});
+$('#sh-dir').addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;CUR.sh=b.dataset.d;SH.ff=[0,0,0,0];SH.h=[];shPush(0);shRender();});
+
+/* ================= 09 CONTADOR MÓDULO N ================= */
+var CN={q:0,h:[],timer:null};
+function cnPush(c){CN.h.push({c:c,q:CN.q});if(CN.h.length>40)CN.h.shift();}
+function cnRender(){
+  $$('#cn-dir button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===CUR.cn.d?'true':'false');});
+  $('#cn-code').innerHTML=ED.hlVerilog(cnCode(CUR.cn.n,CUR.cn.d));
+  var W=Math.max(1,Math.ceil(Math.log2(CUR.cn.n)));
+  $('#cn-q').innerHTML='Q = '+CN.q+'<small>'+W+'\'b'+binN(CN.q,W)+' · cuenta de '+(CUR.cn.d==='up'?'0 a '+(CUR.cn.n-1):(CUR.cn.n-1)+' a 0')+' con WIDTH = '+W+'</small>';
+  $('#cn-wave').innerHTML=ED.wave([{name:'clk',v:CN.h.map(function(x){return x.c;})},{name:'Q',v:CN.h.map(function(x){return x.q;}),bus:true}],{cell:20,label:36});
+}
+function cnStep(){var N=CUR.cn.n;cnPush(1);if(CUR.cn.d==='up')CN.q=CN.q===N-1?0:CN.q+1;else CN.q=CN.q===0?N-1:CN.q-1;cnPush(0);}
+function cnReset(){CN.q=CUR.cn.d==='up'?0:CUR.cn.n-1;cnPush(0);}
+$('#cn-clk').addEventListener('click',function(){cnStep();cnRender();});
+$('#cn-rst').addEventListener('click',function(){cnReset();cnRender();});
+$('#cn-run').addEventListener('click',function(){var b=$('#cn-run');if(CN.timer){clearInterval(CN.timer);CN.timer=null;b.textContent='Contar solo';return;}b.textContent='Pausa';CN.timer=setInterval(function(){cnStep();cnRender();},500);});
+$('#cn-n').addEventListener('input',function(){var n=Math.round(+this.value);if(!(n>=2&&n<=64))return;CUR.cn.n=n;CN.h=[];cnReset();cnRender();});
+$('#cn-dir').addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;CUR.cn.d=b.dataset.d;CN.h=[];cnReset();cnRender();});
+
+/* ================= 11 RAM ================= */
+var RM={a:[0,1,1],d:[1,0,0,1],we:1,mem:[3,0,7,0,12,0,0,5],last:-1};
+function rmRender(){
+  tg($('#rm-a'),['a2','a1','a0'],RM.a,rmRender);tg($('#rm-d'),['d3','d2','d1','d0'],RM.d,rmRender);
+  var b=$('#rm-we');b.textContent=RM.we;b.setAttribute('aria-pressed',RM.we?'true':'false');
+  var ad=v4(RM.a);
+  $('#rm-out').innerHTML='data_out = '+binN(RM.mem[ad],4)+'<small>mem['+ad+'] · la lectura no espera al reloj</small>';
+  $('#rm-tt').innerHTML='<thead><tr><th>Dirección</th><th>addr</th><th>Contenido</th></tr></thead><tbody>'+RM.mem.map(function(m,i){return '<tr'+(i===ad?' class="cur"':'')+'><td class="idx">'+i+'</td><td>'+binN(i,3)+'</td><td><b>'+binN(m,4)+'</b>'+(i===RM.last?' <span style="color:var(--ok)">← escrito</span>':'')+'</td></tr>';}).join('')+'</tbody>';
+}
+$('#rm-we').addEventListener('click',function(){RM.we^=1;rmRender();});
+$('#rm-clk').addEventListener('click',function(){var ad=v4(RM.a);if(RM.we){RM.mem[ad]=v4(RM.d);RM.last=ad;}else RM.last=-1;rmRender();});
+
+renderOp();renderTb();bkReset();bkRender();shPush(0);shRender();cnReset();cnRender();rmRender();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unidad 1 · Introducción</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unidad 1 de Electrónica Digital: señales analógicas y digitales, ruido y proceso de digitalización, con simuladores interactivos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 1</p>
+        <h1>Introducción</h1>
+        <p class="lead">Qué es una señal analógica, qué es una señal digital y cómo se pasa de una a otra. Mueve los controles: cada simulador responde a la pregunta de su sección.</p>
+        <nav class="toc" aria-label="Contenido de la unidad">
+          <a href="#senales">Señales</a><a href="#ruido">¿Por qué digital?</a><a href="#digitalizacion">Digitalización</a><a href="#mundo">Mundo actual</a><a href="#preguntas">Preguntas</a>
+        </nav>
+      </div>
+      <div class="side">
+        <a class="slides-chip" href="presentaciones/u1-introduccion.pdf" target="_blank" rel="noopener"><b>Diapositivas de la clase</b>Introducción a la Electrónica Digital · PDF</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1. SEÑALES ============ -->
+  <section class="section" id="senales" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">1.1</span><h2>Señal analógica y señal digital</h2></div>
+      <div class="twocol">
+        <div class="prose">
+          <p>La <b>electrónica analógica</b> trabaja con señales análogas, como las que entregan los sensores de un equipo de audio o de radio. La <b>electrónica digital</b> se ocupa del manejo y procesamiento de señales digitales.</p>
+          <p>Una <b>señal analógica</b> se representa con una función matemática continua: tiene un valor en todo momento y ese valor puede ser cualquiera dentro de su rango. Piensa en la temperatura a lo largo del día.</p>
+          <p>Una <b>señal digital</b> es discreta y cuantizada. Solo existe en ciertos instantes y solo toma un número limitado de valores, que se expresan en bits.</p>
+        </div>
+        <div class="anatomy">
+          <svg viewBox="0 0 560 172" role="img" aria-label="Señal digital con niveles alto y bajo y flancos de subida y bajada">
+            <line class="gd" x1="10" y1="50" x2="550" y2="50"/><line class="gd" x1="10" y1="120" x2="550" y2="120"/>
+            <polyline class="wl" points="20,120 110,120 110,50 250,50 250,120 330,120 330,50 450,50 450,120 540,120"/>
+            <text class="tx" x="104" y="90" text-anchor="end">Flanco de subida →</text>
+            <text class="tx" x="256" y="90">← Flanco de bajada</text>
+            <text class="tx" x="390" y="40" text-anchor="middle">Nivel alto</text>
+            <text class="tx" x="290" y="112" text-anchor="middle">Nivel bajo</text>
+            <text class="tm" x="65" y="160" text-anchor="middle">0</text><text class="tm" x="180" y="160" text-anchor="middle">1</text><text class="tm" x="290" y="160" text-anchor="middle">0</text><text class="tm" x="390" y="160" text-anchor="middle">1</text><text class="tm" x="495" y="160" text-anchor="middle">0</text>
+          </svg>
+          <div class="levels">
+            <div><b>1</b>Alto · Verdadero · Sí · 5 V</div>
+            <div><b>0</b>Bajo · Falso · No · 0 V</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head">
+          <h3>Temperatura a lo largo del día</h3>
+          <p>Arrastra sobre la gráfica o usa el control. Compara cuánta información tiene cada versión.</p>
+        </div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <div class="segc" id="temp-mode"><button type="button" data-m="analog" aria-pressed="true">Analógica</button><button type="button" data-m="digital" aria-pressed="false">Digital</button></div>
+        </div>
+        <canvas id="temp" aria-label="Gráfica de temperatura durante 24 horas"></canvas>
+        <div class="controls">
+          <div class="ctl" style="flex:1 1 100%"><label for="temp-t">Hora del día <output id="temp-tv">09:28</output></label><input type="range" id="temp-t" min="0" max="1439" step="1" value="568"></div>
+        </div>
+        <div class="readout" id="temp-out" aria-live="polite"></div>
+      </div>
+
+      <div class="tablewrap" style="margin-top:24px">
+        <table class="cmp">
+          <thead><tr><th></th><th>Señal analógica</th><th>Señal digital</th></tr></thead>
+          <tbody>
+            <tr><td>Tiempo</td><td>Continua: existe en todo instante</td><td>Discreta: existe en instantes definidos</td></tr>
+            <tr><td>Amplitud</td><td>Continua: cualquier valor dentro del rango</td><td>Discreta: un conjunto fijo de valores</td></tr>
+            <tr><td>Número de valores</td><td>Puede ser infinito</td><td>Está determinado (con 1 bit: 0 o 1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. RUIDO ============ -->
+  <section class="section" id="ruido" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">1.2</span><h2>¿Por qué usar señales digitales?</h2></div>
+      <div class="proscons">
+        <div class="pro"><h3>Ventajas</h3><ul><li>Inmunidad al ruido</li><li>Facilidad de almacenamiento</li><li>Facilidad de procesamiento</li></ul></div>
+        <div class="con"><h3>Desventajas</h3><ul><li>El mundo es analógico: hay que digitalizar las señales</li><li>Tienen que sincronizarse</li><li>Se pierde información al discretizar una señal</li></ul></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head">
+          <h3>Transmisión con ruido</h3>
+          <p>La señal pasa por varios tramos de línea. Al final de cada tramo un amplificador la recupera. En la analógica el ruido se amplifica junto con la señal. En la digital, cada repetidor compara contra un umbral y la regenera.</p>
+        </div>
+        <canvas id="noise" class="tall" aria-label="Comparación de una señal analógica y una digital después de varios tramos con ruido"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--muted)"></i>Señal enviada</span>
+          <span><i style="background:var(--g2)"></i>Señal con ruido</span>
+          <span><i style="background:var(--navy)"></i>Señal regenerada (digital)</span>
+          <span><i style="background:var(--gold)"></i>Umbral de decisión</span>
+        </div>
+        <div class="controls">
+          <div class="ctl"><label for="nz-s">Ruido por tramo (σ) <output id="nz-sv">0.12</output></label><input type="range" id="nz-s" min="0" max="0.5" step="0.01" value="0.12"></div>
+          <div class="ctl"><label for="nz-h">Número de tramos <output id="nz-hv">3</output></label><input type="range" id="nz-h" min="1" max="8" step="1" value="3"></div>
+          <button type="button" class="btn" id="nz-new">Otra muestra de ruido</button>
+        </div>
+        <div class="stats">
+          <div class="stat" id="nz-a"><small>Analógica · error promedio</small><b>—</b></div>
+          <div class="stat" id="nz-d"><small>Digital · bits con error</small><b>—</b></div>
+        </div>
+        <p class="note"><b>Prueba esto:</b> sube los tramos con poco ruido y mira cómo empeora solo la analógica. Después sube el ruido por encima de 0.3: la digital también falla cuando el ruido rebasa el umbral.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. DIGITALIZACIÓN ============ -->
+  <section class="section" id="digitalizacion" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">1.3</span><h2>Proceso de digitalización</h2></div>
+      <div class="pipeline" aria-label="Etapas del convertidor analógico-digital">
+        <div class="sig"><b>x(t)</b>Señal analógica</div><span class="arr">→</span>
+        <div class="adc"><small>Convertidor analógico-digital</small><div>
+          <div class="blk">Muestreo</div><span class="arr">→</span><div class="sig"><b>x(n)</b>Señal discreta</div><span class="arr">→</span>
+          <div class="blk">Cuantización</div><span class="arr">→</span><div class="sig"><b>x<sub>q</sub>(n)</b>Señal discreta</div><span class="arr">→</span>
+          <div class="blk">Codificación</div>
+        </div></div><span class="arr">→</span>
+        <div class="sig"><b>x<sub>c</sub>(n)</b>Señal digital</div>
+      </div>
+      <div class="prose" style="margin-top:16px">
+        <p><b>Muestreo:</b> se toma el valor de la señal cada cierto tiempo, a una frecuencia de muestreo f<sub>s</sub>. <b>Cuantización:</b> cada muestra se redondea al nivel permitido más cercano; con b bits hay 2<sup>b</sup> niveles. <b>Codificación:</b> a cada nivel se le asigna su número en binario.</p>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head">
+          <h3>Convertidor analógico-digital</h3>
+          <p>Recorre las etapas una por una. Antes de mover f<sub>s</sub>, predice qué pasará si es menor que el doble de la frecuencia de la señal.</p>
+        </div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <div><span class="tlabel">Etapa</span><div class="segc" id="adc-stage"><button type="button" data-s="1">1 · Muestreo</button><button type="button" data-s="2">2 · Cuantización</button><button type="button" data-s="3" aria-pressed="true">3 · Codificación</button></div></div>
+        </div>
+        <canvas id="adc" class="tall" aria-label="Señal analógica, muestras, niveles de cuantización y códigos"></canvas>
+        <div class="legend" id="adc-legend"></div>
+        <div class="controls">
+          <div class="ctl"><label for="adc-sig">Señal</label><select id="adc-sig"><option value="sen">Senoidal</option><option value="dos">Dos tonos (f y 3f)</option></select></div>
+          <div class="ctl"><label for="adc-f">Frecuencia de la señal f <output id="adc-fv">2 Hz</output></label><input type="range" id="adc-f" min="1" max="10" step="1" value="2"></div>
+          <div class="ctl"><label for="adc-fs"><span>Frecuencia de muestreo f<sub>s</sub></span> <output id="adc-fsv">16 Hz</output></label><input type="range" id="adc-fs" min="2" max="60" step="1" value="16"></div>
+          <div class="ctl"><label for="adc-b">Bits del cuantizador b <output id="adc-bv">3</output></label><input type="range" id="adc-b" min="1" max="8" step="1" value="3"></div>
+          <div class="ctl"><label for="adc-rec">Reconstrucción</label><select id="adc-rec"><option value="esc">Escalón (retención)</option><option value="suave">Suave (interpolación)</option><option value="no">Ocultar</option></select></div>
+        </div>
+        <div class="stats" id="adc-stats"></div>
+        <div id="adc-alert"></div>
+        <div class="tablewrap" style="margin-top:14px">
+          <table class="tt" id="adc-tab" style="border:1px solid var(--line);border-radius:8px"></table>
+        </div>
+        <div class="codes" id="adc-bits" aria-label="Flujo de bits"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. MUNDO ============ -->
+  <section class="section" id="mundo" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">1.4</span><h2>La electrónica en el mundo actual</h2></div>
+      <div class="world">
+        <div class="pair"><div><small>Analógico</small><b>Disco de vinilo y casete</b></div><span>→</span><div><small>Digital</small><b>Archivos de audio y streaming</b></div></div>
+        <div class="pair"><div><small>Analógico</small><b>Fotografía en película</b></div><span>→</span><div><small>Digital</small><b>Sensor de imagen del celular</b></div></div>
+        <div class="pair"><div><small>Analógico</small><b>Televisión analógica</b></div><span>→</span><div><small>Digital</small><b>Televisión digital terrestre</b></div></div>
+        <div class="pair"><div><small>Analógico</small><b>Termómetro de mercurio</b></div><span>→</span><div><small>Digital</small><b>Termómetro digital</b></div></div>
+        <div class="pair"><div><small>Analógico</small><b>Teléfono fijo de línea</b></div><span>→</span><div><small>Digital</small><b>Celular y llamadas por internet</b></div></div>
+        <div class="pair"><div><small>Analógico</small><b>Reloj de manecillas</b></div><span>→</span><div><small>Digital</small><b>Reloj digital y smartwatch</b></div></div>
+      </div>
+      <p class="note" style="max-width:none"><b>El mundo sigue siendo analógico.</b> Un micrófono y una bocina trabajan con señales continuas. Lo digital está en medio: un convertidor analógico-digital (ADC) lleva la señal a bits, un circuito digital la procesa y un convertidor digital-analógico (DAC) la regresa.</p>
+    </div>
+  </section>
+
+  <!-- ============ PREGUNTAS ============ -->
+  <section class="section" id="preguntas" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Seis preguntas</h2></div><p class="score" id="qz-score"></p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="index.html#temario"><small>Volver</small><b>Temario completo</b></a>
+        <a href="unidad2.html"><small>Siguiente · Unidad 2</small><b>Sistemas y formatos de numeración</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$,css=ED.css;
+var MONO="'IBM Plex Mono',ui-monospace,Consolas,monospace";
+function axes(w,h,p,x0,x1,y0,y1){return {X:function(x){return p.l+(x-x0)/(x1-x0)*(w-p.l-p.r);},Y:function(y){return h-p.b-(y-y0)/(y1-y0)*(h-p.t-p.b);}};}
+function pad2(n){return (n<10?'0':'')+n;}
+function bin(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+function seg(btns,attr,val){$$('button',btns).forEach(function(b){b.setAttribute('aria-pressed',b.dataset[attr]===String(val)?'true':'false');});}
+
+/* ================= 1.1 TEMPERATURA ================= */
+var TP={mode:'analog',t:568.5};
+function T(hh){return 18.6+8.2*Math.sin(2*Math.PI*(hh-9)/24)+0.7*Math.sin(2*Math.PI*hh/7.3+0.6)+0.25*Math.sin(2*Math.PI*hh/2.1);}
+var TPAD={l:40,r:12,t:14,b:28};
+function drawTemp(){
+  var cv=$('#temp'),g=ED.canvas(cv),c=g.c,w=g.w,h=g.h,A=axes(w,h,TPAD,0,24,6,30);
+  var ink=css('--ink'),mut=css('--muted'),line=css('--line'),nav=css('--navy'),gold=css('--gold');
+  c.clearRect(0,0,w,h);
+  c.lineWidth=1;c.font='11px '+MONO;
+  for(var y=10;y<=30;y+=5){c.strokeStyle=line;c.beginPath();c.moveTo(TPAD.l,A.Y(y));c.lineTo(w-TPAD.r,A.Y(y));c.stroke();c.fillStyle=mut;c.textAlign='right';c.fillText(y+'°',TPAD.l-6,A.Y(y)+4);}
+  c.textAlign='center';
+  for(var x=0;x<=24;x+=(w<500?6:3)){c.fillStyle=mut;c.fillText(pad2(x)+'h',A.X(x),h-TPAD.b+17);}
+  var hh=TP.t/60,i;
+  if(TP.mode==='analog'){
+    c.strokeStyle=nav;c.lineWidth=2.5;c.beginPath();
+    for(i=0;i<=600;i++){var t=24*i/600;if(i)c.lineTo(A.X(t),A.Y(T(t)));else c.moveTo(A.X(t),A.Y(T(t)));}
+    c.stroke();
+    c.strokeStyle=gold;c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(A.X(hh),TPAD.t);c.lineTo(A.X(hh),h-TPAD.b);c.stroke();c.setLineDash([]);
+    c.fillStyle=gold;c.beginPath();c.arc(A.X(hh),A.Y(T(hh)),5.5,0,7);c.fill();
+    var H=Math.floor(TP.t/60),M=Math.floor(TP.t%60),S=Math.floor((TP.t*60)%60);
+    $('#temp-out').innerHTML='t = <b>'+pad2(H)+':'+pad2(M)+':'+pad2(S)+'</b> h → T = <b>'+T(hh).toFixed(7)+'…</b> °C<br><span style="color:var(--muted)">Entre dos instantes cualesquiera siempre hay otro, y la temperatura puede tener tantos decimales como quieras.</span>';
+  }else{
+    c.strokeStyle=line;c.lineWidth=1.5;c.beginPath();
+    for(i=0;i<=600;i++){var t2=24*i/600;if(i)c.lineTo(A.X(t2),A.Y(T(t2)));else c.moveTo(A.X(t2),A.Y(T(t2)));}
+    c.stroke();
+    var n=Math.min(23,Math.round(hh));
+    for(i=0;i<24;i++){
+      var v=Math.round(T(i));
+      c.strokeStyle=i===n?gold:mut;c.lineWidth=i===n?2:1;c.beginPath();c.moveTo(A.X(i),A.Y(6));c.lineTo(A.X(i),A.Y(v));c.stroke();
+      c.fillStyle=i===n?gold:nav;c.beginPath();c.arc(A.X(i),A.Y(v),i===n?6:4,0,7);c.fill();
+    }
+    var vn=Math.round(T(n));
+    $('#temp-out').innerHTML='Muestra n = <b>'+n+'</b> ('+pad2(n)+':00 h) → x('+n+') = <b>'+vn+' °C</b> → código <b>'+bin(vn,5)+'₂</b><br><span style="color:var(--muted)">Solo hay 24 valores en todo el día y cada uno es un entero que cabe en 5 bits.</span>';
+  }
+  $('#temp-tv').textContent=pad2(Math.floor(TP.t/60))+':'+pad2(Math.floor(TP.t%60));
+}
+(function(){
+  var cv=$('#temp'),drag=false;
+  function setFrom(e){var r=cv.getBoundingClientRect(),w=r.width;var hh=(e.clientX-r.left-TPAD.l)/(w-TPAD.l-TPAD.r)*24;hh=Math.max(0,Math.min(23.999,hh));TP.t=hh*60;$('#temp-t').value=Math.floor(TP.t);drawTemp();}
+  cv.addEventListener('pointerdown',function(e){drag=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}setFrom(e);});
+  cv.addEventListener('pointermove',function(e){if(drag)setFrom(e);});
+  cv.addEventListener('pointerup',function(){drag=false;});
+  cv.addEventListener('pointercancel',function(){drag=false;});
+  $('#temp-t').addEventListener('input',function(e){TP.t=+e.target.value+0.5;drawTemp();});
+  $('#temp-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;TP.mode=b.dataset.m;seg($('#temp-mode'),'m',TP.mode);drawTemp();});
+})();
+
+/* ================= 1.2 RUIDO ================= */
+var NZ={seed:7};
+var BITS=[1,0,0,1,1,0,1,0,1,1,0,0,1,0,1,1],PPB=25,NP=BITS.length*PPB;
+function drawNoise(){
+  var sigma=+$('#nz-s').value,hops=+$('#nz-h').value,r=ED.rng(NZ.seed),i,k,b;
+  $('#nz-sv').textContent=sigma.toFixed(2);$('#nz-hv').textContent=hops;
+  var a=[],ra=[];
+  for(i=0;i<NP;i++){var t=i/NP;a[i]=0.65*Math.sin(2*Math.PI*2.5*t)+0.28*Math.sin(2*Math.PI*6*t+1.1);ra[i]=a[i];}
+  for(k=0;k<hops;k++)for(i=0;i<NP;i++)ra[i]+=sigma*ED.gauss(r);
+  var e2=0;for(i=0;i<NP;i++)e2+=(ra[i]-a[i])*(ra[i]-a[i]);var rms=Math.sqrt(e2/NP);
+  var cur=BITS.slice(),noisy=[];
+  for(k=0;k<hops;k++){
+    noisy=[];for(i=0;i<NP;i++)noisy[i]=cur[Math.floor(i/PPB)]+sigma*ED.gauss(r);
+    var dec=[];for(b=0;b<BITS.length;b++)dec[b]=noisy[b*PPB+12]>0.5?1:0;cur=dec;
+  }
+  var errs=0;for(b=0;b<BITS.length;b++)if(cur[b]!==BITS[b])errs++;
+
+  var cv=$('#noise'),g=ED.canvas(cv),c=g.c,w=g.w,h=g.h;
+  var mut=css('--muted'),line=css('--line'),nav=css('--navy'),gold=css('--gold'),noi=css('--g2'),bad=css('--bad'),ink=css('--ink');
+  c.clearRect(0,0,w,h);
+  var half=h/2,P1={l:12,r:12,t:26,b:8},P2={l:12,r:12,t:30,b:12};
+  var A1=axes(w,half,P1,0,NP-1,-1.9,1.9);
+  var A2=axes(w,half,P2,0,NP-1,-0.9,1.9);
+  function Y2(v){return half+A2.Y(v);}
+  c.font='600 12px '+MONO;c.fillStyle=ink;c.textAlign='left';
+  c.fillText('ANALÓGICA',12,16);c.fillText('DIGITAL',12,half+18);
+  c.strokeStyle=line;c.lineWidth=1;c.beginPath();c.moveTo(0,half);c.lineTo(w,half);c.stroke();
+  function path(arr,Y,col,lw,alpha,dash){c.save();c.globalAlpha=alpha||1;c.strokeStyle=col;c.lineWidth=lw;if(dash)c.setLineDash(dash);c.beginPath();for(var j=0;j<arr.length;j++){var x=A1.X(j),y=Y(arr[j]);if(j)c.lineTo(x,y);else c.moveTo(x,y);}c.stroke();c.restore();}
+  path(ra,A1.Y,noi,1.3,.9);
+  path(a,A1.Y,mut,2,1,[6,4]);
+  // digital
+  for(b=0;b<BITS.length;b++){if(cur[b]!==BITS[b]){c.fillStyle=bad;c.globalAlpha=.16;c.fillRect(A1.X(b*PPB),half+P2.t-8,A1.X((b+1)*PPB)-A1.X(b*PPB),half-P2.t-P2.b+8);c.globalAlpha=1;}}
+  c.save();c.strokeStyle=gold;c.setLineDash([3,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(12,Y2(0.5));c.lineTo(w-12,Y2(0.5));c.stroke();c.restore();
+  c.font='11px '+MONO;c.fillStyle=gold;c.textAlign='right';c.fillText('umbral',w-14,Y2(0.5)-5);
+  path(noisy,Y2,noi,1.2,.75);
+  var sq=[],sent=[];for(i=0;i<NP;i++){sq[i]=cur[Math.floor(i/PPB)];sent[i]=BITS[Math.floor(i/PPB)];}
+  path(sent,Y2,mut,2,1,[6,4]);
+  path(sq,Y2,nav,2.6,1);
+  c.font='11px '+MONO;c.textAlign='center';
+  for(b=0;b<BITS.length;b++){c.fillStyle=cur[b]!==BITS[b]?bad:mut;c.fillText(String(BITS[b]),A1.X(b*PPB+12),half+P2.t-12);}
+
+  var sa=$('#nz-a'),sd=$('#nz-d');
+  $('b',sa).textContent=rms.toFixed(3);sa.className='stat '+(rms>0.25?'badc':'');
+  $('b',sd).textContent=errs+' de '+BITS.length;sd.className='stat '+(errs?'badc':'okc');
+}
+$('#nz-s').addEventListener('input',drawNoise);
+$('#nz-h').addEventListener('input',drawNoise);
+$('#nz-new').addEventListener('click',function(){NZ.seed=(NZ.seed*7919+13)%100003;drawNoise();});
+
+/* ================= 1.3 ADC ================= */
+var AD={stage:3};
+function xsig(t,s,f){return s==='sen'?0.9*Math.sin(2*Math.PI*f*t):0.6*Math.sin(2*Math.PI*f*t)+0.3*Math.sin(2*Math.PI*3*f*t);}
+function drawADC(){
+  var s=$('#adc-sig').value,f=+$('#adc-f').value,fs=+$('#adc-fs').value,b=+$('#adc-b').value,rec=$('#adc-rec').value,st=AD.stage;
+  $('#adc-fv').textContent=f+' Hz';$('#adc-fsv').textContent=fs+' Hz';$('#adc-bv').textContent=b;
+  var L=1<<b,D=2/(L-1),fmax=s==='sen'?f:3*f;
+  function qk(x){var k=Math.round((x+1)/D);return Math.max(0,Math.min(L-1,k));}
+  var N=Math.floor(fs),smp=[],n;
+  for(n=0;n<=N;n++){var t=n/fs,x=xsig(t,s,f),k=qk(x);smp.push({n:n,t:t,x:x,k:k,q:-1+k*D});}
+
+  var cv=$('#adc'),g=ED.canvas(cv),c=g.c,w=g.w,h=g.h;
+  var mut=css('--muted'),line=css('--line'),nav=css('--navy'),gold=css('--gold'),bad=css('--bad'),grn=css('--g3'),ink=css('--ink');
+  var showCodes=st===3&&smp.length<=20&&b<=5;
+  var P={l:40,r:(st>=2&&L<=16)?(b*8+16):12,t:12,b:showCodes?52:28};
+  var A=axes(w,h,P,0,1,-1.15,1.15),i;
+  c.clearRect(0,0,w,h);
+  c.font='11px '+MONO;c.lineWidth=1;
+  if(st>=2&&L<=64){
+    for(i=0;i<L;i++){var yl=A.Y(-1+i*D);c.strokeStyle=line;c.beginPath();c.moveTo(P.l,yl);c.lineTo(w-P.r,yl);c.stroke();
+      if(L<=16){c.fillStyle=mut;c.textAlign='left';c.fillText(bin(i,b),w-P.r+6,yl+4);}}
+  }
+  [-1,0,1].forEach(function(v){c.fillStyle=mut;c.textAlign='right';c.fillText(v,P.l-8,A.Y(v)+4);if(st<2||L>64){c.strokeStyle=line;c.beginPath();c.moveTo(P.l,A.Y(v));c.lineTo(w-P.r,A.Y(v));c.stroke();}});
+  c.textAlign='center';[0,.25,.5,.75,1].forEach(function(v){c.fillStyle=mut;c.fillText(v+' s',A.X(v),h-P.b+16);});
+  c.strokeStyle=st===1?nav:mut;c.lineWidth=st===1?2.4:1.4;c.globalAlpha=st===1?1:.7;c.beginPath();
+  for(i=0;i<=800;i++){var tt=i/800;if(i)c.lineTo(A.X(tt),A.Y(xsig(tt,s,f)));else c.moveTo(A.X(tt),A.Y(xsig(tt,s,f)));}
+  c.stroke();c.globalAlpha=1;
+  if(st>=2&&rec!=='no'){
+    c.strokeStyle=grn;c.lineWidth=2.2;c.beginPath();
+    if(rec==='esc'){
+      smp.forEach(function(p,j){var x0=A.X(p.t),x1=A.X(Math.min(1,j<smp.length-1?smp[j+1].t:1));if(j)c.lineTo(x0,A.Y(p.q));else c.moveTo(x0,A.Y(p.q));c.lineTo(x1,A.Y(p.q));});
+    }else{
+      var M=40,ext=[];for(n=-M;n<=N+M;n++){var xx=xsig(n/fs,s,f);ext.push({n:n,q:-1+qk(xx)*D});}
+      for(i=0;i<=500;i++){var t3=i/500,y=0;for(var j=0;j<ext.length;j++){var u=Math.PI*(fs*t3-ext[j].n);y+=ext[j].q*(Math.abs(u)<1e-9?1:Math.sin(u)/u);}
+        if(i)c.lineTo(A.X(t3),A.Y(y));else c.moveTo(A.X(t3),A.Y(y));}
+    }
+    c.stroke();
+  }
+  smp.forEach(function(p,j){
+    var X=A.X(p.t);
+    c.strokeStyle=mut;c.lineWidth=1;c.beginPath();c.moveTo(X,A.Y(0));c.lineTo(X,A.Y(p.x));c.stroke();
+    if(st===1){c.fillStyle=nav;c.beginPath();c.arc(X,A.Y(p.x),4,0,7);c.fill();}
+    else{
+      c.strokeStyle=bad;c.lineWidth=2;c.beginPath();c.moveTo(X,A.Y(p.x));c.lineTo(X,A.Y(p.q));c.stroke();
+      c.strokeStyle=mut;c.lineWidth=1.2;c.beginPath();c.arc(X,A.Y(p.x),3.5,0,7);c.stroke();
+      c.fillStyle=gold;c.beginPath();c.arc(X,A.Y(p.q),4.5,0,7);c.fill();
+    }
+    if(showCodes){c.fillStyle=ink;c.font='10.5px '+MONO;c.textAlign='center';c.fillText(bin(p.k,b),X,h-P.b+(j%2?44:31));}
+  });
+  // leyenda
+  var lg='<span><i style="background:var(--navy)"></i>x(t) analógica</span>';
+  lg+=st===1?'<span><i style="background:var(--navy);height:8px;width:8px;border-radius:50%"></i>x(n) muestras</span>'
+    :'<span><i style="background:var(--gold);height:8px;width:8px;border-radius:50%"></i>x<sub>q</sub>(n) cuantizada</span><span><i style="background:var(--bad)"></i>error de cuantización</span>'+(rec!=='no'?'<span><i style="background:var(--g3)"></i>señal reconstruida</span>':'');
+  $('#adc-legend').innerHTML=lg;
+  // estadísticas
+  var ok=fs>2*fmax;
+  function sb(lbl,val,cls){return '<div class="stat '+(cls||'')+'"><small>'+lbl+'</small><b>'+val+'</b></div>';}
+  var hs=sb('Muestras en 1 s',smp.length)+sb('Niveles 2<sup>b</sup>',st>=2?L:'—')+sb('Paso Δ',st>=2?D.toFixed(4):'—')+sb('Error máx ±Δ/2',st>=2?(D/2).toFixed(4):'—')+sb('Tasa de bits',st>=3?(fs*b)+' bit/s':'—')+sb('Nyquist: f<sub>s</sub> &gt; 2·f<sub>máx</sub>',(ok?'Sí: ':'No: ')+fs+(ok?' > ':' ≤ ')+(2*fmax),ok?'okc':'badc');
+  $('#adc-stats').innerHTML=hs;
+  $('#adc-alert').innerHTML=ok?'':'<p class="alert"><b>Aliasing.</b> Con f<sub>s</sub> = '+fs+' Hz no alcanza para una componente de '+fmax+' Hz: las muestras describen una señal distinta. Elige “Reconstrucción suave” para verla.</p>';
+  // tabla
+  var tb='<thead><tr><th>n</th><th>t (s)</th><th>x(n)</th><th>x<sub>q</sub>(n)</th><th>código</th></tr></thead><tbody>';
+  smp.slice(0,8).forEach(function(p){tb+='<tr><td class="idx">'+p.n+'</td><td>'+p.t.toFixed(4)+'</td><td>'+p.x.toFixed(4)+'</td><td>'+(st>=2?p.q.toFixed(4):'—')+'</td><td><b>'+(st>=3?bin(p.k,b):'—')+'</b></td></tr>';});
+  if(smp.length>8)tb+='<tr><td colspan="5" style="color:var(--muted)">… y '+(smp.length-8)+' muestras más</td></tr>';
+  $('#adc-tab').innerHTML=tb+'</tbody>';
+  $('#adc-bits').innerHTML=st>=3?'<span>x<sub>c</sub>(n) = </span>'+smp.map(function(p){return bin(p.k,b);}).join(' '):'<span>Llega a la etapa 3 para ver el flujo de bits que sale del convertidor.</span>';
+}
+['#adc-sig','#adc-f','#adc-fs','#adc-b','#adc-rec'].forEach(function(id){$(id).addEventListener('input',drawADC);});
+$('#adc-stage').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;AD.stage=+b.dataset.s;seg($('#adc-stage'),'s',AD.stage);drawADC();});
+
+/* ================= CUESTIONARIO ================= */
+var QUIZ=[
+ {q:'Una señal analógica es…',o:['Discreta en tiempo y continua en amplitud','Continua en tiempo y en amplitud','Discreta en tiempo y en amplitud','Una señal que solo vale 0 o 1'],a:1,w:'La señal analógica existe en todo instante y puede tomar cualquier valor dentro de su rango.'},
+ {q:'¿Qué etapa convierte x(n) en x<sub>q</sub>(n)?',o:['Muestreo','Codificación','Cuantización','Amplificación'],a:2,w:'La cuantización redondea cada muestra al nivel permitido más cercano.'},
+ {q:'Un cuantizador de 3 bits tiene…',o:['3 niveles','6 niveles','8 niveles','9 niveles'],a:2,w:'Con b bits hay 2<sup>b</sup> niveles: 2³ = 8.'},
+ {q:'Una señal senoidal tiene f = 5 Hz. ¿Qué frecuencia de muestreo evita el aliasing?',o:['Cualquiera mayor que 10 Hz','Exactamente 5 Hz','Mayor que 2.5 Hz','Menor que 10 Hz'],a:0,w:'Por el criterio de Nyquist, f<sub>s</sub> debe ser mayor que el doble de la frecuencia más alta de la señal: más de 10 Hz.'},
+ {q:'¿Por qué una señal digital resiste mejor el ruido en una línea larga?',o:['Porque no tiene ruido','Porque viaja más rápido','Porque cada repetidor la regenera comparando contra un umbral','Porque usa más voltaje'],a:2,w:'Mientras el ruido no rebase el umbral, el repetidor decide si el bit es 0 o 1 y reconstruye la señal limpia. En la analógica el ruido se amplifica junto con la señal.'},
+ {q:'¿Cuál es una desventaja de las señales digitales?',o:['Son difíciles de almacenar','Se pierde información al discretizar la señal','Son más sensibles al ruido','No se pueden procesar con computadoras'],a:1,w:'Al muestrear y cuantizar se pierde algo de información. Por eso se eligen f<sub>s</sub> y b suficientes para la aplicación.'}
+];
+ED.quiz($('#quiz'),$('#qz-score'),QUIZ);
+
+function drawAll(){drawTemp();drawNoise();drawADC();}
+drawAll();
+ED.redrawOn([$('#temp'),$('#noise'),$('#adc')],drawAll);
+})();
+</script>
+</body>
+</html>

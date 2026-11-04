@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapas de Karnaugh · Electrónica Digital</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Laboratorio interactivo de mapas de Karnaugh de 2, 3 y 4 variables con revisión automática.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 3 · Álgebra booleana</p>
+        <h1>Mapas de Karnaugh</h1>
+        <p class="lead">Simplifica funciones de 2, 3 y 4 variables agrupando celdas. Tú haces los grupos y el laboratorio te dice si son válidos, si pueden crecer y si tu solución es mínima.</p>
+      </div>
+      <div class="side">
+        <a class="slides-chip" href="presentaciones/u3-mapas-de-karnaugh.pdf" target="_blank" rel="noopener"><b>Diapositivas de la clase</b>Mapas de Karnaugh · PDF</a>
+        <p class="counter">Ejercicios resueltos en este navegador: <b id="km-count">0</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-bottom:24px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Repaso rápido</p><h2>Cómo agrupar</h2></div></div>
+      <div class="steps">
+        <div class="step"><b>Llena el mapa</b><p>Escribe un 1 en cada minitérmino de la función y una X en las condiciones no importa.</p></div>
+        <div class="step"><b>Agrupa en potencias de 2</b><p>Cada grupo es un rectángulo de 1, 2, 4, 8 o 16 celdas. Solo con unos y X.</p></div>
+        <div class="step"><b>Usa las orillas</b><p>La orilla izquierda es vecina de la derecha y la superior de la inferior. Las 4 esquinas también.</p></div>
+        <div class="step"><b>Grupos grandes, pocos grupos</b><p>Cada grupo debe ser tan grande como se pueda. Usa el menor número de grupos que cubra todos los unos.</p></div>
+        <div class="step"><b>Escribe cada término</b><p>Conserva solo las variables que no cambian dentro del grupo. En POS se agrupan los ceros.</p></div>
+      </div>
+      <div class="gray">
+        <div class="codes" aria-label="Código Gray de 2 bits">
+          <span>0<b class="d">0</b></span><i>→</i><span><b class="d">0</b>1</span><i>→</i><span>1<b class="d">1</b></span><i>→</i><span><b class="d">1</b>0</span><i>→</i><span>00</span>
+        </div>
+        <p><b>¿Por qué 00, 01, 11, 10 y no 00, 01, 10, 11?</b> Es código Gray: entre dos celdas vecinas solo cambia una variable (en rojo, el bit que cambia). Por eso agrupar celdas vecinas elimina una variable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px" id="lab">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Laboratorio</p><h2>Agrupa y revisa</h2><p>Abre un ejercicio nuevo o escribe la función de tu tarea. Selecciona las celdas de un grupo, agrégalo y pulsa Revisar.</p></div></div>
+      <div class="lab">
+        <div class="panel">
+          <div class="toolbar">
+            <div><span class="tlabel">Variables</span><div class="segc" id="km-n"><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4" aria-pressed="true">4</button></div></div>
+            <div><span class="tlabel">Forma</span><div class="segc" id="km-mode"><button type="button" data-mode="sop" aria-pressed="true" title="Suma de productos: agrupa unos">SOP · unos</button><button type="button" data-mode="pos" title="Producto de sumas: agrupa ceros">POS · ceros</button></div></div>
+          </div>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tab-group" data-tool="group" aria-selected="true">Agrupar</button>
+            <button type="button" role="tab" id="tab-edit" data-tool="edit" aria-selected="false">Editar función</button>
+          </div>
+          <div class="mapzone"><div id="km-map"></div></div>
+          <div class="maplegend" id="km-legend"></div>
+
+          <div id="pane-group">
+            <div class="selbar">
+              <div class="info" id="km-selinfo">Toca las celdas que formarán un grupo.</div>
+              <button type="button" class="btn primary small" id="km-add" disabled>Agregar grupo</button>
+              <button type="button" class="btn small" id="km-desel" disabled>Deseleccionar</button>
+            </div>
+            <div class="rowbtns">
+              <button type="button" class="btn gold" id="km-check">Revisar mi solución</button>
+              <button type="button" class="btn" id="km-hint">Pista</button>
+              <button type="button" class="btn" id="km-sol" aria-pressed="false">Ver solución</button>
+            </div>
+          </div>
+
+          <div id="pane-edit" hidden>
+            <p style="font-size:14px;color:var(--muted);margin-top:14px">Toca una celda para cambiarla: 0 → 1 → X → 0. También puedes escribir los minitérminos.</p>
+            <div class="editbar">
+              <div class="field"><label for="km-m">Σm · minitérminos (unos)</label><input id="km-m" placeholder="0, 2, 5, 7" autocomplete="off"></div>
+              <div class="field"><label for="km-d">d · no importa (X)</label><input id="km-d" placeholder="opcional" autocomplete="off"></div>
+              <button type="button" class="btn primary" id="km-apply">Aplicar</button>
+            </div>
+            <p class="err" id="km-err" role="status"></p>
+            <div class="rowbtns" style="margin-top:4px">
+              <button type="button" class="btn small" id="km-clear">Poner todo en 0</button>
+              <button type="button" class="btn primary small" id="km-togroup">Listo, a agrupar</button>
+            </div>
+          </div>
+
+          <div class="rowbtns" style="border-top:1px dashed var(--line);padding-top:14px;margin-top:18px">
+            <button type="button" class="btn" id="km-new">Ejercicio nuevo</button>
+            <label class="check" for="km-x"><input type="checkbox" id="km-x"> Incluir condiciones no importa (X)</label>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>Tus grupos</h3>
+            <ul class="glist" id="km-groups"></ul>
+            <div class="expr" id="km-myexpr"></div>
+            <ul class="fb" id="km-fb" aria-live="polite"></ul>
+          </div>
+          <div class="panel">
+            <h3>La función</h3>
+            <div class="canon" id="km-canon"></div>
+            <details class="ttd" id="km-ttd" open style="margin-top:12px">
+              <summary>Tabla de verdad</summary>
+              <div class="ttwrap" style="margin-top:8px"><table class="tt" id="km-tt"></table></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Cinco preguntas</h2></div><p class="score" id="qz-score">Contestadas: <b>0</b> de 5</p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="unidad3.html"><small>Volver · Unidad 3</small><b>Álgebra booleana</b></a>
+        <a href="unidad3.html#qm"><small>Siguiente tema · Unidad 3</small><b>Método de Quine-McCluskey</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$,store=ED.store;
+/* ================= MAPAS DE KARNAUGH ================= */
+var VN=['A','B','C','D'];
+var G1=[0,1],G2=[0,1,3,2];
+var K={n:4,vals:[],mode:'sop',tool:'group',groups:[],sel:[],showSol:false,solved:false,colorSeq:0};
+function NN(){return 1<<K.n;}
+function FULL(){return (1<<K.n)-1;}
+function L(){var rb=K.n===4?2:1,cb=K.n-rb;return {rb:rb,cb:cb,rows:rb===1?G1:G2,cols:cb===1?G1:G2,NR:1<<rb,NC:1<<cb};}
+function tgt(){return K.mode==='sop'?1:0;}
+function okv(m){return K.vals[m]===tgt()||K.vals[m]===2;}
+function pc(x){var c=0;while(x){c+=x&1;x>>>=1;}return c;}
+function bin(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+function mkCube(base,vary){var cells=[],mask=0,F=FULL();for(var m=0;m<NN();m++){if((m&~vary&F)===base){cells.push(m);mask|=(1<<m);}}return {base:base,vary:vary,cells:cells,mask:mask,lits:K.n-pc(vary)};}
+function cubeFromList(list){
+  if(!list.length)return null;var a=FULL(),o=0;
+  list.forEach(function(m){a&=m;o|=m;});
+  var vary=a^o;if(list.length!==(1<<pc(vary)))return null;
+  return mkCube(a,vary);
+}
+function litsOf(c){var out=[];for(var i=0;i<K.n;i++){var bit=K.n-1-i;if((c.vary>>bit)&1)continue;var v=(c.base>>bit)&1;var neg=K.mode==='sop'?v===0:v===1;out.push({v:VN[i],neg:neg});}return out;}
+function lit(x){return x.neg?'<span class="ov">'+x.v+'</span>':x.v;}
+function termHTML(c){
+  var l=litsOf(c);
+  if(K.mode==='sop'){return l.length?l.map(lit).join(''):'1';}
+  if(!l.length)return '0';
+  var s=l.map(lit).join(' + ');return l.length>1?'('+s+')':s;
+}
+function exprHTML(cs){
+  if(K.mode==='sop')return cs.length?cs.map(termHTML).join(' + '):'0';
+  return cs.length?cs.map(termHTML).join(''):'1';
+}
+function lhs(){return '<span class="lhs">F('+VN.slice(0,K.n).join(',')+') = </span>';}
+function targetMask(){var m=0;for(var i=0;i<NN();i++)if(K.vals[i]===tgt())m|=(1<<i);return m;}
+function cellName(m){return (K.mode==='sop'?'m':'M')+m;}
+function listMask(mask){var a=[];for(var i=0;i<NN();i++)if((mask>>i)&1)a.push(cellName(i));return a.join(', ');}
+function expand(g){
+  for(var b=K.n-1;b>=0;b--){
+    if((g.vary>>b)&1)continue;
+    var c=mkCube(g.base&~(1<<b),g.vary|(1<<b));
+    if(c.cells.every(okv))return c;
+  }
+  return null;
+}
+function primes(){
+  var all=[],F=FULL();
+  for(var vary=0;vary<=F;vary++)for(var base=0;base<=F;base++){
+    if(base&vary)continue;var c=mkCube(base,vary);if(c.cells.every(okv))all.push(c);
+  }
+  var pr=all.filter(function(c){return !all.some(function(d){return d.mask!==c.mask&&(c.mask&d.mask)===c.mask;});});
+  var T=targetMask();
+  return pr.filter(function(c){return c.mask&T;}).sort(function(a,b){return b.cells.length-a.cells.length;});
+}
+function solve(){
+  var T=targetMask(),P=primes();
+  if(!T)return {cubes:[],count:0,lits:0,primes:P};
+  var best=null;
+  function rec(ch,cov,lt){
+    var unc=T&~cov;
+    if(!unc){if(!best||ch.length<best.cubes.length||(ch.length===best.cubes.length&&lt<best.lits))best={cubes:ch.slice(),lits:lt};return;}
+    if(best&&ch.length>=best.cubes.length)return;
+    var bc=null;
+    for(var m=0;m<NN();m++){if(!((unc>>m)&1))continue;var cs=P.filter(function(p){return (p.mask>>m)&1;});if(!bc||cs.length<bc.length)bc=cs;}
+    for(var i=0;i<bc.length;i++){ch.push(bc[i]);rec(ch,cov|bc[i].mask,lt+bc[i].lits);ch.pop();}
+  }
+  rec([],0,0);
+  return {cubes:best.cubes,count:best.cubes.length,lits:best.lits,primes:P};
+}
+
+function posOf(m){var l=L();var r=l.rows.indexOf(m>>l.cb),c=l.cols.indexOf(m&((1<<l.cb)-1));return {r:r,c:c};}
+function segs(idx,N){
+  var s=idx.filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
+  if(s.length===N)return [{a:0,b:N-1,o1:false,o2:false}];
+  var runs=[],st=s[0],pr=s[0];
+  for(var i=1;i<s.length;i++){if(s[i]===pr+1)pr=s[i];else{runs.push([st,pr]);st=pr=s[i];}}
+  runs.push([st,pr]);
+  if(runs.length===2&&runs[0][0]===0&&runs[1][1]===N-1)return [{a:runs[1][0],b:N-1,o1:false,o2:true},{a:0,b:runs[0][1],o1:true,o2:false}];
+  return runs.map(function(r){return {a:r[0],b:r[1],o1:false,o2:false};});
+}
+function rectsHTML(g,color,ins,cls){
+  var l=L(),ps=g.cells.map(posOf);
+  var rs=segs(ps.map(function(p){return p.r;}),l.NR),cs=segs(ps.map(function(p){return p.c;}),l.NC),h='';
+  rs.forEach(function(r){cs.forEach(function(c){
+    var top=r.o1?-3:ins,bot=r.o2?-3:ins,lef=c.o1?-3:ins,rig=c.o2?-3:ins;
+    var st='--gc:'+color+';top:calc('+(r.a*100/l.NR)+'% + '+top+'px);height:calc('+((r.b-r.a+1)*100/l.NR)+'% - '+(top+bot)+'px);left:calc('+(c.a*100/l.NC)+'% + '+lef+'px);width:calc('+((c.b-c.a+1)*100/l.NC)+'% - '+(lef+rig)+'px);';
+    if(r.o1)st+='border-top-color:transparent;border-top-left-radius:0;border-top-right-radius:0;';
+    if(r.o2)st+='border-bottom-color:transparent;border-bottom-left-radius:0;border-bottom-right-radius:0;';
+    if(c.o1)st+='border-left-color:transparent;border-top-left-radius:0;border-bottom-left-radius:0;';
+    if(c.o2)st+='border-right-color:transparent;border-top-right-radius:0;border-bottom-right-radius:0;';
+    h+='<div class="grp '+(cls||'')+'" style="'+st+'"></div>';
+  });});
+  return h;
+}
+var GC=['var(--g1)','var(--g2)','var(--g3)','var(--g4)','var(--g5)','var(--g6)'];
+
+function renderMap(){
+  var l=L(),h='';
+  var rv=VN.slice(0,l.rb).join(''),cv=VN.slice(l.rb,K.n).join('');
+  h+='<div class="kmap" style="--cols:'+l.NC+';--rows:'+l.NR+'">';
+  h+='<div class="corner"><span class="cv">'+cv+'</span><span class="rv">'+rv+'</span></div>';
+  h+='<div class="colheads">'+l.cols.map(function(c){return '<div>'+bin(c,l.cb)+'</div>';}).join('')+'</div>';
+  h+='<div class="rowheads">'+l.rows.map(function(r){return '<div>'+bin(r,l.rb)+'</div>';}).join('')+'</div>';
+  h+='<div class="cells" id="km-cells">';
+  var dimTarget=K.mode==='sop'?0:1;
+  l.rows.forEach(function(r){l.cols.forEach(function(c){
+    var m=(r<<l.cb)|c,v=K.vals[m],txt=v===2?'X':String(v);
+    var cls='cell '+(v===2?'vx':'v'+v)+(K.tool==='group'&&v===dimTarget?' dim':'')+(K.sel.indexOf(m)>=0?' sel':'');
+    h+='<button type="button" class="'+cls+'" data-m="'+m+'" aria-label="celda '+m+', valor '+txt+'"><small>'+m+'</small>'+txt+'</button>';
+  });});
+  h+='<div class="ovl">';
+  K.groups.forEach(function(g,i){h+=rectsHTML(g,GC[g.color%6],4+(i%4)*4);});
+  if(K.showSol){solve().cubes.forEach(function(g,i){h+=rectsHTML(g,'var(--ink)',2+(i%3)*5,'sol');});}
+  h+='</div></div></div>';
+  $('#km-map').innerHTML=h;
+  $('#km-legend').innerHTML=K.tool==='group'
+    ?'<span>Agrupa los <b>'+(K.mode==='sop'?'1':'0')+'</b></span><span><b>X</b> se usa solo si ayuda</span>'+(K.showSol?'<span>Línea punteada: una solución mínima</span>':'')
+    :'<span>Toca para cambiar: <b>0 → 1 → X</b></span>';
+}
+function renderSel(){
+  var info=$('#km-selinfo'),add=$('#km-add'),des=$('#km-desel');
+  des.disabled=!K.sel.length;add.disabled=true;info.className='info';
+  if(!K.sel.length){info.textContent='Toca las celdas que formarán un grupo.';return;}
+  var c=cubeFromList(K.sel),t=K.mode==='sop'?'0':'1';
+  if(!c){info.className='info badc';info.textContent=K.sel.length+' celda(s): todavía no es un grupo válido. Debe ser un rectángulo de 1, 2, 4, 8 o 16 celdas; las orillas se conectan.';return;}
+  if(!c.cells.every(okv)){info.className='info badc';info.textContent='El grupo incluye un '+t+'. Solo puede tener '+(K.mode==='sop'?'unos':'ceros')+' y X.';return;}
+  if(!(c.mask&targetMask())){info.className='info badc';info.textContent='Este grupo solo tiene X. No aporta nada a la función.';return;}
+  if(K.groups.some(function(g){return g.mask===c.mask;})){info.className='info badc';info.textContent='Ese grupo ya está en tu lista.';return;}
+  info.className='info good';
+  info.innerHTML='Grupo válido de '+c.cells.length+' celda(s): <span class="t">'+termHTML(c)+'</span>';
+  add.disabled=false;
+}
+function renderGroups(){
+  var ul=$('#km-groups');
+  if(!K.groups.length){ul.innerHTML='<li style="color:var(--muted);font-size:14px;border-style:dashed">Todavía no hay grupos.</li>';}
+  else ul.innerHTML=K.groups.map(function(g,i){return '<li><span class="sw" style="--gc:'+GC[g.color%6]+'"></span><span class="t">'+termHTML(g)+'</span><small>'+g.cells.length+' celdas</small><button type="button" data-del="'+i+'" aria-label="Quitar grupo">Quitar</button></li>';}).join('');
+  $('#km-myexpr').innerHTML=lhs()+(K.groups.length?exprHTML(K.groups):'…');
+}
+function renderCanon(){
+  var ones=[],zeros=[],xs=[];
+  K.vals.forEach(function(v,i){(v===1?ones:v===0?zeros:xs).push(i);});
+  var s=K.mode==='sop'
+    ?lhs()+'Σm('+ones.join(', ')+')'+(xs.length?' + d('+xs.join(', ')+')':'')
+    :lhs()+'ΠM('+zeros.join(', ')+')'+(xs.length?' · D('+xs.join(', ')+')':'');
+  $('#km-canon').innerHTML=s;
+  var h='<thead><tr><th>#</th>'+VN.slice(0,K.n).map(function(v){return '<th>'+v+'</th>';}).join('')+'<th>F</th></tr></thead><tbody>';
+  for(var m=0;m<NN();m++){
+    var v=K.vals[m],b=bin(m,K.n),txt=v===2?'X':String(v),cls=v===2?'x':v?'one':'zero';
+    h+='<tr data-m="'+m+'"'+(K.sel.indexOf(m)>=0?' class="hl"':'')+'><td class="idx">'+m+'</td>'+b.split('').map(function(x){return '<td>'+x+'</td>';}).join('')+'<td class="f"><button type="button" class="'+cls+'" data-tm="'+m+'"'+(K.tool==='edit'?'':' disabled')+'>'+txt+'</button></td></tr>';
+  }
+  $('#km-tt').innerHTML=h+'</tbody>';
+  if(document.activeElement!==$('#km-m'))$('#km-m').value=ones.join(', ');
+  if(document.activeElement!==$('#km-d'))$('#km-d').value=xs.join(', ');
+}
+function setFb(items){$('#km-fb').innerHTML=items.map(function(x){return '<li class="'+x[0]+'"><span>'+x[1]+'</span></li>';}).join('');}
+function renderAll(){
+  $$('#km-n button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.n===K.n?'true':'false');});
+  $$('#km-mode button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===K.mode?'true':'false');});
+  $$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tool===K.tool?'true':'false');});
+  $('#pane-group').hidden=K.tool!=='group';$('#pane-edit').hidden=K.tool!=='edit';
+  $('#km-sol').setAttribute('aria-pressed',K.showSol?'true':'false');
+  $('#km-sol').textContent=K.showSol?'Ocultar solución':'Ver solución';
+  renderMap();renderSel();renderGroups();renderCanon();
+  $('#km-count').textContent=store.get('ed.km.solved',0);
+}
+function resetWork(msg){K.groups=[];K.sel=[];K.showSol=false;K.solved=false;K.colorSeq=0;setFb(msg?[['info',msg]]:[]);}
+
+function newExercise(){
+  var N=NN(),useX=$('#km-x').checked,tries=0,v;
+  do{
+    v=[];for(var i=0;i<N;i++){var r=Math.random();v.push(useX&&r<0.12?2:(r<0.56?1:0));}
+    K.vals=v;tries++;
+    var ok=v.indexOf(1)>=0&&v.indexOf(0)>=0;
+    if(ok){var s=solve();ok=K.n===2?s.count>=1:(s.count>=2&&s.count<=4);}
+  }while(!ok&&tries<80);
+  resetWork('Ejercicio nuevo. Agrupa los '+(K.mode==='sop'?'unos':'ceros')+' y pulsa “Revisar mi solución”.');
+  K.tool='group';renderAll();
+}
+
+function check(){
+  var sol=solve(),T=targetMask(),fb=[],gs=K.groups,word=K.mode==='sop'?'unos':'ceros';
+  if(!T){
+    if(!gs.length){fb.push(['ok',K.mode==='sop'?'La función no tiene unos, así que F = 0. No hace falta agrupar.':'La función no tiene ceros, así que F = 1. No hace falta agrupar.']);}
+    setFb(fb);return;
+  }
+  if(!gs.length){setFb([['bad','Aún no agregas grupos. Toca las celdas de un grupo y pulsa “Agregar grupo”.']]);return;}
+  var cov=0;gs.forEach(function(g){cov|=g.mask;});
+  var unc=T&~cov,allPrime=true,noRed=true;
+  gs.forEach(function(g){var big=expand(g);if(big){allPrime=false;fb.push(['warn','El grupo <span class="t">'+termHTML(g)+'</span> puede crecer. Prueba con <span class="t">'+termHTML(big)+'</span> ('+big.cells.length+' celdas).']);}});
+  gs.forEach(function(g,i){var o=0;gs.forEach(function(h,j){if(j!==i)o|=h.mask;});if(!(g.mask&T&~o)){noRed=false;fb.push(['warn','El grupo <span class="t">'+termHTML(g)+'</span> sobra: todos sus '+word+' ya están en otros grupos.']);}});
+  if(unc)fb.push(['bad','Faltan '+word+' por cubrir: '+listMask(unc)+'.']);
+  var my=gs.reduce(function(a,g){return a+g.lits;},0);
+  if(!unc&&allPrime&&noRed){
+    if(gs.length===sol.count&&my===sol.lits){
+      fb.unshift(['ok','¡Solución mínima! '+gs.length+' grupo(s) y '+my+' literal(es). Si un compañero llegó a otra expresión con el mismo costo, también es correcta: un mapa puede tener más de una solución mínima.']);
+      if(!K.solved){K.solved=true;store.set('ed.km.solved',store.get('ed.km.solved',0)+1);$('#km-count').textContent=store.get('ed.km.solved',0);}
+    }else if(gs.length>sol.count){fb.push(['warn','Cubres toda la función, pero se puede con '+sol.count+' grupo(s). Busca grupos que se traslapen más.']);}
+    else{fb.push(['warn','Tienes el número correcto de grupos, pero se puede con menos literales ('+sol.lits+' en total; tú usas '+my+').']);}
+  }else if(!unc){fb.push(['info','Ya cubres todos los '+word+'. Ahora corrige lo que se señala arriba.']);}
+  setFb(fb);
+}
+function flash(m){var b=$('#km-cells .cell[data-m="'+m+'"]');if(!b)return;b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');}
+function hint(){
+  var sol=solve(),P=sol.primes,T=targetMask(),word=K.mode==='sop'?'unos':'ceros';
+  if(!T){setFb([['info','No hay '+word+' que agrupar.']]);return;}
+  for(var i=0;i<K.groups.length;i++){var big=expand(K.groups[i]);if(big){setFb([['info','Pista: el grupo <span class="t">'+termHTML(K.groups[i])+'</span> todavía puede crecer.']]);return;}}
+  var cov=0;K.groups.forEach(function(g){cov|=g.mask;});
+  for(var m=0;m<NN();m++){
+    if(!((T>>m)&1))continue;
+    var cs=P.filter(function(p){return (p.mask>>m)&1;});
+    if(cs.length===1&&!K.groups.some(function(g){return g.mask===cs[0].mask;})){
+      setFb([['info','Pista: la celda '+m+' solo cabe en un grupo de tamaño máximo. Empieza por ese grupo (es un implicante primo esencial).']]);flash(m);return;}
+  }
+  for(var k=0;k<NN();k++){if(((T&~cov)>>k)&1){setFb([['info','Pista: la celda '+k+' aún no está cubierta. Busca el grupo más grande que la incluya.']]);flash(k);return;}}
+  setFb([['info','Pista: ya cubres todo. Pulsa “Revisar mi solución” para saber si es mínima.']]);
+}
+function parseList(s,N){
+  s=(s||'').trim();if(!s)return {list:[]};
+  var parts=s.split(/[\s,;]+/).filter(Boolean),out=[];
+  for(var i=0;i<parts.length;i++){
+    if(!/^\d+$/.test(parts[i]))return {err:'“'+parts[i]+'” no es un número de celda.'};
+    var v=+parts[i];if(v>=N)return {err:'La celda '+v+' no existe con '+K.n+' variables (van de 0 a '+(N-1)+').'};
+    if(out.indexOf(v)<0)out.push(v);
+  }
+  return {list:out};
+}
+function kInit(){
+  K.n=4;K.vals=[];for(var i=0;i<16;i++)K.vals.push(0);
+  [0,2,5,7,8,10,13,15].forEach(function(m){K.vals[m]=1;});
+  K.groups=[];K.sel=[];
+  var g=cubeFromList([5,7,13,15]);g.color=0;K.groups.push(g);K.colorSeq=1;
+  setFb([['info','Ejemplo: ya hay un grupo, <span class="t">BD</span>. Falta cubrir los cuatro unos de las esquinas. Recuerda que las orillas se conectan.']]);
+
+  $('#km-map').addEventListener('click',function(e){
+    var b=e.target.closest('.cell');if(!b)return;var m=+b.dataset.m;
+    if(K.tool==='edit'){K.vals[m]=(K.vals[m]+1)%3;resetWork();renderAll();var nb=$('#km-cells .cell[data-m="'+m+'"]');if(nb)nb.focus();return;}
+    var i=K.sel.indexOf(m);if(i>=0)K.sel.splice(i,1);else K.sel.push(m);
+    renderMap();renderSel();renderCanon();var nb2=$('#km-cells .cell[data-m="'+m+'"]');if(nb2)nb2.focus();
+  });
+  $('#km-tt').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-tm]');if(!b||K.tool!=='edit')return;var m=+b.dataset.tm;
+    K.vals[m]=(K.vals[m]+1)%3;resetWork();renderAll();
+  });
+  $('#km-add').addEventListener('click',function(){
+    var c=cubeFromList(K.sel);if(!c)return;c.color=K.colorSeq++;K.groups.push(c);K.sel=[];K.solved=false;renderAll();
+  });
+  $('#km-desel').addEventListener('click',function(){K.sel=[];renderAll();});
+  $('#km-groups').addEventListener('click',function(e){var b=e.target.closest('button[data-del]');if(!b)return;K.groups.splice(+b.dataset.del,1);K.solved=false;renderAll();});
+  $('#km-check').addEventListener('click',check);
+  $('#km-hint').addEventListener('click',hint);
+  $('#km-sol').addEventListener('click',function(){
+    K.showSol=!K.showSol;
+    if(K.showSol){var s=solve();setFb([['info','Una solución mínima: <span class="t">'+exprHTML(s.cubes)+'</span> · '+s.count+' grupo(s), '+s.lits+' literal(es).']]);}
+    renderAll();
+  });
+  $('#km-n').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var n=+b.dataset.n;if(n===K.n)return;K.n=n;newExercise();});
+  $('#km-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.dataset.mode===K.mode)return;K.mode=b.dataset.mode;resetWork(K.mode==='pos'?'Modo POS: ahora agrupa los ceros. Cada grupo da un término suma.':'Modo SOP: agrupa los unos. Cada grupo da un término producto.');renderAll();});
+  $$('.tabs button').forEach(function(b){b.addEventListener('click',function(){K.tool=b.dataset.tool;K.sel=[];renderAll();});});
+  $('#km-new').addEventListener('click',newExercise);
+  $('#km-clear').addEventListener('click',function(){K.vals=K.vals.map(function(){return 0;});resetWork();$('#km-err').textContent='';renderAll();});
+  $('#km-togroup').addEventListener('click',function(){K.tool='group';K.sel=[];renderAll();});
+  $('#km-apply').addEventListener('click',function(){
+    var N=NN(),a=parseList($('#km-m').value,N),d=parseList($('#km-d').value,N),err=$('#km-err');
+    if(a.err||d.err){err.textContent=a.err||d.err;return;}
+    var both=a.list.filter(function(x){return d.list.indexOf(x)>=0;});
+    if(both.length){err.textContent='La celda '+both[0]+' no puede ser 1 y X al mismo tiempo.';return;}
+    err.textContent='';
+    K.vals=[];for(var i=0;i<N;i++)K.vals.push(0);
+    a.list.forEach(function(x){K.vals[x]=1;});d.list.forEach(function(x){K.vals[x]=2;});
+    resetWork('Función cargada. Pasa a “Agrupar” cuando estés listo.');renderAll();
+  });
+  renderAll();
+}
+
+var QUIZ=[
+ {q:'En un mapa de 4 variables, ¿cuántas celdas puede tener un grupo válido?',o:['Cualquier número par','1, 2, 4, 8 o 16','Solo 2, 4 u 8','1, 2, 3, 4, 6 u 8'],a:1,w:'Un grupo elimina una variable cada vez que duplica su tamaño, así que solo valen potencias de 2.'},
+ {q:'¿Por qué las columnas de un mapa se ordenan 00, 01, 11, 10?',o:['Para que quepan en el mapa','Porque es el orden decimal','Para que celdas vecinas difieran en una sola variable','Para separar unos y ceros'],a:2,w:'Es código Gray. Si dos celdas vecinas difieren en una sola variable, al agruparlas esa variable desaparece.'},
+ {q:'En un mapa de 4 variables, un grupo de 4 celdas produce un término con…',o:['4 literales','3 literales','2 literales','1 literal'],a:2,w:'Cuatro celdas son 2², así que se eliminan 2 de las 4 variables: quedan 2 literales.'},
+ {q:'¿Qué haces con una X (condición no importa)?',o:['La tratas siempre como 1','La incluyes solo si hace un grupo más grande','La tratas siempre como 0','La agrupas sola'],a:1,w:'Una X puede valer 0 o 1. Úsala como 1 solo cuando te deje formar un grupo más grande; si no, ignórala.'},
+ {q:'Las cuatro esquinas de un mapa de 4 variables tienen 1. ¿Qué término las cubre?',o:['<span class="ov">A</span><span class="ov">B</span>','<span class="ov">B</span><span class="ov">D</span>','AD','No forman un grupo'],a:1,w:'Las esquinas son vecinas porque las orillas se conectan. En las cuatro, B = 0 y D = 0, así que el término es B′D′.'}
+];
+
+kInit();
+ED.quiz($('#quiz'),$('#qz-score'),QUIZ);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unidad 3 · Álgebra booleana</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unidad 3 de Electrónica Digital: compuertas, álgebra de Boole, funciones lógicas, minimización algebraica y Quine-McCluskey, con su código Verilog en la DE1-SoC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 3</p>
+        <h1>Álgebra booleana</h1>
+        <p class="lead">Compuertas, teoremas, funciones lógicas y los métodos para simplificarlas. Comprueba identidades, arma funciones desde su tabla de verdad y minimízalas paso a paso.</p>
+        <nav class="toc" aria-label="Contenido de la unidad">
+          <a href="#compuertas">3.1 Compuertas</a><a href="#boole">3.2 Álgebra de Boole</a><a href="#funciones">3.3 Funciones lógicas</a><a href="#minimizacion">3.4 Minimización algebraica</a><a href="#karnaugh">3.5 Karnaugh</a><a href="#qm">3.6 Quine-McCluskey</a><a href="#preguntas">Preguntas</a>
+        </nav>
+      </div>
+      <div class="side"><p class="counter">4 presentaciones de clase en PDF, enlazadas en cada sección</p></div>
+    </div>
+  </section>
+
+  <!-- 3.1 -->
+  <section class="section" id="compuertas" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">3.1</span><h2>Compuertas lógicas</h2></div>
+      <div class="slinks"><a href="presentaciones/u3-compuertas.pdf" target="_blank" rel="noopener">Compuertas lógicas</a><a href="presentaciones/u3-compuertas-y-algebra-de-boole.pdf" target="_blank" rel="noopener">Compuertas y álgebra de Boole</a></div>
+      <div class="prose"><p>Las compuertas <b>básicas</b> son NOT, AND y OR. Las <b>derivadas</b> (NAND, NOR, XOR y XNOR) se forman a partir de ellas.</p></div>
+      <div class="demo">
+        <div class="demo-head"><h3>Explorador de compuertas</h3><p>Elige una compuerta y cambia sus entradas. En dorado, los cables que valen 1.</p></div>
+        <div class="chips" id="gt-pick"></div>
+        <div class="gatebox" style="margin-top:14px">
+          <div>
+            <svg class="gatesvg" id="gt-svg" viewBox="0 0 440 200" role="img" aria-label="Símbolo de la compuerta"></svg>
+            <div class="toggles" style="margin-top:8px">
+              <div class="tg"><small>a</small><button type="button" id="gt-a" aria-pressed="false">0</button></div>
+              <div class="tg" id="gt-bwrap"><small>b</small><button type="button" id="gt-b" aria-pressed="false">0</button></div>
+              <div class="tg"><small>y</small><div class="led" id="gt-y">0</div></div>
+            </div>
+          </div>
+          <div>
+            <dl class="kv" id="gt-kv" style="margin-top:0"></dl>
+            <div class="tablewrap" style="margin-top:12px"><table class="tt" id="gt-tt" style="border:1px solid var(--line)"></table></div>
+          </div>
+        </div>
+      </div>
+      <div id="vd-gates"></div>
+    </div>
+  </section>
+
+  <!-- 3.2 -->
+  <section class="section" id="boole" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">3.2</span><h2>Álgebra de Boole</h2></div>
+      <div class="slinks"><a href="presentaciones/u3-compuertas-y-algebra-de-boole.pdf" target="_blank" rel="noopener">Compuertas y álgebra de Boole</a></div>
+      <div class="prose">
+        <p>Es un sistema de axiomas, teoremas y principios para manipular expresiones lógicas. Lo formalizó <b>George Boole</b> (1815–1864) y <b>Claude Shannon</b> (1916–2001) mostró que sirve para analizar y diseñar circuitos de conmutación.</p>
+        <p><b>Principio de dualidad:</b> a cada teorema de la operación AND le corresponde uno equivalente de la operación OR. Se obtiene cambiando · por +, + por ·, 0 por 1 y 1 por 0.</p>
+      </div>
+      <div class="tablewrap" style="margin-top:18px"><table class="cmp" id="th-tab"></table></div>
+      <div class="demo">
+        <div class="demo-head"><h3>Verificador de identidades</h3><p>Toca un teorema de la tabla para cargarlo, o escribe dos expresiones. Se comparan en todas las combinaciones de la tabla de verdad.</p></div>
+        <div class="inrow">
+          <div class="field" style="flex:1 1 220px"><label for="id-l">Lado izquierdo</label><input id="id-l" value="(x·y)'" autocomplete="off" spellcheck="false"></div>
+          <span style="font-family:var(--mono);font-size:22px;padding-bottom:6px">=</span>
+          <div class="field" style="flex:1 1 220px"><label for="id-r">Lado derecho</label><input id="id-r" value="x' + y'" autocomplete="off" spellcheck="false"></div>
+          <button type="button" class="btn primary" id="id-go">Comprobar</button>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">Escribe AND con · o *, o simplemente juntando letras (ab). OR con +. NOT con ' después de la variable o ~ antes. XOR con ⊕ o ^. Puedes usar 0, 1 y paréntesis.</p>
+        <p class="err" id="id-err" role="status"></p>
+        <div id="id-res"></div>
+        <div class="tablewrap"><table class="tt" id="id-tt" style="border:1px solid var(--line)"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.3 -->
+  <section class="section" id="funciones" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">3.3</span><h2>Funciones lógicas</h2></div>
+      <div class="slinks"><a href="presentaciones/u3-funciones-logicas.pdf" target="_blank" rel="noopener">Funciones lógicas y minimización</a></div>
+      <div class="prose">
+        <p>Una <b>función lógica</b> relaciona variables lógicas (que solo valen 0 o 1) con los operadores básicos. Desde su tabla de verdad se escriben dos formas canónicas:</p>
+        <p><b>Suma de productos</b> con los <b>minitérminos</b> mᵢ de las filas donde f = 1 (realización AND-OR), y <b>producto de sumas</b> con los <b>maxitérminos</b> Mᵢ de las filas donde f = 0 (realización OR-AND).</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>De la tabla de verdad a Σm y ΠM</h3><p>Toca la columna f para cambiarla. Viene cargado el ejemplo de clase: f = m2 + m4 + m6 + m7.</p></div>
+        <div class="inrow" style="margin-bottom:12px">
+          <div class="field" style="max-width:180px"><label for="fn-n">Variables</label><select id="fn-n"><option value="2">2 · a, b</option><option value="3" selected>3 · a, b, c</option><option value="4">4 · a, b, c, d</option></select></div>
+          <button type="button" class="btn small" id="fn-xor">Cargar XOR</button>
+          <button type="button" class="btn small" id="fn-ex">Ejemplo de clase</button>
+          <button type="button" class="btn small" id="fn-max">Ejemplo de maxitérminos</button>
+        </div>
+        <div class="tablewrap"><table class="tt" id="fn-tt" style="border:1px solid var(--line)"></table></div>
+        <div class="eqs" id="fn-eqs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.4 -->
+  <section class="section" id="minimizacion" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">3.4</span><h2>Minimización algebraica</h2></div>
+      <div class="slinks"><a href="presentaciones/u3-funciones-logicas.pdf" target="_blank" rel="noopener">Funciones lógicas y minimización</a></div>
+      <div class="how">
+        <div><h3>Realización mínima</h3><p>La realización de una función es mínima cuando su costo es mínimo, es decir, usa el menor número de compuertas.</p></div>
+        <div><h3>Adyacencia</h3><p>Dos implicantes son adyacentes cuando solo una de sus variables cambia de valor.</p></div>
+        <div><h3>Reducción</h3><p>Dos implicantes adyacentes se reducen a uno con las variables que no cambian: a'bc' + abc' = bc'(a + a') = bc'.</p></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Buscador de adyacencias</h3><p>Usa la función de la sección 3.3. Compara todas las parejas, agrupa las adyacentes y reduce, como en clase.</p></div>
+        <div class="segc" id="mn-mode"><button type="button" data-m="min" aria-pressed="true">Con minitérminos</button><button type="button" data-m="max" aria-pressed="false">Con maxitérminos</button></div>
+        <div id="mn-out"></div>
+      </div>
+      <div id="vd-votador"></div>
+    </div>
+  </section>
+
+  <!-- 3.5 -->
+  <section class="section" id="karnaugh" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">3.5</span><h2>Mapas de Karnaugh</h2></div>
+      <div class="slinks"><a href="presentaciones/u3-mapas-de-karnaugh.pdf" target="_blank" rel="noopener">Mapas de Karnaugh</a></div>
+      <div class="next" style="grid-template-columns:minmax(0,1fr)">
+        <a href="karnaugh.html" style="border:1.5px solid var(--gold);background:var(--gold-soft)"><small>Laboratorio interactivo</small><b>Abrir el laboratorio de mapas de Karnaugh →</b><p style="font-size:14.5px;color:var(--muted);margin-top:6px">Mapas de 2, 3 y 4 variables, SOP y POS, condiciones no importa, ejercicios al azar y revisión automática de tus grupos.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.6 -->
+  <section class="section" id="qm" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">3.6</span><h2>Método de Quine-McCluskey</h2></div>
+      <div class="prose">
+        <p>Con más de 4 variables los mapas de Karnaugh se vuelven difíciles de leer. El método de <b>Quine-McCluskey</b> hace la misma búsqueda de adyacencias en forma de tablas, así que se puede aplicar a cualquier número de variables y programar en una computadora.</p>
+      </div>
+      <ol class="steplist" style="max-width:820px">
+        <li><div><p class="h">Agrupa por número de unos</p><p>Ordena los minitérminos (y las condiciones no importa) según cuántos 1 tienen en binario.</p></div></li>
+        <li><div><p class="h">Combina grupos vecinos</p><p>Compara cada término con los del grupo siguiente. Si difieren en un solo bit, se combinan y ese bit se marca con –. Los términos que se combinan se marcan con ✓. Repite hasta que ya no se pueda combinar.</p></div></li>
+        <li><div><p class="h">Los que no se combinaron son implicantes primos</p></div></li>
+        <li><div><p class="h">Tabla de implicantes primos</p><p>Marca qué minitérminos cubre cada primo. Si una columna tiene una sola marca, ese primo es <b>esencial</b>. Después elige los menos posibles para cubrir lo que falte.</p></div></li>
+      </ol>
+      <div class="demo">
+        <div class="demo-head"><h3>Quine-McCluskey paso a paso</h3><p>Hasta 6 variables. Las condiciones no importa ayudan a combinar, pero no hace falta cubrirlas.</p></div>
+        <div class="inrow">
+          <div class="field" style="max-width:140px"><label for="qm-n">Variables</label><select id="qm-n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+          <div class="field" style="flex:2 1 220px"><label for="qm-m">Σm · minitérminos</label><input id="qm-m" value="0, 1, 2, 5, 6, 7, 8, 9, 10, 14" autocomplete="off"></div>
+          <div class="field" style="flex:1 1 140px"><label for="qm-d">d · no importa</label><input id="qm-d" value="" placeholder="opcional" autocomplete="off"></div>
+          <button type="button" class="btn primary" id="qm-go">Resolver</button>
+        </div>
+        <p class="err" id="qm-err" role="status"></p>
+        <div id="qm-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Seis preguntas</h2></div><p class="score" id="qz-score"></p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="unidad2.html"><small>Anterior · Unidad 2</small><b>Sistemas y formatos de numeración</b></a>
+        <a href="unidad4.html"><small>Siguiente · Unidad 4</small><b>Lógica combinacional</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+function binN(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+var VN=['a','b','c','d','e','f'];
+
+/* ================= 3.1 COMPUERTAS ================= */
+var GATES={
+  NOT:{f:function(a){return 1-a;},one:true,tipo:'Básica',nom:'Negación',ex:["y = a'","y = ~a","No a"],v:'~a'},
+  AND:{f:function(a,b){return a&b;},tipo:'Básica',nom:'Conjunción lógica',ex:['y = a·b','a ∩ b','a y b'],v:'a & b'},
+  OR:{f:function(a,b){return a|b;},tipo:'Básica',nom:'Disyunción lógica',ex:['y = a + b','a ∪ b','a o b'],v:'a | b'},
+  NAND:{f:function(a,b){return 1-(a&b);},tipo:'Derivada',nom:'Conjunción opuesta',ex:["y = (a·b)'",'~(a ∩ b)','No a y b'],v:'~(a & b)'},
+  NOR:{f:function(a,b){return 1-(a|b);},tipo:'Derivada',nom:'Disyunción opuesta',ex:["y = (a + b)'",'~(a ∪ b)','Ni a ni b'],v:'~(a | b)'},
+  XOR:{f:function(a,b){return a^b;},tipo:'Derivada',nom:'Disyunción exclusiva',ex:['y = a ⊕ b','(~a ∩ b) ∪ (a ∩ ~b)','a o b pero no ambos'],v:'a ^ b'},
+  XNOR:{f:function(a,b){return 1-(a^b);},tipo:'Derivada',nom:'Bicondicional',ex:['y = a ⊙ b','(~a ∩ ~b) ∪ (a ∩ b)','a si y solo si b'],v:'~(a ^ b)'}
+};
+var GT={g:'AND',a:0,b:0};
+$('#gt-pick').innerHTML=Object.keys(GATES).map(function(k){return '<button type="button" data-g="'+k+'">'+k+'</button>';}).join('');
+function gateSVG(g,a,b,y){
+  var w=function(v){return v?'w1':'w0';},h='',out;
+  var one=GATES[g].one,bub=/^N|XNOR/.test(g)&&g!=='NOT'||g==='NOT';
+  var ya=one?100:70,yb=130;
+  if(g==='NOT'){h+='<path class="gs" d="M160,60 L250,100 L160,140 Z"/>';out=250;}
+  else if(g==='AND'||g==='NAND'){h+='<path class="gs" d="M150,50 H220 A50,50 0 0 1 220,150 H150 Z"/>';out=270;}
+  else{h+='<path class="gs" d="M145,50 Q210,50 275,100 Q210,150 145,150 Q178,100 145,50 Z"/>';out=275;if(g==='XOR'||g==='XNOR')h+='<path class="gs" style="fill:none" d="M130,50 Q163,100 130,150"/>';}
+  var back=(g==='NOT')?160:(g==='AND'||g==='NAND')?150:162;
+  var wires='<path class="'+w(a)+'" d="M30,'+ya+' H'+back+'"/>';
+  if(!one)wires+='<path class="'+w(b)+'" d="M30,'+yb+' H'+back+'"/>';
+  if(bub){h+='<circle class="bub" cx="'+(out+8)+'" cy="100" r="8"/>';out+=16;}
+  wires+='<path class="'+w(y)+'" d="M'+out+',100 H405"/>';
+  var lab='<text class="lb" x="10" y="'+(ya+6)+'">a</text>'+(one?'':'<text class="lb" x="10" y="'+(yb+6)+'">b</text>')+'<text class="lb" x="412" y="106">y</text>';
+  lab+='<text class="sm" x="210" y="190" text-anchor="middle">'+g+'</text>';
+  return wires+h+lab;
+}
+function renderGate(){
+  var G=GATES[GT.g],y=G.one?G.f(GT.a):G.f(GT.a,GT.b);
+  $$('#gt-pick button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.g===GT.g?'true':'false');});
+  $('#gt-svg').innerHTML=gateSVG(GT.g,GT.a,GT.b,y);
+  $('#gt-bwrap').hidden=!!G.one;
+  ['a','b'].forEach(function(k){var b=$('#gt-'+k);b.textContent=GT[k];b.setAttribute('aria-pressed',GT[k]?'true':'false');});
+  var led=$('#gt-y');led.textContent=y;led.classList.toggle('on',!!y);
+  $('#gt-kv').innerHTML='<dt>Compuerta</dt><dd><b>'+GT.g+'</b> · '+G.nom+' ('+G.tipo.toLowerCase()+')</dd><dt>Álgebra</dt><dd>'+G.ex[0]+'</dd><dt>Conjuntos</dt><dd>'+G.ex[1]+'</dd><dt>En palabras</dt><dd>“'+G.ex[2]+'”</dd><dt>En Verilog</dt><dd>assign y = '+G.v+';</dd>';
+  var rows=G.one?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+  $('#gt-tt').innerHTML='<thead><tr><th>a</th>'+(G.one?'':'<th>b</th>')+'<th>y</th></tr></thead><tbody>'+rows.map(function(r){var yy=G.one?G.f(r[0]):G.f(r[0],r[1]);var cur=r[0]===GT.a&&(G.one||r[1]===GT.b);return '<tr'+(cur?' class="cur"':'')+'><td>'+r.join('</td><td>')+'</td><td><b>'+yy+'</b></td></tr>';}).join('')+'</tbody>';
+}
+$('#gt-pick').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;GT.g=b.dataset.g;renderGate();});
+$('#gt-a').addEventListener('click',function(){GT.a^=1;renderGate();});
+$('#gt-b').addEventListener('click',function(){GT.b^=1;renderGate();});
+
+/* ================= 3.2 TEOREMAS Y VERIFICADOR ================= */
+var TH=[
+  ['Idempotencia','x · x = x','x + x = x'],
+  ['Elemento identidad','x · 1 = x','x + 0 = x'],
+  ['Elemento nulo','x · 0 = 0','x + 1 = 1'],
+  ['Complemento',"x · x' = 0","x + x' = 1"],
+  ['Conmutativa','x · y = y · x','x + y = y + x'],
+  ['Asociativa','x · (y · z) = (x · y) · z','x + (y + z) = (x + y) + z'],
+  ['Distributiva','x · (y + z) = x · y + x · z','x + y · z = (x + y) · (x + z)'],
+  ['Absorción','x · (x + y) = x','x + x · y = x'],
+  ['De Morgan',"(x · y)' = x' + y'","(x + y)' = x' · y'"]
+];
+$('#th-tab').innerHTML='<thead><tr><th></th><th>Forma AND</th><th>Forma OR (dual)</th></tr></thead><tbody>'+TH.map(function(t){return '<tr><td>'+t[0]+'</td><td><button type="button" class="btn small" data-e="'+t[1]+'" style="font-family:var(--mono)">'+t[1]+'</button></td><td><button type="button" class="btn small" data-e="'+t[2]+'" style="font-family:var(--mono)">'+t[2]+'</button></td></tr>';}).join('')+'</tbody>';
+$('#th-tab').addEventListener('click',function(e){var b=e.target.closest('button[data-e]');if(!b)return;var p=b.dataset.e.split(' = ');$('#id-l').value=p[0];$('#id-r').value=p[1];runId();$('#id-l').scrollIntoView({behavior:'smooth',block:'center'});});
+function runId(){
+  var err=$('#id-err'),L,R;
+  try{L=ED.parseBool($('#id-l').value);}catch(e){err.textContent='Lado izquierdo: '+e.message;$('#id-res').innerHTML='';$('#id-tt').innerHTML='';return;}
+  try{R=ED.parseBool($('#id-r').value);}catch(e){err.textContent='Lado derecho: '+e.message;$('#id-res').innerHTML='';$('#id-tt').innerHTML='';return;}
+  err.textContent='';
+  var vars=L.vars.concat(R.vars).filter(function(v,i,a){return a.indexOf(v)===i;}).sort();
+  if(vars.length>6){err.textContent='Usa como máximo 6 variables distintas.';return;}
+  var n=vars.length,N=1<<n,bad=[],h='<thead><tr>'+vars.map(function(v){return '<th>'+v+'</th>';}).join('')+'<th>Izquierdo</th><th>Derecho</th><th></th></tr></thead><tbody>';
+  for(var k=0;k<N;k++){var env={};vars.forEach(function(v,i){env[v]=(k>>(n-1-i))&1;});var l=L.f(env),r=R.f(env);if(l!==r)bad.push(k);
+    h+='<tr'+(l!==r?' class="cur"':'')+'>'+vars.map(function(v){return '<td>'+env[v]+'</td>';}).join('')+'<td><b>'+l+'</b></td><td><b>'+r+'</b></td><td>'+(l===r?'<span style="color:var(--ok)">✓</span>':'<span style="color:var(--bad)">✗</span>')+'</td></tr>';}
+  $('#id-tt').innerHTML=h+'</tbody>';
+  $('#id-res').innerHTML=bad.length?'<p class="feedback bad"><b>No son equivalentes.</b> Difieren en '+bad.length+' de '+N+' combinaciones (resaltadas en la tabla).</p>':'<p class="feedback ok"><b>Son equivalentes.</b> Coinciden en las '+N+' combinaciones de '+(n||'0')+' variable'+(n===1?'':'s')+'.</p>';
+}
+$('#id-go').addEventListener('click',runId);
+['#id-l','#id-r'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')runId();});});
+
+/* ================= 3.3 FUNCIONES ================= */
+var FN={n:3,f:[0,0,1,0,1,0,1,1]};
+function mint(i,n){var s='';for(var k=0;k<n;k++){s+=VN[k]+(((i>>(n-1-k))&1)?'':"'");}return s;}
+function maxt(i,n){var p=[];for(var k=0;k<n;k++){p.push(VN[k]+(((i>>(n-1-k))&1)?"'":''));}return p.join('+');}
+function renderFn(){
+  var n=FN.n,N=1<<n,h='<thead><tr><th>Índice</th>'+VN.slice(0,n).map(function(v){return '<th>'+v+'</th>';}).join('')+'<th>f</th><th>minitérmino mᵢ</th><th>Maxitérmino Mᵢ</th></tr></thead><tbody>';
+  for(var i=0;i<N;i++){
+    h+='<tr><td class="idx">'+i+'</td>'+binN(i,n).split('').map(function(c){return '<td>'+c+'</td>';}).join('')+
+      '<td class="f"><button type="button" data-i="'+i+'" class="'+(FN.f[i]?'one':'zero')+'" style="border:0;background:'+(FN.f[i]?'var(--gold-soft)':'transparent')+';font-family:var(--mono);font-weight:700;width:100%;padding:3px;border-radius:4px;cursor:pointer;color:var(--ink)">'+FN.f[i]+'</button></td>'+
+      '<td'+(FN.f[i]?' style="font-weight:700"':' style="color:var(--muted)"')+'>m'+i+' = '+mint(i,n)+'</td><td'+(!FN.f[i]?' style="font-weight:700"':' style="color:var(--muted)"')+'>M'+i+' = '+maxt(i,n)+'</td></tr>';
+  }
+  $('#fn-tt').innerHTML=h+'</tbody>';
+  var ones=[],zeros=[];for(i=0;i<N;i++)(FN.f[i]?ones:zeros).push(i);
+  var lhs='f('+VN.slice(0,n).join(',')+')';
+  var sop=ones.length?ones.map(function(i){return mint(i,n);}).join(' + '):'0';
+  var pos=zeros.length?zeros.map(function(i){return '('+maxt(i,n)+')';}).join(''):'1';
+  $('#fn-eqs').innerHTML='<div><span>Suma de productos · AND-OR</span><b>'+lhs+' = '+(ones.length?ones.map(function(i){return 'm'+i;}).join(' + '):'0')+'</b></div><div><span></span><b>= '+sop+'</b></div>'+
+    '<div><span>Producto de sumas · OR-AND</span><b>'+lhs+' = '+(zeros.length?zeros.map(function(i){return 'M'+i;}).join(' '):'1')+'</b></div><div><span></span><b>= '+pos+'</b></div>';
+  renderMin();
+}
+$('#fn-tt').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;FN.f[+b.dataset.i]^=1;renderFn();});
+$('#fn-n').addEventListener('change',function(){FN.n=+this.value;FN.f=[];for(var i=0;i<(1<<FN.n);i++)FN.f.push(0);renderFn();});
+function load(n,ones){FN.n=n;$('#fn-n').value=n;FN.f=[];for(var i=0;i<(1<<n);i++)FN.f.push(ones.indexOf(i)>=0?1:0);renderFn();}
+$('#fn-xor').addEventListener('click',function(){load(2,[1,2]);});
+$('#fn-ex').addEventListener('click',function(){load(3,[2,4,6,7]);MN.mode='min';renderMin();});
+$('#fn-max').addEventListener('click',function(){load(3,[2,4,6,7]);MN.mode='max';renderMin();});
+
+/* ================= 3.4 MINIMIZACIÓN ALGEBRAICA ================= */
+var MN={mode:'min'};
+function renderMin(){
+  $$('#mn-mode button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===MN.mode?'true':'false');});
+  var n=FN.n,N=1<<n,isMin=MN.mode==='min',set=[];for(var i=0;i<N;i++)if(FN.f[i]===(isMin?1:0))set.push(i);
+  var L=isMin?'m':'M',term=isMin?function(i){return mint(i,n);}:function(i){return maxt(i,n);};
+  var out=$('#mn-out');
+  if(set.length<2){out.innerHTML='<p class="note" style="margin-top:12px"><b>Nada que comparar.</b> La función necesita al menos dos '+(isMin?'minitérminos':'maxitérminos')+'.</p>';return;}
+  var pairs=[],adj=[];
+  for(i=0;i<set.length;i++)for(var j=i+1;j<set.length;j++){var d=set[i]^set[j],ch=[];for(var k=0;k<n;k++)if((d>>(n-1-k))&1)ch.push(VN[k]);pairs.push([set[i],set[j],ch]);if(ch.length===1)adj.push([set[i],set[j],ch[0]]);}
+  var showAll=pairs.length<=28;
+  var h='<ol class="steplist"><li><div><p class="h">Compara todas las combinaciones de '+(isMin?'minitérminos':'maxitérminos')+'</p>'+(showAll?'':'<p>Son '+pairs.length+' parejas; se muestran solo las adyacentes.</p>')+
+    '<div class="tablewrap"><table class="tt"><tbody>'+pairs.filter(function(p){return showAll||p[2].length===1;}).map(function(p){var ok=p[2].length===1;return '<tr'+(ok?' class="cur"':'')+'><td>'+L+p[0]+' – '+L+p[1]+'</td><td class="l mono">'+term(p[0])+' &nbsp;–&nbsp; '+term(p[1])+'</td><td class="l">'+(ok?'<b>Sí es adyacencia</b>, solo '+p[2][0]+' cambia.':'No es adyacencia, cambian '+p[2].join(', ').replace(/, ([^,]*)$/,' y $1')+'.')+'</td></tr>';}).join('')+'</tbody></table></div></div></li>';
+  if(!adj.length){h+='<li><div><p class="h">No hay adyacencias</p><p>La función ya no se puede reducir con este método.</p></div></li></ol>';out.innerHTML=h;return;}
+  var used={};adj.forEach(function(p){used[p[0]]=used[p[1]]=1;});
+  var alone=set.filter(function(x){return !used[x];});
+  function red(p){var bit=n-1-VN.indexOf(p[2]);return {v:p[0]&~(1<<bit),m:1<<bit};}
+  var reduced=adj.map(function(p){var r=red(p);return isMin?ED.term(r,VN.slice(0,n)):posTerm(r,n);});
+  var uniq=reduced.filter(function(x,i,a){return a.indexOf(x)===i;});
+  var grp=isMin?adj.map(function(p){return '('+L+p[0]+' + '+L+p[1]+')';}).join(' + '):adj.map(function(p){return '('+L+p[0]+' '+L+p[1]+')';}).join(' ');
+  var fac=isMin?adj.map(function(p){var r=red(p);return ED.term(r,VN.slice(0,n))+'('+p[2]+' + '+p[2]+"')";}).join(' + '):adj.map(function(p){var r=red(p);return '[('+posTerm(r,n).replace(/^\(|\)$/g,'')+') + '+p[2]+p[2]+"']";}).join('');
+  var finalE=isMin?uniq.concat(alone.map(function(x){return term(x);})).join(' + '):uniq.concat(alone.map(function(x){return '('+term(x)+')';})).join('');
+  h+='<li><div><p class="h">Agrupa las adyacencias</p><div class="mb wrap">y = '+grp+(alone.length?(isMin?' + ':' ')+alone.map(function(x){return L+x;}).join(isMin?' + ':' '):'')+'</div></div></li>';
+  h+='<li><div><p class="h">Factoriza y reduce: '+(isMin?"x + x' = 1":"x · x' = 0")+'</p><div class="mb wrap">y = '+fac+'</div><div class="mb wrap">y = <b>'+finalE+'</b></div>'+(alone.length?'<p style="margin-top:6px">'+alone.map(function(x){return L+x;}).join(', ')+' no tiene'+(alone.length>1?'n':'')+' adyacencias y se queda'+(alone.length>1?'n':'')+' igual.</p>':'')+'</div></li>';
+  var qm=ED.qm(n,isMin?set:set,[]),best;
+  if(isMin)best=ED.sop(qm.cover,VN.slice(0,n));else best=qm.cover.map(function(p){return posTerm(p,n);}).join('')||'1';
+  h+='<li><div><p class="h">Compara con la realización mínima</p><p>Esta reducción combina parejas una sola vez. La forma mínima'+(best===finalE?' es la misma:':' que se obtiene con mapas de Karnaugh o Quine-McCluskey es:')+'</p><div class="mb wrap">y = <b>'+best+'</b></div></div></li></ol>';
+  out.innerHTML=h;
+}
+function posTerm(r,n){var p=[];for(var k=0;k<n;k++){var bit=n-1-k;if((r.m>>bit)&1)continue;p.push(VN[k]+(((r.v>>bit)&1)?"'":''));}return p.length>1?'('+p.join(' + ')+')':(p[0]||'0');}
+$('#mn-mode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;MN.mode=b.dataset.m;renderMin();});
+
+/* ================= 3.6 QUINE-MCCLUSKEY ================= */
+function parseL(s,N){s=(s||'').trim();if(!s)return {l:[]};var out=[],p=s.split(/[\s,;]+/).filter(Boolean);for(var i=0;i<p.length;i++){if(!/^\d+$/.test(p[i]))return {e:'“'+p[i]+'” no es un número.'};var v=+p[i];if(v>=N)return {e:'El minitérmino '+v+' no existe con '+Math.log2(N)+' variables (van de 0 a '+(N-1)+').'};if(out.indexOf(v)<0)out.push(v);}return {l:out.sort(function(a,b){return a-b;})};}
+function runQM(){
+  var n=+$('#qm-n').value,N=1<<n,a=parseL($('#qm-m').value,N),d=parseL($('#qm-d').value,N),err=$('#qm-err');
+  if(a.e||d.e){err.textContent=a.e||d.e;$('#qm-out').innerHTML='';return;}
+  var both=a.l.filter(function(x){return d.l.indexOf(x)>=0;});
+  if(both.length){err.textContent='El '+both[0]+' no puede ser minitérmino y no importa a la vez.';return;}
+  if(!a.l.length){err.textContent='Escribe al menos un minitérmino.';$('#qm-out').innerHTML='';return;}
+  err.textContent='';
+  var R=ED.qm(n,a.l,d.l),names=VN.slice(0,n),h='<ol class="steplist">';
+  R.iters.forEach(function(it,k){
+    var groups={};it.forEach(function(t){var g=ED.pc(t.v&~t.m);(groups[g]=groups[g]||[]).push(t);});
+    h+='<li><div><p class="h">'+(k===0?'Agrupa por número de unos':'Combinación '+k+': términos con '+k+' bit'+(k>1?'s':'')+' eliminado'+(k>1?'s':''))+'</p><div class="tablewrap"><table class="tt qmtab"><thead><tr><th>Unos</th><th>'+(k===0?'Minitérmino':'Minitérminos')+'</th><th>'+names.join('')+'</th></tr></thead><tbody>';
+    Object.keys(groups).sort(function(x,y){return x-y;}).forEach(function(g){groups[g].forEach(function(t,ix){var dc=t.cov.every(function(c){return d.l.indexOf(c)>=0;});h+='<tr><td>'+(ix===0?g:'')+'</td><td class="l">'+t.cov.join(', ')+(dc?' <span style="color:var(--muted)">(no importa)</span>':'')+'</td><td class="mono '+(t.used?'used':'prime')+'">'+ED.dash(t,n)+'</td></tr>';});});
+    h+='</tbody></table></div></div></li>';
+  });
+  h+='<li><div><p class="h">Implicantes primos (los que no se combinaron)</p><div class="mb wrap">'+R.primes.map(function(p){return ED.dash(p,n)+' = <b>'+ED.term(p,names)+'</b>';}).join(' &nbsp;·&nbsp; ')+'</div></div></li>';
+  h+='<li><div><p class="h">Tabla de implicantes primos</p><p>En dorado, las columnas con una sola marca: su primo es esencial.</p><div class="tablewrap"><table class="tt chart"><thead><tr><th>Primo</th>'+a.l.map(function(m){return '<th>'+m+'</th>';}).join('')+'</tr></thead><tbody>';
+  R.primes.forEach(function(p){var ess=R.ess.indexOf(p)>=0;h+='<tr'+(ess?' class="ess"':'')+'><td class="l mono">'+ED.term(p,names)+(ess?' ★':'')+'</td>'+a.l.map(function(m){var c=p.cov.indexOf(m)>=0;var only=c&&R.primes.filter(function(q){return q.cov.indexOf(m)>=0;}).length===1;return '<td class="'+(only?'ex':c?'x':'')+'">'+(c?'✕':'')+'</td>';}).join('')+'</tr>';});
+  h+='</tbody></table></div><p style="margin-top:6px">Esenciales: <b>'+(R.ess.length?R.ess.map(function(p){return ED.term(p,names);}).join(', '):'ninguno')+'</b>.'+(R.cover.length>R.ess.length?' Para cubrir lo que falta se agrega'+(R.cover.length-R.ess.length>1?'n':'')+': <b>'+R.cover.filter(function(p){return R.ess.indexOf(p)<0;}).map(function(p){return ED.term(p,names);}).join(', ')+'</b>.':'')+'</p></div></li></ol>';
+  h+='<div class="answer">f('+names.join(',')+') = '+ED.sop(R.cover,names)+'</div>';
+  $('#qm-out').innerHTML=h;
+}
+$('#qm-go').addEventListener('click',runQM);
+['#qm-m','#qm-d'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')runQM();});});
+
+/* ================= CUESTIONARIO ================= */
+ED.quiz($('#quiz'),$('#qz-score'),[
+ {q:'¿Qué compuerta da 1 solo cuando sus entradas son distintas?',o:['AND','XNOR','XOR','NOR'],a:2,w:'XOR es “a o b pero no ambos”: vale 1 en 01 y 10.'},
+ {q:"Según De Morgan, (a·b)' es igual a…",o:["a'·b'","a' + b'","a + b","(a + b)'"],a:1,w:'El complemento de un producto es la suma de los complementos.'},
+ {q:'¿Cuál es el dual de x + 0 = x?',o:['x · 0 = 0','x · 1 = x','x + 1 = 1',"x · x' = 0"],a:1,w:'Se cambia + por · y 0 por 1.'},
+ {q:"Para f(a,b), ¿qué minitérmino es a'b'?",o:['m1','m0','m3','m2'],a:1,w:"a'b' vale 1 cuando a = 0 y b = 0: es la fila 0."},
+ {q:'¿Qué implicante corresponde al maxitérmino M2 de f(a,b)?',o:["a' + b","a' + b'",'a + b',"a + b'"],a:0,w:"La fila 2 es a = 1, b = 0. El maxitérmino vale 0 solo ahí: a' + b."},
+ {q:"a'bc' y abc' son adyacentes porque…",o:['tienen las mismas variables','solo cambia la variable a','los dos tienen c negada','suman 1'],a:1,w:"Solo a cambia de valor, así que a'bc' + abc' = bc'(a + a') = bc'."}
+]);
+
+renderGate();runId();renderFn();runQM();
+})();
+
+/* ================= EN VERILOG · UNIDAD 3 ================= */
+(function(){
+  var G=ED.G,$=ED.$;
+  /* ---------- Compuertas ---------- */
+  function rails(n,xA,xB,yEnd,yEndB,nm){
+    return G.w('M'+xA+',28 V'+yEnd,'in_a',n.a)+G.w('M'+xB+',28 V'+(yEndB||yEnd),'in_b',n.b)+G.t(xA-5,20,nm.a,'lb','in_a')+G.t(xB-5,20,nm.b,'lb','in_b');
+  }
+  function svgPrim(n,nm){
+    var h=rails(n,80,110,225,162,nm);
+    h+=G.w('M80,58 H200','in_a',n.a)+G.dot(80,58,n.a)+G.w('M110,82 H200','in_b',n.b)+G.dot(110,82,n.b)+G.and(200,70,48,'g_and')+G.w('M250,70 H400','o1',n.y1)+G.t(408,76,nm.y1,'lb','o1');
+    h+=G.w('M80,138 H208','in_a',n.a)+G.dot(80,138,n.a)+G.w('M110,162 H208','in_b',n.b)+G.or(200,150,48,'g_or')+G.w('M266,150 H400','o2',n.y2)+G.t(408,156,nm.y2,'lb','o2');
+    h+=G.w('M80,225 H200','in_a',n.a)+G.not(200,225,'g_not')+G.w('M238,225 H400','o3',n.y3)+G.t(408,231,nm.y3,'lb','o3');
+    return h;
+  }
+  var GATES7=[['AND','and',function(a,b){return a&b;},'a & b'],['OR','or',function(a,b){return a|b;},'a | b'],['NOT','not',function(a){return 1-a;},'~a'],['NAND','nand',function(a,b){return 1-(a&b);},'~(a & b)'],['NOR','nor',function(a,b){return 1-(a|b);},'~(a | b)'],['XOR','xor',function(a,b){return a^b;},'a ^ b'],['XNOR','xnor',function(a,b){return 1-(a^b);},'~(a ^ b)']];
+  function svg7(n,nm){
+    var h=rails(n,70,100,48+6*66,48+6*66+12,nm);
+    GATES7.forEach(function(g,i){
+      var cy=48+i*66,ref='g'+i,o='y'+i,isNot=g[1]==='not',isOr=/or$/.test(g[1]),x=190,out;
+      if(isNot){h+=G.w('M70,'+cy+' H'+x,'in_a',n.a)+G.dot(70,cy,n.a)+G.not(x,cy,ref);out=x+38;}
+      else{
+        h+=G.w('M70,'+(cy-11)+' H'+(isOr?x+6:x),'in_a',n.a)+G.dot(70,cy-11,n.a)+G.w('M100,'+(cy+11)+' H'+(isOr?x+6:x),'in_b',n.b)+G.dot(100,cy+11,n.b);
+        if(isOr){h+=G.or(x,cy,44,ref,g[1].indexOf('x')===0);out=x+66;}else{h+=G.and(x,cy,44,ref);out=x+26+22;}
+        if(g[1].charAt(0)==='n'||g[1]==='xnor'){h+=G.bub(out+6,cy,ref);out+=12;}
+      }
+      h+=G.w('M'+out+','+cy+' H390',o,n[o])+G.t(398,cy+6,nm[o],'lb',o)+G.t(x+(isOr?30:20),cy-26,g[0],'sm',ref,'middle');
+    });
+    return h;
+  }
+  function svgXor(n,nm){
+    var h=rails(n,70,110,158,182,nm);
+    h+=G.w('M70,58 H130','in_a',n.a)+G.dot(70,58,n.a)+G.not(130,58,'n_a')+G.w('M168,58 H200','w_na',1-n.a)+G.t(170,48,'~'+nm.a,'nl');
+    h+=G.w('M110,82 H200','in_b',n.b)+G.dot(110,82,n.b)+G.and(200,70,48,'and1');
+    h+=G.w('M70,158 H200','in_a',n.a)+G.w('M110,182 H130','in_b',n.b)+G.not(130,182,'n_b')+G.w('M168,182 H200','w_nb',1-n.b)+G.t(170,202,'~'+nm.b,'nl')+G.and(200,170,48,'and2');
+    h+=G.w('M250,70 H280 V108 H310','w1',n.t1)+G.w('M250,170 H280 V132 H310','w2',n.t2)+G.or(302,120,48,'or')+G.w('M368,120 H420','out_y',n.y)+G.t(426,126,nm.y,'lb','out_y');
+    return h;
+  }
+  var NP={a:'A',b:'B',y1:'Y1',y2:'Y2',y3:'Y3'},N7={a:'a',b:'b'},NX={a:'A',b:'B',y:'Y'};
+  for(var i=0;i<7;i++)N7['y'+i]='y['+i+']';
+  ED.dual($('#vd-gates'),{
+    title:'Compuertas lógicas',
+    slides:[['00 Introducción','presentaciones/v-00-introduccion-a-verilog.pdf'],['02 Niveles de abstracción','presentaciones/v-02-niveles-de-abstraccion.pdf']],
+    lesson:'verilog.html#v04',
+    variants:[
+      {key:'prim',label:'Primitivas (nivel compuerta)',names:NP,viewBox:'0 0 460 250',
+       ins:[{k:'a',sw:0},{k:'b',sw:1}],outs:[{k:'y1',led:0},{k:'y2',led:1},{k:'y3',led:2}],order:['a','b'],
+       evalf:function(i){return {a:i.a,b:i.b,y1:i.a&i.b,y2:i.a|i.b,y3:1-i.a};},
+       note:'Verilog trae compuertas <b>primitivas</b>: and, or, not, nand, nor, xor y xnor. Se instancian con un nombre, y el primer puerto siempre es la salida.',
+       svg:svgPrim,
+       code:['module compuertas(A, B, Y1, Y2, Y3);  //# in_a in_b o1 o2 o3','\tinput A;  //# in_a','\tinput B;  //# in_b','\toutput Y1, Y2, Y3;  //# o1 o2 o3','','\tand A1 (Y1, A, B);  //# g_and o1 //= y1','\tor  O1 (Y2, A, B);  //# g_or o2 //= y2','\tnot N1 (Y3, A);  //# g_not o3 //= y3','','endmodule'].join('\n'),
+       monitor:ED.mon(['a','b','y1','y2','y3']),
+       tb:function(){return ED.tbComb({mod:'compuertas',ins:[['A',1],['B',1]],outs:[['Y1',1],['Y2',1],['Y3',1]]});},
+       top:function(){return ED.topBoard({mod:'compuertas',conns:[['A','SW[0]'],['B','SW[1]'],['Y1','LEDR[0]'],['Y2','LEDR[1]'],['Y3','LEDR[2]']],led:3});}},
+      {key:'siete',label:'Las siete con assign',names:N7,viewBox:'0 0 460 500',
+       ins:[{k:'a',sw:0},{k:'b',sw:1}],outs:GATES7.map(function(g,i){return {k:'y'+i,led:i,label:g[0]};}),order:['a','b'],
+       evalf:function(i){var r={a:i.a,b:i.b};GATES7.forEach(function(g,k){r['y'+k]=g[2](i.a,i.b);});r.y=ED.bstr(r.y6*64+r.y5*32+r.y4*16+r.y3*8+r.y2*4+r.y1*2+r.y0,7);return r;},
+       note:'Una salida de 7 bits, un bit por compuerta. Cada <b>assign</b> es una compuerta del circuito y todas funcionan al mismo tiempo.',
+       svg:svg7,
+       code:['module compuertas7(a, b, y);  //# in_a in_b','\tinput a, b;  //# in_a in_b','\toutput [6:0] y;   // un bit por compuerta','']
+         .concat(GATES7.map(function(g,i){return '\tassign y['+i+'] = '+g[3]+';'+new Array(Math.max(2,12-g[3].length)).join(' ')+'// '+g[0]+'  //# g'+i+' y'+i+' //= y'+i;}))
+         .concat(['','endmodule']).join('\n'),
+       monitor:function(t,r){return 't='+t+' a='+r.a+' b='+r.b+' y='+r.y;},
+       tb:function(){return ED.tbComb({mod:'compuertas7',ins:[['a',1],['b',1]],outs:[['y',7]]});},
+       top:function(){return ED.topBoard({mod:'compuertas7',conns:[['a','SW[0]'],['b','SW[1]'],['y','LEDR[6:0]']],led:7});}},
+      {key:'xor',label:'XOR en flujo de datos',names:NX,viewBox:'0 0 460 230',
+       ins:[{k:'a',sw:0},{k:'b',sw:1}],outs:[{k:'y',led:0}],order:['a','b'],
+       evalf:function(i){var t1=(1-i.a)&i.b,t2=i.a&(1-i.b);return {a:i.a,b:i.b,t1:t1,t2:t2,y:t1|t2};},
+       note:'La ecuación de la XOR, Y = A\'B + AB\', escrita con los operadores ~, & y |. Quartus la convierte en estas compuertas.',
+       svg:svgXor,
+       code:['module compuertaXOR(A, B, Y);  //# in_a in_b out_y','\tinput A, B;  //# in_a in_b','\toutput Y;  //# out_y','','\tassign Y = (~A & B) | (A & ~B);  //# n_a n_b w_na w_nb and1 and2 w1 w2 or out_y //= y','','endmodule'].join('\n'),
+       monitor:ED.mon(['a','b','y']),
+       tb:function(){return ED.tbComb({mod:'compuertaXOR',ins:[['A',1],['B',1]],outs:[['Y',1]]});},
+       top:function(){return ED.topBoard({mod:'compuertaXOR',conns:[['A','SW[0]'],['B','SW[1]'],['Y','LEDR[0]']],led:1});}}
+    ]
+  });
+
+  /* ---------- Votador (función de mayoría) ---------- */
+  function svgVot(n,nm){
+    var h=G.w('M60,28 V196','in_a',n.a)+G.w('M90,28 V212','in_b',n.b)+G.w('M120,28 V232','in_c',n.c)+G.t(55,20,nm.a,'lb','in_a')+G.t(85,20,nm.b,'lb','in_b')+G.t(115,20,nm.c,'lb','in_c');
+    h+=G.w('M60,58 H200','in_a',n.a)+G.dot(60,58,n.a)+G.w('M90,82 H200','in_b',n.b)+G.dot(90,82,n.b)+G.and(200,70,48,'g_ab')+G.t(222,40,'a·b','sm','g_ab','middle');
+    h+=G.w('M60,128 H200','in_a',n.a)+G.dot(60,128,n.a)+G.w('M120,152 H200','in_c',n.c)+G.dot(120,152,n.c)+G.and(200,140,48,'g_ac')+G.t(222,110,'a·c','sm','g_ac','middle');
+    h+=G.w('M90,196 H200','in_b',n.b)+G.w('M120,220 H200','in_c',n.c)+G.and(200,208,48,'g_bc')+G.t(222,246,'b·c','sm','g_bc','middle');
+    h+=G.w('M250,70 H290 V122 H316','w_ab',n.ab)+G.w('M250,140 H316','w_ac',n.ac)+G.w('M250,208 H290 V158 H316','w_bc',n.bc);
+    h+=G.or(306,140,60,'g_or')+G.w('M372,140 H420','out_z',n.z)+G.t(426,146,nm.z,'lb','out_z');
+    return h;
+  }
+  var NV={a:'a',b:'b',c:'c',z:'z'};
+  var votBase={ins:[{k:'a',sw:0},{k:'b',sw:1},{k:'c',sw:2}],outs:[{k:'z',led:0}],order:['a','b','c'],names:NV,viewBox:'0 0 460 260',
+    evalf:function(i){var ab=i.a&i.b,ac=i.a&i.c,bc=i.b&i.c;return {a:i.a,b:i.b,c:i.c,ab:ab,ac:ac,bc:bc,z:ab|ac|bc};},
+    monitor:ED.mon(['a','b','c','z']),svg:svgVot,
+    tb:function(){return ED.tbComb({mod:'votador',ins:[['a',1],['b',1],['c',1]],outs:[['z',1]]});},
+    top:function(){return ED.topBoard({mod:'votador',conns:[['a','SW[0]'],['b','SW[1]'],['c','SW[2]'],['z','LEDR[0]']],led:1});}};
+  ED.dual($('#vd-votador'),{
+    title:'Votador: la función de mayoría',
+    intro:'z = 1 cuando al menos dos de las tres entradas valen 1. Es el ejemplo de descripción procedimental de la clase y, minimizado, da z = ab + ac + bc.',
+    slides:[['03 Tipos de descripción','presentaciones/v-03-tipos-de-descripcion.pdf']],lesson:'verilog.html#v05',
+    ins:votBase.ins,outs:votBase.outs,order:votBase.order,names:NV,viewBox:votBase.viewBox,evalf:votBase.evalf,monitor:votBase.monitor,tb:votBase.tb,top:votBase.top,
+    variants:[
+      {key:'proc',label:'Procedimental (if anidados)',svg:svgVot,
+       note:'Aquí se describe la regla con if anidados. Al sintetizar, Quartus encuentra la función mínima: las mismas tres AND y una OR.',
+       code:['module votador(','\tinput a, b, c,  //# in_a in_b in_c','\toutput reg z);  //# out_z','','always @(a, b, c)  //# in_a in_b in_c','\tif (a == 1)  //# in_a //= a','\t\tif (b == 1 || c == 1)  //# g_ab g_ac w_ab w_ac','\t\t\tz = 1;  //# g_or out_z','\t\telse','\t\t\tz = 0;','\telse','\t\tif (b == 1 && c == 1)  //# g_bc w_bc','\t\t\tz = 1;  //# g_or out_z','\t\telse','\t\t\tz = 0;','endmodule'].join('\n')},
+      {key:'func',label:'Funcional (expresión mínima)',svg:svgVot,
+       note:'La misma función escrita como su suma de productos mínima. Cada producto es una AND y la suma es la OR.',
+       code:['module votador(','\tinput a, b, c,  //# in_a in_b in_c','\toutput z);  //# out_z','','\tassign z = (a & b) | (a & c) | (b & c);  //# g_ab g_ac g_bc w_ab w_ac w_bc g_or out_z //= z','','endmodule'].join('\n')}
+    ]
+  });
+})();
+</script>
+</body>
+</html>

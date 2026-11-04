@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unidad 5 · Lógica secuencial</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unidad 5 de Electrónica Digital: latches, flip-flops, registros y contadores con diagramas de tiempo interactivos, y su código Verilog en la DE1-SoC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 5</p>
+        <h1>Lógica secuencial</h1>
+        <p class="lead">Circuitos con memoria: su salida depende de las entradas y también de lo que pasó antes. Latches, flip-flops, registros y contadores, con diagramas de tiempo que tú controlas.</p>
+        <nav class="toc" aria-label="Contenido de la unidad">
+          <a href="#secuenciales">5.1 Circuitos secuenciales</a><a href="#latches">5.2 Latches</a><a href="#flipflops">5.3 Flip-flops</a><a href="#registros">5.4 Registros</a><a href="#contadores">5.5 Contadores</a><a href="#preguntas">Preguntas</a>
+        </nav>
+      </div>
+      <div class="side"><p class="counter">2 presentaciones de clase en PDF, enlazadas en cada sección</p></div>
+    </div>
+  </section>
+
+  <!-- 5.1 -->
+  <section class="section" id="secuenciales" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">5.1</span><h2>Circuitos secuenciales</h2></div>
+      <div class="slinks"><a href="presentaciones/u5-elementos-de-memoria.pdf" target="_blank" rel="noopener">Elementos de memoria</a></div>
+      <div class="how">
+        <div><h3>Combinacionales</h3><p>La salida depende solo de las entradas actuales. Mismas entradas, misma salida.</p></div>
+        <div><h3>Secuenciales</h3><p>La salida depende de las entradas y del estado anterior. Tienen elementos que almacenan datos.</p></div>
+        <div><h3>Dependencia del tiempo</h3><p>Su comportamiento cambia con el tiempo. Los síncronos cambian al ritmo de una señal de reloj.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.2 -->
+  <section class="section" id="latches" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">5.2</span><h2>Latches</h2></div>
+      <div class="slinks"><a href="presentaciones/u5-elementos-de-memoria.pdf" target="_blank" rel="noopener">Elementos de memoria</a></div>
+      <div class="prose">
+        <p>Un <b>latch</b> es el elemento de memoria más simple. El latch SR se forma con dos compuertas NAND conectadas en lazo: cada salida regresa a la entrada de la otra compuerta, y así el circuito “recuerda” su estado.</p>
+        <p>Con una señal de habilitación <b>LD</b>, el latch solo hace caso a sus entradas mientras LD = 1. Con LD = 0 guarda el estado presente Q<sub>p</sub>.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Laboratorio de latches</h3><p>Cambia las entradas y observa cómo Q recuerda su valor. Cada cambio queda en el diagrama de tiempos.</p></div>
+        <div class="chips" id="lt-pick"><button type="button" data-k="sr">SR con NAND</button><button type="button" data-k="srld">SR con habilitación</button><button type="button" data-k="d">Latch D</button><button type="button" data-k="jk">Latch JK</button><button type="button" data-k="t">Latch T</button></div>
+        <div class="gatebox" style="margin-top:14px">
+          <div>
+            <svg class="gatesvg" id="lt-svg" viewBox="0 0 460 230" role="img" aria-label="Circuito del latch"></svg>
+            <div class="toggles" id="lt-tg" style="margin-top:8px"></div>
+            <div id="lt-msg"></div>
+          </div>
+          <div>
+            <div class="tablewrap"><table class="tt" id="lt-tt" style="border:1px solid var(--line)"></table></div>
+            <div class="rowbtns"><button type="button" class="btn small" id="lt-clr">Borrar diagrama</button></div>
+          </div>
+        </div>
+        <div class="wavebox" id="lt-wave"></div>
+      </div>
+      <div id="vd-latch"></div>
+    </div>
+  </section>
+
+  <!-- 5.3 -->
+  <section class="section" id="flipflops" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">5.3</span><h2>Flip-flops</h2></div>
+      <div class="slinks"><a href="presentaciones/u5-elementos-de-memoria.pdf" target="_blank" rel="noopener">Elementos de memoria</a></div>
+      <div class="twocol">
+        <div class="prose">
+          <p>Un <b>flip-flop</b> solo cambia en un <b>flanco</b> del reloj, no durante todo el nivel. El flip-flop D <b>maestro-esclavo</b> usa dos latches: el maestro copia D mientras CLK = 0 y el esclavo pasa ese valor a la salida cuando CLK sube.</p>
+          <p>No importa si D cambia mientras CLK = 0 o CLK = 1: la salida solo toma el valor de D en el flanco ascendente.</p>
+        </div>
+        <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th>CLK</th><th>D</th><th>Q<sub>n</sub></th><th>Q<sub>n</sub>'</th></tr></thead><tbody><tr><td>0</td><td>x</td><td>Q<sub>p</sub></td><td>Q<sub>p</sub>'</td></tr><tr><td>1</td><td>x</td><td>Q<sub>p</sub></td><td>Q<sub>p</sub>'</td></tr><tr><td>↑</td><td>0</td><td>0</td><td>1</td></tr><tr><td>↑</td><td>1</td><td>1</td><td>0</td></tr></tbody></table></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Latch D contra flip-flop D</h3><p>Dibuja D tocando sus casillas. Primero predice las salidas con ellas ocultas; luego muéstralas.</p></div>
+        <div class="rowbtns" style="margin-top:0">
+          <label class="check" for="ff-hide"><input type="checkbox" id="ff-hide"> Ocultar salidas para predecir</label>
+          <button type="button" class="btn small" id="ff-r1">D con pulsos cortos</button>
+          <button type="button" class="btn small" id="ff-r2">D al azar</button>
+          <button type="button" class="btn small" id="ff-r0">D en 0</button>
+        </div>
+        <div class="wavebox" id="ff-wave"></div>
+        <div class="tablewrap" style="margin-top:6px"><table class="tt" id="ff-ed" style="width:auto"></table></div>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:8px">Líneas punteadas: flancos ascendentes del reloj. En cada flanco el flip-flop toma el valor que tenía D justo antes.</p>
+      </div>
+      <div id="vd-ffd"></div>
+    </div>
+  </section>
+
+  <!-- 5.4 -->
+  <section class="section" id="registros" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">5.4</span><h2>Registros</h2></div>
+      <div class="slinks"><a href="presentaciones/u5-elementos-de-memoria.pdf" target="_blank" rel="noopener">Elementos de memoria</a></div>
+      <div class="prose"><p>Un <b>registro</b> guarda más de un bit: es un conjunto de n flip-flops en paralelo que comparten el reloj. En cada flanco se cargan los n bits a la vez.</p></div>
+      <div class="demo">
+        <div class="demo-head"><h3>Registro de 4 bits</h3><p>Cambia D: la salida Q no se mueve hasta que llega un flanco de reloj.</p></div>
+        <div class="inrow"><div><span class="tlabel">Entradas D</span><div class="toggles" id="rg-d"></div></div>
+          <button type="button" class="btn primary" id="rg-clk">Flanco de reloj ↑</button><button type="button" class="btn" id="rg-rst">RST</button>
+          <div><span class="tlabel">Salidas Q</span><div class="toggles" id="rg-q"></div></div></div>
+        <div class="wavebox" id="rg-wave"></div>
+      </div>
+      <div id="vd-reg"></div>
+      <div class="prose" style="margin-top:28px">
+        <p><b>Complemento · registro de desplazamiento.</b> Sus flip-flops están conectados en cadena: la salida de cada uno es la entrada del siguiente. En cada flanco de reloj todos los bits avanzan un lugar, entra un bit nuevo por un extremo (entrada serie) y sale uno por el otro (salida serie).</p>
+        <p>Si el dato avanza hacia el bit más significativo es un desplazamiento <b>a la izquierda</b>; hacia el menos significativo, <b>a la derecha</b>. Con n flip-flops, un bit tarda n pulsos de reloj en atravesar el registro.</p>
+      </div>
+      <div id="vd-shift"></div>
+    </div>
+  </section>
+
+  <!-- 5.5 -->
+  <section class="section" id="contadores" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">5.5</span><h2>Contadores</h2></div>
+      <div class="slinks"><a href="presentaciones/u5-contadores.pdf" target="_blank" rel="noopener">Contadores</a></div>
+      <div class="twocol">
+        <div class="prose">
+          <p>Un <b>contador</b> es un circuito secuencial que cuenta pulsos o eventos y los representa en binario. Se usa en relojes digitales, temporizadores y sistemas de sincronización.</p>
+          <p><b>Asíncrono (ripple):</b> los flip-flops no se activan al mismo tiempo. Cada uno recibe como reloj la salida del anterior, así que los cambios se propagan uno tras otro.</p>
+          <p><b>Síncrono:</b> todos reciben el mismo reloj y cambian a la vez. De la tabla de excitación del flip-flop T salen T<sub>0</sub> = 1, T<sub>1</sub> = Q<sub>p0</sub> y T<sub>2</sub> = Q<sub>p1</sub>Q<sub>p0</sub>.</p>
+        </div>
+        <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th colspan="3">Tabla de excitación · flip-flop T</th></tr><tr><th>Q<sub>p</sub></th><th>Q<sub>n</sub></th><th>T</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></tbody></table><p style="font-size:13px;color:var(--muted);margin-top:6px">Si no hay cambio, T era 0; si hay cambio, T era 1 en el flanco de reloj.</p></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Contador de 3 bits</h3><p>Da pulsos de reloj. En el asíncrono activa los retardos para ver los estados falsos que aparecen mientras el cambio se propaga.</p></div>
+        <div class="inrow">
+          <div><span class="tlabel">Tipo</span><div class="segc" id="ct-type"><button type="button" data-t="sync" aria-pressed="true">Síncrono</button><button type="button" data-t="async" aria-pressed="false">Asíncrono</button></div></div>
+          <button type="button" class="btn primary" id="ct-clk">Pulso de reloj</button>
+          <button type="button" class="btn" id="ct-run">Contar solo</button>
+          <button type="button" class="btn" id="ct-rst">resetn</button>
+          <label class="check" for="ct-delay"><input type="checkbox" id="ct-delay" checked> Mostrar retardos (asíncrono)</label>
+        </div>
+        <div class="gatebox" style="margin-top:14px;align-items:start">
+          <svg class="statesvg" id="ct-svg" viewBox="0 0 300 300" role="img" aria-label="Diagrama de estados del contador" style="max-width:300px"></svg>
+          <div>
+            <div class="answer" id="ct-num" style="margin-top:0"></div>
+            <div class="tablewrap" style="margin-top:12px"><table class="tt" id="ct-tt" style="border:1px solid var(--line)"></table></div>
+          </div>
+        </div>
+        <div class="wavebox" id="ct-wave"></div>
+      </div>
+      <div id="vd-count"></div>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Seis preguntas</h2></div><p class="score" id="qz-score"></p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="unidad4.html"><small>Anterior · Unidad 4</small><b>Lógica combinacional</b></a>
+        <a href="unidad6.html"><small>Siguiente · Unidad 6</small><b>Máquinas de estados finitos</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+function binN(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+
+/* ================= 5.2 LATCHES ================= */
+var LT={k:'sr',q:0,qb:1,inv:false,hist:[],warn:''};
+var LTDEF={
+  sr:{ins:['S','R'],st:[1,1],name:'Latch SR con compuertas NAND',
+    rows:[['0','0','1*','1*'],['0','1','0','1'],['1','0','1','0'],['1','1','Q<sub>p</sub>',"Q<sub>p</sub>'"]],hd:['S','R','Q<sub>n</sub>',"Q<sub>n</sub>'"],
+    row:function(v){return v.S*2+v.R;}},
+  srld:{ins:['LD','S','R'],st:[1,0,0],name:'Latch SR con habilitación',
+    rows:[['0','x','x','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','0','0','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','0','1','0','1'],['1','1','0','1','0'],['1','1','1','1*','1*']],hd:['LD','S','R','Q<sub>n</sub>',"Q<sub>n</sub>'"],
+    row:function(v){return v.LD?1+v.S*2+v.R:0;}},
+  d:{ins:['LD','D'],st:[1,0],name:'Latch D',
+    rows:[['0','x','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','0','0','1'],['1','1','1','0']],hd:['LD','D','Q<sub>n</sub>',"Q<sub>n</sub>'"],
+    row:function(v){return v.LD?1+v.D:0;}},
+  jk:{ins:['LD','J','K'],st:[1,0,0],name:'Latch JK',
+    rows:[['0','x','x','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','0','0','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','0','1','0','1'],['1','1','0','1','0'],['1','1','1',"Q<sub>p</sub>'",'Q<sub>p</sub>']],hd:['LD','J','K','Q<sub>n</sub>',"Q<sub>n</sub>'"],
+    row:function(v){return v.LD?1+v.J*2+v.K:0;}},
+  t:{ins:['LD','T'],st:[1,0],name:'Latch T',
+    rows:[['0','x','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','0','Q<sub>p</sub>',"Q<sub>p</sub>'"],['1','1',"Q<sub>p</sub>'",'Q<sub>p</sub>']],hd:['LD','T','Q<sub>n</sub>',"Q<sub>n</sub>'"],
+    row:function(v){return v.LD?1+v.T:0;}}
+};
+var LTIN={sr:[1,1],srld:[1,0,0],d:[1,0],jk:[1,0,0],t:[1,0]};
+function ltVals(){var D=LTDEF[LT.k],v={};D.ins.forEach(function(n,i){v[n]=LTIN[LT.k][i];});return v;}
+function ltApply(changed){
+  var v=ltVals(),k=LT.k,q=LT.q,warn='';
+  var set=function(x){LT.q=x;LT.qb=1-x;LT.inv=false;};
+  if(k==='sr'){
+    if(!v.S&&!v.R){LT.q=1;LT.qb=1;LT.inv=true;warn='S = R = 0: las dos salidas valen 1. Es un estado no permitido porque Q y Q\' deberían ser complementarias.';}
+    else if(!v.S&&v.R)set(0);else if(v.S&&!v.R)set(1);
+    else if(LT.inv){set(1);warn='Al pasar de 00 a 11 el estado final no se puede predecir: depende de cuál compuerta sea más rápida. Aquí se dejó Q = 1.';}
+  }else if(v.LD||k==='sr'){
+    if(k==='srld'){if(v.S&&v.R){LT.q=1;LT.qb=1;LT.inv=true;warn='S = R = 1 con LD = 1: las dos salidas valen 1. Es un estado no permitido.';}else if(v.S)set(1);else if(v.R)set(0);else if(LT.inv){set(1);warn='Al salir del estado no permitido el resultado es impredecible. Aquí se dejó Q = 1.';}}
+    if(k==='d')set(v.D);
+    if(k==='jk'){if(v.J&&v.K){if(changed)set(1-q);warn='J = K = 1 con LD = 1: Q se invierte. En un latch real seguiría invirtiéndose mientras LD = 1 (oscila); por eso se usan flip-flops.';}else if(v.J)set(1);else if(v.K)set(0);}
+    if(k==='t'){if(v.T){if(changed)set(1-q);warn='T = 1 con LD = 1: Q se invierte. En un latch real oscilaría mientras LD = 1; por eso el T se usa como flip-flop.';}}
+  }else if(k==='srld'&&LT.inv){set(1);}
+  LT.warn=warn;
+  var snap={};LTDEF[k].ins.forEach(function(n){snap[n]=v[n];});snap.Q=LT.q;snap.Qb=LT.qb;
+  LT.hist.push(snap);if(LT.hist.length>26)LT.hist.shift();
+}
+function ltSVG(){
+  var k=LT.k,v=ltVals(),w=function(x){return x?'w1':'w0';},h='';
+  if(k==='sr'){
+    var g=function(y){return '<path class="gs" d="M200,'+(y-30)+' H240 A30,30 0 0 1 240,'+(y+30)+' H200 Z"/><circle class="bub" cx="278" cy="'+y+'" r="7"/>';};
+    h+='<path class="'+w(v.R)+'" d="M40,55 H200"/><path class="'+w(v.S)+'" d="M40,175 H200"/>';
+    h+='<path class="'+w(LT.q)+'" d="M285,70 H420 M330,70 V110 H170 V145 H200"/>';
+    h+='<path class="'+w(LT.qb)+'" d="M285,160 H420 M350,160 V120 H185 V85 H200"/>';
+    h+=g(70)+g(160);
+    h+='<text class="lb" x="14" y="61">R</text><text class="lb" x="14" y="181">S</text><text class="lb" x="428" y="76">Q</text><text class="lb" x="428" y="166">Q\'</text>';
+  }else{
+    var D=LTDEF[k],n=D.ins.length;
+    h+='<rect class="blk" x="160" y="40" width="140" height="150" rx="6"/><text class="bt" x="230" y="122" text-anchor="middle">'+(k==='srld'?'SR':k.toUpperCase())+'</text>';
+    D.ins.forEach(function(nm,i){var y=n===2?(i?150:80):(i===0?70:i===1?115:160);if(nm==='LD'){y=200;h+='<path class="'+w(v[nm])+'" d="M230,226 V190"/><text class="sm" x="240" y="222">LD</text>';return;}h+='<path class="'+w(v[nm])+'" d="M40,'+y+' H160"/><text class="lb" x="12" y="'+(y+6)+'">'+nm+'</text>';});
+    h+='<path class="'+w(LT.q)+'" d="M300,80 H420"/><path class="'+w(LT.qb)+'" d="M300,150 H420"/><text class="lb" x="428" y="86">Q</text><text class="lb" x="428" y="156">Q\'</text>';
+  }
+  return h;
+}
+function renderLt(){
+  var k=LT.k,D=LTDEF[k],st=LTIN[k],v=ltVals();
+  $$('#lt-pick button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false');});
+  $('#lt-svg').innerHTML=ltSVG();
+  $('#lt-tg').innerHTML=D.ins.map(function(n,i){return '<div class="tg"><small>'+n+'</small><button type="button" data-i="'+i+'" aria-pressed="'+(st[i]?'true':'false')+'">'+st[i]+'</button></div>';}).join('')+
+    '<div class="tg"><small>Q</small><div class="led'+(LT.q?' on':'')+'">'+LT.q+'</div></div><div class="tg"><small>Q\'</small><div class="led'+(LT.qb?' on':'')+'">'+LT.qb+'</div></div>';
+  $('#lt-msg').innerHTML=LT.warn?'<p class="alert">'+LT.warn+'</p>':'';
+  var r=D.row(v);
+  $('#lt-tt').innerHTML='<thead><tr><th colspan="'+D.hd.length+'">'+D.name+'</th></tr><tr>'+D.hd.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+D.rows.map(function(row,i){return '<tr'+(i===r?' class="cur"':'')+'><td>'+row.join('</td><td>')+'</td></tr>';}).join('')+'</tbody>';
+  var sigs=D.ins.map(function(n){return {name:n,v:LT.hist.map(function(h){return h[n];})};});
+  sigs.push({name:'Q',v:LT.hist.map(function(h){return h.Q;}),cls:'alt2'},{name:"Q'",v:LT.hist.map(function(h){return h.Qb;}),cls:'alt'});
+  $('#lt-wave').innerHTML=ED.wave(sigs,{cell:30,cursor:LT.hist.length-1});
+}
+$('#lt-tg').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;LTIN[LT.k][+b.dataset.i]^=1;ltApply(true);renderLt();});
+$('#lt-pick').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;LT.k=b.dataset.k;LT.q=0;LT.qb=1;LT.inv=false;LT.hist=[];ltApply(false);renderLt();});
+$('#lt-clr').addEventListener('click',function(){LT.hist=[];ltApply(false);renderLt();});
+
+/* ================= 5.3 LATCH D CONTRA FLIP-FLOP D ================= */
+var FF={n:24,d:[0,0,0,1,1,0,0,0,0,0,1,0,0,1,1,1,1,0,0,0,1,1,0,0]};
+function clkAt(t){return (t%4)>=2?1:0;}
+function renderFF(){
+  var N=FF.n,clk=[],lat=[],up=[],dn=[],marks=[],q1=0,q2=0,q3=0;
+  for(var t=0;t<N;t++){
+    var c=clkAt(t),pc=t?clkAt(t-1):0,dPrev=t?FF.d[t-1]:0;
+    clk.push(c);
+    if(c)q1=FF.d[t];lat.push(q1);
+    if(c&&!pc&&t){q2=dPrev;marks.push(t);}up.push(q2);
+    if(!c&&pc){q3=dPrev;}dn.push(q3);
+  }
+  var hide=$('#ff-hide').checked,qq=function(a){return hide?a.map(function(){return '?';}):a;};
+  var sigs=[{name:'CLK',v:clk},{name:'D',v:FF.d,cls:'alt'},{name:'Latch D',v:qq(lat),bus:hide,cls:'alt2'},{name:'FF D ↑',v:qq(up),bus:hide,cls:'alt2'},{name:'FF D ↓',v:qq(dn),bus:hide,cls:'alt3'}];
+  var html=ED.wave(sigs,{cell:28,label:76,marks:marks,ticks:true}),hits='';
+  for(t=0;t<N;t++)hits+='<rect class="hit" data-t="'+t+'" x="'+(76+t*28)+'" y="30" width="28" height="30" fill="transparent" style="cursor:pointer"><title>Cambiar D en t = '+t+'</title></rect>';
+  $('#ff-wave').innerHTML=html.replace('</svg>',hits+'</svg>');
+}
+$('#ff-wave').addEventListener('click',function(e){var r=e.target.closest('rect.hit');if(!r)return;FF.d[+r.dataset.t]^=1;renderFF();});
+$('#ff-hide').addEventListener('change',renderFF);
+$('#ff-r1').addEventListener('click',function(){FF.d=[0,0,0,1,1,0,0,0,0,0,1,0,0,1,1,1,1,0,0,0,1,1,0,0];renderFF();});
+$('#ff-r2').addEventListener('click',function(){FF.d=FF.d.map(function(){return Math.random()<0.45?1:0;});renderFF();});
+$('#ff-r0').addEventListener('click',function(){FF.d=FF.d.map(function(){return 0;});renderFF();});
+var ed=$('#ff-ed');if(ed)ed.parentNode.removeChild(ed);
+
+/* ================= 5.4 REGISTRO ================= */
+var RG={d:[1,0,1,1],q:[0,0,0,0],h:[]};
+function rgPush(c){RG.h.push({c:c,d:RG.d.join(''),q:RG.q.join('')});if(RG.h.length>24)RG.h.shift();}
+function renderRg(){
+  $('#rg-d').innerHTML=RG.d.map(function(b,i){return '<div class="tg"><small>D'+(3-i)+'</small><button type="button" data-i="'+i+'" aria-pressed="'+(b?'true':'false')+'">'+b+'</button></div>';}).join('');
+  $('#rg-q').innerHTML=RG.q.map(function(b,i){return '<div class="tg"><small>Q'+(3-i)+'</small><div class="led'+(b?' on':'')+'">'+b+'</div></div>';}).join('');
+  $('#rg-wave').innerHTML=ED.wave([{name:'CLK',v:RG.h.map(function(x){return x.c;})},{name:'D',v:RG.h.map(function(x){return x.d;}),bus:true},{name:'Q',v:RG.h.map(function(x){return x.q;}),bus:true}],{cell:40,cursor:RG.h.length-1});
+}
+$('#rg-d').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;RG.d[+b.dataset.i]^=1;rgPush(0);renderRg();});
+$('#rg-clk').addEventListener('click',function(){RG.q=RG.d.slice();rgPush(1);rgPush(0);renderRg();});
+$('#rg-rst').addEventListener('click',function(){RG.q=[0,0,0,0];rgPush(0);renderRg();});
+rgPush(0);
+
+/* ================= 5.5 CONTADORES ================= */
+var CT={t:'sync',q:0,h:[],path:[],timer:null};
+function ctPush(c,q){CT.h.push({c:c,q:q});if(CT.h.length>44)CT.h.shift();}
+function ctPulse(){
+  var q=CT.q;ctPush(1,q);
+  if(CT.t==='sync'||!$('#ct-delay').checked){var n=(q+1)&7;CT.path=[q,n];CT.q=n;ctPush(0,n);}
+  else{
+    var cur=q,path=[q];
+    /* Q0 cambia con el flanco descendente del reloj; cada flip-flop siguiente, con el flanco descendente del anterior */
+    for(var b=0;b<3;b++){var old=(cur>>b)&1;cur^=(1<<b);path.push(cur);ctPush(0,cur);if(!(old===1))break;}
+    CT.path=path;CT.q=cur;
+  }
+}
+function stateSVG(cur){
+  var h='<defs><marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>',R=112,cx=150,cy=150,P=[];
+  for(var i=0;i<8;i++){var a=-Math.PI/2+i*2*Math.PI/8;P.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}
+  for(i=0;i<8;i++){var A=P[i],B=P[(i+1)%8],dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    h+='<path class="tr'+(CT.path.length&&CT.path[0]===i&&CT.t==='sync'?' hot':'')+'" d="M'+(A[0]+ux*24)+','+(A[1]+uy*24)+' L'+(B[0]-ux*25)+','+(B[1]-uy*25)+'" marker-end="url(#ca)"/>';}
+  for(i=0;i<8;i++)h+='<circle class="st'+(i===cur?' cur':'')+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="22"/><text class="sn" x="'+P[i][0]+'" y="'+(P[i][1]+7)+'" text-anchor="middle">'+i+'</text>';
+  h+='<text class="so" x="150" y="146" text-anchor="middle">contador</text><text class="so" x="150" y="162" text-anchor="middle">creciente</text>';
+  return h;
+}
+function renderCt(){
+  $$('#ct-type button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===CT.t?'true':'false');});
+  var q=CT.q;
+  $('#ct-svg').innerHTML=stateSVG(q);
+  var trans=CT.path.length>2?'<small>El cambio se propagó así: '+CT.path.map(function(x){return x+' ('+binN(x,3)+')';}).join(' → ')+'. Los estados intermedios duran solo el retardo de cada flip-flop, pero un circuito que lea la cuenta en ese momento vería un valor falso.</small>':'<small>'+(CT.t==='sync'?'Los tres flip-flops reciben el mismo reloj y cambian a la vez.':'Cada flip-flop recibe como reloj la salida del anterior.')+'</small>';
+  $('#ct-num').innerHTML='Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub> = '+binN(q,3)+' = '+q+trans;
+  var prev=CT.path.length?CT.path[0]:-1,h;
+  if(CT.t==='sync'){
+    h='<thead><tr><th>Índice</th><th>Q<sub>p2</sub></th><th>Q<sub>p1</sub></th><th>Q<sub>p0</sub></th><th>Q<sub>n2</sub></th><th>Q<sub>n1</sub></th><th>Q<sub>n0</sub></th><th>T<sub>2</sub></th><th>T<sub>1</sub></th><th>T<sub>0</sub></th></tr></thead><tbody>';
+    for(var i=0;i<8;i++){var n=(i+1)&7,t=i^n;h+='<tr'+(i===prev?' class="cur"':'')+'><td class="idx">'+i+'</td>'+binN(i,3).split('').map(function(c){return '<td>'+c+'</td>';}).join('')+binN(n,3).split('').map(function(c){return '<td>'+c+'</td>';}).join('')+binN(t,3).split('').map(function(c){return '<td><b>'+c+'</b></td>';}).join('')+'</tr>';}
+    h+='</tbody><tfoot><tr><td colspan="10" class="l" style="padding:8px">T<sub>0</sub> = 1 &nbsp;·&nbsp; T<sub>1</sub> = Q<sub>p0</sub> &nbsp;·&nbsp; T<sub>2</sub> = Q<sub>p1</sub>Q<sub>p0</sub></td></tr></tfoot>';
+  }else{
+    h='<thead><tr><th>Estado</th><th>Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub></th><th>Flip-flops que cambian en el siguiente pulso</th></tr></thead><tbody>';
+    for(i=0;i<8;i++){var ch=[];for(var b=0;b<3;b++){ch.push('Q'+b);if(!((i>>b)&1))break;}h+='<tr'+(i===prev?' class="cur"':'')+'><td class="idx">'+i+'</td><td>'+binN(i,3)+'</td><td class="l">'+ch.join(' → ')+'</td></tr>';}
+    h+='</tbody>';
+  }
+  $('#ct-tt').innerHTML=h;
+  var H=CT.h;
+  $('#ct-wave').innerHTML=ED.wave([{name:'clk',v:H.map(function(x){return x.c;})},{name:'Q0',v:H.map(function(x){return x.q&1;}),cls:'alt2'},{name:'Q1',v:H.map(function(x){return (x.q>>1)&1;}),cls:'alt2'},{name:'Q2',v:H.map(function(x){return (x.q>>2)&1;}),cls:'alt2'},{name:'Q',v:H.map(function(x){return x.q;}),bus:true}],{cell:22,label:48,cursor:H.length-1});
+}
+$('#ct-clk').addEventListener('click',function(){ctPulse();renderCt();});
+$('#ct-rst').addEventListener('click',function(){CT.q=0;CT.path=[];ctPush(0,0);renderCt();});
+$('#ct-type').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;CT.t=b.dataset.t;CT.h=[];CT.q=0;CT.path=[];ctPush(0,0);renderCt();});
+$('#ct-delay').addEventListener('change',renderCt);
+$('#ct-run').addEventListener('click',function(){var b=$('#ct-run');if(CT.timer){clearInterval(CT.timer);CT.timer=null;b.textContent='Contar solo';return;}b.textContent='Pausa';CT.timer=setInterval(function(){ctPulse();renderCt();},800);});
+
+/* ================= CUESTIONARIO ================= */
+ED.quiz($('#quiz'),$('#qz-score'),[
+ {q:'¿Qué distingue a un circuito secuencial de uno combinacional?',o:['Usa más compuertas','Su salida depende también del estado anterior','Solo trabaja con relojes','No tiene entradas'],a:1,w:'Los secuenciales tienen memoria: la salida depende de las entradas actuales y de lo que el circuito guardó antes.'},
+ {q:'En el latch SR con NAND de la clase, ¿qué pasa con S = 1 y R = 1?',o:['Q = 0','Q = 1','Q guarda su estado','Las dos salidas valen 1'],a:2,w:'Con 11 el latch guarda el estado presente. La combinación 00 es la que pone las dos salidas en 1.'},
+ {q:'Un latch D con LD = 1…',o:['guarda su valor','copia D a la salida mientras LD = 1','cambia solo en el flanco','invierte Q'],a:1,w:'El latch es sensible al nivel: mientras está habilitado, Q sigue a D.'},
+ {q:'¿Cuándo cambia la salida de un flip-flop D activo en flanco ascendente?',o:['Mientras CLK = 1','Mientras CLK = 0','Solo cuando CLK pasa de 0 a 1','Cada vez que cambia D'],a:2,w:'Por eso no importa si D cambia durante el nivel del reloj: solo cuenta su valor en el flanco.'},
+ {q:'En el flip-flop T, si Q<sub>p</sub> = 1 y Q<sub>n</sub> = 0, entonces T fue…',o:['0','1','x','No se puede saber'],a:1,w:'Hubo cambio, así que T era 1 en el flanco de reloj.'},
+ {q:'¿Por qué un contador asíncrono puede mostrar valores falsos?',o:['Porque no tiene reloj','Porque los flip-flops cambian uno tras otro con un retardo','Porque usa flip-flops D','Porque cuenta hacia atrás'],a:1,w:'De 011 a 100 pasa brevemente por 010 y 000 mientras el cambio se propaga. En el síncrono todos cambian a la vez.'}
+]);
+
+ltApply(false);renderLt();renderFF();renderRg();ctPush(0,0);renderCt();
+})();
+
+/* ================= EN VERILOG · UNIDAD 5 (latch D, flip-flop D, registro, registro de desplazamiento, contadores) ================= */
+(function(){
+  var G=ED.G,$=ED.$,bs=ED.bstr;
+  function up(i,p,k){return p[k]===0&&i[k]===1;}
+  function dn(i,p,k){return p[k]===1&&i[k]===0;}
+  function tri(x,y,s){s=s||7;return '<path class="gsl" d="M'+x+','+(y-s)+' L'+(x+s+3)+','+y+' L'+x+','+(y+s)+'"/>';}
+  function triUp(x,y){return '<path class="gsl" d="M'+(x-7)+','+y+' L'+x+','+(y-10)+' L'+(x+7)+','+y+'"/>';}
+  function rng(p,a,b){var r=[];for(var k=a;k<=b;k++)r.push(p+k);return r.join(' ');}
+  var HEXON=[0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F,0x77,0x7C,0x39,0x5E,0x79,0x71];
+  function hex7(v){return (~HEXON[v&15])&0x7F;}
+  var CLKNOTE='KEY[0] es el reloj: vale 1 suelto y 0 presionado. Con <b>posedge</b> el flip-flop cambia al <b>soltar</b> el botón.';
+
+  /* ---------- LATCH D ---------- */
+  function latchNext(act){return function(i,p,st){var s={Q:st.Q};if(i.RST===0)s.Q=0;else if(i.LD===act)s.Q=i.D;return s;};}
+  function latchNets(i,st){return {D:i.D,LD:i.LD,RST:i.RST,Q:st.Q};}
+  function latchSvg(act){return function(n){
+    var h=G.w('M50,90 H180','in_d',n.D)+G.t(20,96,'D','lb','in_d')+G.t(56,80,'SW[0]','nl','in_d');
+    h+=G.w('M50,160 H'+(act?180:168),'in_ld',n.LD)+G.t(14,166,'LD','lb','in_ld')+G.t(56,150,'SW[1]','nl','in_ld');
+    if(!act)h+=G.bub(174,160,'in_ld');
+    h+=G.w('M240,250 V208','in_rst',n.RST)+G.bub(240,202,'in_rst')+G.t(250,246,'RST (KEY[1])','nl','in_rst');
+    h+='<rect data-ref="latch" class="blk" x="180" y="50" width="120" height="146" rx="5"/>';
+    h+=G.t(190,95,'D','sm')+G.t(190,165,'LD','sm')+G.t(240,188,'RST','sm',null,'middle')+G.t(290,95,'Q','sm',null,'end');
+    h+=G.t(240,128,'LATCH D','ffn','latch','middle');
+    h+=G.w('M300,90 H410','out_q',n.Q)+G.t(416,96,'Q','lb','out_q')+G.t(312,80,'Q = '+n.Q,'vt','out_q');
+    var msg=n.RST===0?'RST = 0: Q se fuerza a 0.':(n.LD===act?'LD activo: el latch es transparente y Q sigue a D.':'LD inactivo: Q guarda su último valor.');
+    return h+G.t(8,282,msg,'nl');};}
+  function latchCode(act){return ['//behavioral D latch','module ld(RST, LD, D, Q);','\tinput RST, LD, D;  //# in_rst in_ld in_d','\toutput Q;  //# out_q','\treg Q;  //# latch','',
+    '\talways @ (D, LD, RST)  //# latch in_d in_ld in_rst','\tbegin','\t\tif (RST == 0)  //# in_rst //= RST','\t\t\tQ <= 1\'b0;  //# out_q','\t\telse if (LD == '+act+')  //# in_ld //= LD','\t\t\tQ <= D;  //# in_d out_q //= Q','\tend','endmodule'].join('\n');}
+  function latchEv(act){var on=act,off=1-act;return [[0,{RST:0,LD:off,D:0}],[10,{RST:1}],[20,{D:1}],[30,{LD:on}],[40,{D:0}],[50,{D:1}],[60,{LD:off}],[70,{D:0}],[80,{RST:0}]];}
+  function latchTb(act){var on=act,off=1-act;return '`timescale 1ns / 1ns\nmodule ld_TB;\n  reg RST, LD, D;\n  wire Q;\n\n  ld UUT (.RST(RST), .LD(LD), .D(D), .Q(Q));\n\n  initial\n    $monitor("t=%0t RST=%b LD=%b D=%b Q=%b", $time, RST, LD, D, Q);\n\n  initial begin\n    RST = 0; LD = '+off+'; D = 0;   // reinicio\n    #10 RST = 1;\n    #10 D = 1;      // LD inactivo: Q no cambia\n    #10 LD = '+on+';     // transparente: Q = D\n    #10 D = 0;\n    #10 D = 1;\n    #10 LD = '+off+';     // guarda el 1\n    #10 D = 0;      // Q sigue en 1\n    #10 RST = 0;    // reinicio asíncrono\n    #10 $finish;\n  end\nendmodule';}
+  function latchSim(act){return function(){return ED.seqSim({T:90,res:5,cell:14,init:{},ev:latchEv(act),state0:{Q:'x'},next:latchNext(act),evalf:latchNets,
+    mon:function(i,n){return 'RST='+i.RST+' LD='+i.LD+' D='+i.D+' Q='+n.Q;},sigs:[['RST','RST'],['LD','LD'],['D','D'],['Q','Q',false,'alt2']],
+    note:'Q vale x hasta el primer reinicio. Con LD activo Q copia cada cambio de D; con LD inactivo se queda con el último valor.'});};}
+  function latchVar(act,label,note){return {key:'l'+act,label:label,next:latchNext(act),svg:latchSvg(act),code:latchCode(act),tb:function(){return latchTb(act);},sim:latchSim(act),note:note};}
+  ED.dual($('#vd-latch'),{
+    title:'Latch D',
+    intro:'Los dos latches de la presentación de elementos de memoria. Son sensibles al <b>nivel</b> de LD: mientras está activo, Q sigue a D.',
+    slides:[['05 Elementos de memoria','presentaciones/v-05-elementos-de-memoria.pdf']],lesson:'verilog.html#v07',
+    ins:[{k:'D',sw:0},{k:'LD',sw:1},{k:'RST',key:1}],outs:[{k:'Q',led:0}],state0:{Q:0},evalf:latchNets,viewBox:'0 0 460 290',resetOnVariant:true,
+    hist:[['RST','RST · KEY[1]'],['LD','LD'],['D','D'],['Q','Q',false,'alt2']],
+    hint:'SW[0] es D y SW[1] es LD. KEY[1] es RST: al presionarlo vale 0 y borra Q.',
+    top:function(){return ED.topBoard({mod:'ld',key:true,conns:[['RST','KEY[1]'],['LD','SW[1]'],['D','SW[0]'],['Q','LEDR[0]']],led:1});},
+    variants:[latchVar(1,'Activo en nivel alto','Si ninguna rama del if asigna Q (RST = 1 y LD = 0), Q conserva su valor: así Quartus sabe que debe construir un latch.'),
+      latchVar(0,'Activo en nivel bajo','El mismo código con LD == 0. La burbuja en la entrada LD indica que se activa con 0.')]
+  });
+
+  /* ---------- FLIP-FLOP D ---------- */
+  function ffNext(pos){return function(i,p,st){var s={Q:st.Q,ev:st.ev};
+    if(i.RST===0){s.Q=0;s.ev='RST = 0: Q se forzó a 0 sin esperar al reloj.';}
+    else if(pos?up(i,p,'CLK'):dn(i,p,'CLK')){s.Q=i.D;s.ev='Flanco '+(pos?'↑ (al soltar KEY[0])':'↓ (al presionar KEY[0])')+': Q tomó D = '+i.D+'.';}
+    return s;};}
+  function ffNets(i,st){return {D:i.D,CLK:i.CLK,RST:i.RST,Q:st.Q,ev:st.ev};}
+  function ffSvg(pos){return function(n){
+    var h=G.w('M50,90 H180','in_d',n.D)+G.t(20,96,'D','lb','in_d')+G.t(56,80,'SW[0]','nl','in_d');
+    h+=G.w('M50,160 H'+(pos?180:168),'in_clk',n.CLK)+G.t(6,166,'CLK','lb','in_clk')+G.t(56,150,'KEY[0]','nl','in_clk');
+    if(!pos)h+=G.bub(174,160,'in_clk');
+    h+=G.w('M240,250 V208','in_rst',n.RST)+G.bub(240,202,'in_rst')+G.t(250,246,'RST (KEY[1])','nl','in_rst');
+    h+='<rect data-ref="ff" class="blk" x="180" y="50" width="120" height="146" rx="5"/>'+tri(180,160,9);
+    h+=G.t(190,95,'D','sm')+G.t(240,188,'RST','sm',null,'middle')+G.t(290,95,'Q','sm',null,'end');
+    h+=G.t(240,128,'FF D','ffn','ff','middle');
+    h+=G.w('M300,90 H410','out_q',n.Q)+G.t(416,96,'Q','lb','out_q')+G.t(312,80,'Q = '+n.Q,'vt','out_q');
+    return h+G.t(8,282,n.ev||'Presiona KEY[0] para dar un pulso de reloj.','nl');};}
+  function ffCode(pos){return ['//behavioral D flip-flop','module ffd(RST, CLK, D, Q);','\tinput RST, CLK, D;  //# in_rst in_clk in_d','\toutput Q;  //# out_q','\treg Q;  //# ff','',
+    '\talways @ (negedge RST, '+(pos?'posedge':'negedge')+' CLK)  //# ff in_rst in_clk','\tbegin','\t\tif (RST == 0)  //# in_rst //= RST','\t\t\tQ <= 1\'b0;  //# out_q','\t\telse Q <= D;  //# in_d out_q //= Q','\tend','endmodule'].join('\n');}
+  var ffTb='`timescale 1ns / 1ns\nmodule ffd_TB;\n  reg RST, CLK, D;\n  wire Q;\n\n  ffd UUT (.RST(RST), .CLK(CLK), .D(D), .Q(Q));\n\n  initial CLK = 0;\n  always #5 CLK = ~CLK;     // reloj de 10 ns\n\n  initial\n    $monitor("t=%0t RST=%b CLK=%b D=%b Q=%b", $time, RST, CLK, D, Q);\n\n  initial begin\n    RST = 0; D = 0;\n    #12 RST = 1;\n    #6  D = 1;\n    #10 D = 0;\n    #3  D = 1;\n    #3  D = 0;      // pulso corto entre flancos: Q no lo ve\n    #14 D = 1;\n    #10 RST = 0;    // reinicio asíncrono, sin esperar al reloj\n    #6  RST = 1;\n    #16 $finish;\n  end\nendmodule';
+  var ffEv=[[0,{RST:0,D:0}],[12,{RST:1}],[18,{D:1}],[28,{D:0}],[31,{D:1}],[34,{D:0}],[48,{D:1}],[58,{RST:0}],[64,{RST:1}]];
+  function ffSim(pos){return function(){return ED.seqSim({T:81,res:1,cell:6,clk:{k:'CLK',half:5,neg:!pos},init:{},ev:ffEv,state0:{Q:'x'},next:ffNext(pos),evalf:ffNets,
+    mon:function(i,n){return 'RST='+i.RST+' CLK='+i.CLK+' D='+i.D+' Q='+n.Q;},sigs:[['CLK','CLK'],['RST','RST'],['D','D'],['Q','Q',false,'alt2']],
+    note:'Líneas punteadas: flancos '+(pos?'de subida':'de bajada')+' del reloj. El pulso corto de D entre dos flancos nunca llega a Q.'});};}
+  ED.dual($('#vd-ffd'),{
+    title:'Flip-flop D',
+    intro:'Los flip-flops de la presentación de elementos de memoria, con reinicio asíncrono activo en bajo. Solo cambian en el flanco del reloj.',
+    slides:[['05 Elementos de memoria','presentaciones/v-05-elementos-de-memoria.pdf']],lesson:'verilog.html#v07',
+    ins:[{k:'D',sw:0},{k:'CLK',key:0},{k:'RST',key:1}],outs:[{k:'Q',led:0}],state0:{Q:0,ev:''},evalf:ffNets,viewBox:'0 0 460 290',resetOnVariant:true,
+    hist:[['CLK','CLK · KEY[0]'],['RST','RST · KEY[1]'],['D','D'],['Q','Q',false,'alt2']],tb:function(){return ffTb;},
+    top:function(){return ED.topBoard({mod:'ffd',key:true,conns:[['RST','KEY[1]'],['CLK','KEY[0]'],['D','SW[0]'],['Q','LEDR[0]']],led:1});},
+    variants:[
+      {key:'pos',label:'Flanco ascendente (posedge)',next:ffNext(1),svg:ffSvg(1),code:ffCode(1),sim:ffSim(1),hint:CLKNOTE+' Mueve D sin presionar el botón: Q no cambia.',
+       note:'En la lista de sensibilidad solo están los flancos: Q no reacciona a D, solo a CLK y a RST.'},
+      {key:'neg',label:'Flanco descendente (negedge)',next:ffNext(0),svg:ffSvg(0),code:ffCode(0),sim:ffSim(0),hint:'Con <b>negedge</b> el flip-flop cambia al <b>presionar</b> KEY[0], porque el botón pasa de 1 a 0.',
+       note:'Solo cambia negedge CLK. La burbuja en el reloj indica flanco de bajada.'}
+    ]
+  });
+
+  /* ---------- REGISTRO DE 8 BITS ---------- */
+  var regIns=[];for(var k=0;k<8;k++)regIns.push({k:'d'+k,sw:k});regIns.push({k:'CLK',key:0},{k:'RST',key:1});
+  var regOuts=[];for(k=0;k<8;k++)regOuts.push({k:'q'+k,led:k});
+  function dval(i){var v=0;for(var k=0;k<8;k++)v|=i['d'+k]<<k;return v;}
+  function regNext(i,p,st){if(i.RST===0)return {Q:0};if(up(i,p,'CLK'))return {Q:dval(i)};return {Q:st.Q};}
+  function hx(v){return (v>>>0).toString(16).toUpperCase().padStart(2,'0');}
+  function regNets(i,st){var D=dval(i),r={CLK:i.CLK,RST:i.RST,Dv:D,Qv:st.Q,Dh:"8'b"+bs(D,8),Qh:"8'b"+bs(st.Q,8),Dw:hx(D),Qw:hx(st.Q)};
+    for(var k=0;k<8;k++){r['d'+k]=i['d'+k];r['q'+k]=(st.Q>>k)&1;}return r;}
+  function regSvgBits(n){
+    var h='',xl=44+7*52;
+    h+=G.w('M14,50 H'+(xl+34),'rst',n.RST)+G.t(14,42,'RST','sm','rst');
+    h+=G.w('M14,172 H'+(xl-6),'clk',n.CLK)+G.t(14,166,'CLK','sm','clk');
+    for(var j=0;j<8;j++){var k=7-j,x=44+j*52;
+      h+=G.w('M'+(x+20)+',30 V80','d'+k,n['d'+k])+G.t(x+20,22,'D['+k+']','sm','d'+k,'middle');
+      h+=G.w('M'+(x+34)+',50 V68','rst',n.RST)+G.bub(x+34,74,'rst');
+      h+='<rect data-ref="ff'+k+'" class="blk" x="'+x+'" y="80" width="40" height="64" rx="4"/>'+tri(x,136,6);
+      h+=G.w('M'+(x-6)+',172 V136 H'+x,'clk',n.CLK);
+      h+=G.t(x+20,120,n['q'+k],'ffq','ff'+k,'middle');
+      h+=G.w('M'+(x+20)+',144 V212','q'+k,n['q'+k])+G.t(x+20,228,'Q['+k+']','sm','q'+k,'middle');
+    }
+    return h+G.t(8,258,'Q = '+bs(n.Qv,8)+'  (0x'+n.Qw+')  ·  8 flip-flops con el mismo reloj','nl');
+  }
+  function regSvgBlock(n){
+    var h=G.bus('M40,110 H180','in_d',n.Dv,120,110,'n')+G.t(12,116,'D','lb','in_d')+G.t(48,96,'0x'+n.Dw,'vt','in_d');
+    h+=G.box(180,60,120,130,'REG','reg','n = 8')+tri(180,165,8);
+    h+=G.w('M110,165 H180','clk',n.CLK)+G.t(62,171,'CLK','lb','clk');
+    h+=G.w('M240,240 V202','rst',n.RST)+G.bub(240,196,'rst')+G.t(250,236,'RST','lb','rst');
+    h+=G.bus('M300,110 H430','out_q',n.Qv,370,110,'n')+G.t(436,116,'Q','lb','out_q')+G.t(310,96,'0x'+n.Qw,'vt','out_q');
+    return h+G.t(8,258,'Q = '+bs(n.Qv,8)+'  ·  el ancho lo fija el parámetro n','nl');
+  }
+  var allD=rng('d',0,7),allQ=rng('q',0,7),allF=rng('ff',0,7);
+  function regTb(par){return '`timescale 1ns / 1ns\nmodule ffd_TB;\n  reg RST, CLK;\n  reg  [7:0] D;\n  wire [7:0] Q;\n\n  ffd '+(par?'#(.n(8)) ':'')+'UUT (.RST(RST), .CLK(CLK), .D(D), .Q(Q));\n\n  initial CLK = 0;\n  always #5 CLK = ~CLK;\n\n  initial\n    $monitor("t=%0t RST=%b D=%h Q=%h", $time, RST, D, Q);\n\n  initial begin\n    RST = 0; D = 8\'h00;\n    #10 RST = 1; D = 8\'hA5;\n    #20 D = 8\'h3C;\n    #20 D = 8\'hFF;\n    #20 RST = 0;     // reinicio\n    #10 RST = 1; D = 8\'h81;\n    #20 $finish;\n  end\nendmodule';}
+  var regEv=[[0,{RST:0,D:0}],[10,{RST:1,D:0xA5}],[30,{D:0x3C}],[50,{D:0xFF}],[70,{RST:0}],[80,{RST:1,D:0x81}]];
+  function regSim(){var ev=regEv.map(function(e){var o={};for(var q in e[1]){if(q==='D'){for(var k=0;k<8;k++)o['d'+k]=(e[1].D>>k)&1;}else o[q]=e[1][q];}return [e[0],o];});
+    var r=ED.seqSim({T:100,res:5,cell:14,clk:{k:'CLK',half:5},init:{},ev:ev,state0:{Q:0},next:regNext,evalf:regNets,
+      mon:function(i,n){return 'RST='+i.RST+' D='+n.Dw.toLowerCase()+' Q='+n.Qw.toLowerCase();},sigs:[['CLK','CLK'],['RST','RST'],['Dw','D',true],['Qw','Q',true,'alt2']],
+      note:'Valores en hexadecimal (%h). Q carga los 8 bits de D a la vez en cada flanco de subida.'});return r;}
+  ED.dual($('#vd-reg'),{
+    title:'Registro de 8 bits',
+    intro:'De la presentación de elementos de memoria: el flip-flop D con un vector. D llega de SW[7:0] y Q se ve en LEDR[7:0].',
+    slides:[['05 Elementos de memoria','presentaciones/v-05-elementos-de-memoria.pdf']],lesson:'verilog.html#v07',
+    ins:regIns,outs:regOuts,state0:{Q:0},next:regNext,evalf:regNets,sim:regSim,viewBox:'0 0 460 270',
+    names:{Dh:'D',Qh:'Q'},hist:[['CLK','CLK · KEY[0]'],['RST','RST · KEY[1]'],['Dw','D',true],['Qw','Q',true,'alt2']],
+    hint:'Prepara un número en SW[7:0] y presiona KEY[0]: los 8 LED cambian juntos. KEY[1] es RST.',
+    variants:[
+      {key:'fijo',label:'8 bits',svg:regSvgBits,tb:function(){return regTb(false);},
+       top:function(){return ED.topBoard({mod:'ffd',key:true,conns:[['RST','KEY[1]'],['CLK','KEY[0]'],['D','SW[7:0]'],['Q','LEDR[7:0]']],led:8});},
+       note:'Un registro es un conjunto de flip-flops que comparten el reloj y el reinicio.',
+       code:['//behavioral D register','module ffd(RST, CLK, D, Q);','\tinput RST, CLK;  //# rst clk','\tinput [7:0] D;  //# '+allD+' //= Dh','\toutput reg [7:0] Q;  //# '+allQ+' //= Qh','',
+         '\talways @ (negedge RST, posedge CLK)  //# '+allF+' rst clk','\tbegin','\t\tif (RST == 0)  //# rst','\t\t\tQ <= 8\'b00000000;  //# '+allQ,'\t\telse Q <= D;  //# '+allF+' '+allD+' '+allQ,'\tend','endmodule'].join('\n')},
+      {key:'par',label:'n bits con parameter',svg:regSvgBlock,tb:function(){return regTb(true);},
+       top:function(){return ED.topBoard({mod:'ffd',params:'.n(8)',key:true,conns:[['RST','KEY[1]'],['CLK','KEY[0]'],['D','SW[7:0]'],['Q','LEDR[7:0]']],led:8});},
+       note:'{n{1\'b0}} repite el 0 n veces, así el reinicio sirve para cualquier ancho. En el nivel superior se elige el ancho con #(.n(8)).',
+       code:['module ffd #(parameter n = 8)  //# reg','\t(RST, CLK, D, Q);','\tinput RST, CLK;  //# rst clk','\tinput [n-1:0] D;  //# in_d //= Dh','\toutput reg [n-1:0] Q;  //# out_q //= Qh','',
+         '\talways @ (negedge RST, posedge CLK)  //# reg rst clk','\tbegin','\t\tif (RST == 0)  //# rst','\t\t\tQ <= {n{1\'b0}};  //# out_q','\t\telse Q <= D;  //# reg in_d out_q','\tend','endmodule'].join('\n')}
+    ]
+  });
+
+  /* ---------- REGISTRO DE DESPLAZAMIENTO ---------- */
+  function shNext(n,dir,hasR){return function(i,p,st){var f=st.ff.slice();
+    if(hasR&&i.RN===0){for(var k=0;k<n;k++)f[k]=0;return {ff:f};}
+    if(up(i,p,'CLK')){var o=st.ff;if(dir==='L'){for(k=n-1;k>0;k--)f[k]=o[k-1];f[0]=i.si;}else{for(k=0;k<n-1;k++)f[k]=o[k+1];f[n-1]=i.si;}}
+    return {ff:f};};}
+  function shNets(n,dir){return function(i,st){var r={si:i.si,CLK:i.CLK,RN:i.RN,so:dir==='L'?st.ff[n-1]:st.ff[0],ffs:''};
+    for(var k=n-1;k>=0;k--){r['f'+k]=st.ff[k];r.ffs+=st.ff[k];}r.ffb=n+"'b"+r.ffs;return r;};}
+  function shSvg(n,dir,hasR,nm){return function(v){
+    var big=n===4,bw=big?62:36,bh=big?70:60,y=70,yd=y+22,h='';
+    function X(j){return big?100+j*88:80+j*50;}
+    var xr=X(n-1)+bw,cl=X(n-1)+bw/2;
+    h+=G.w('M14,174 H'+cl,'clk',v.CLK)+G.t(14,192,'clock (KEY[0])','sm','clk');
+    if(hasR)h+=G.w('M14,44 H'+cl,'rst',v.RN)+G.t(14,36,'resetn (KEY[1])','sm','rst');
+    for(var j=0;j<n;j++){var k=n-1-j,x=X(j),cx=x+bw/2;
+      h+='<rect data-ref="ff'+k+'" class="blk" x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="4"/>'+triUp(cx,y+bh);
+      h+=G.w('M'+cx+','+(y+bh)+' V174','clk',v.CLK);
+      if(hasR)h+=G.w('M'+cx+',44 V'+(y-12),'rst',v.RN)+G.bub(cx,y-6,'rst');
+      h+=G.t(cx,y+15,nm(k),'sm','ff'+k,'middle')+G.t(cx,y+(big?48:42),v['f'+k],'ffq','ff'+k,'middle');
+      if(big){h+=G.t(dir==='L'?x+bw-5:x+5,yd+4,'D','sm',null,dir==='L'?'end':'start')+G.t(dir==='L'?x+5:x+bw-5,yd+4,'Q','sm',null,dir==='L'?'start':'end');}
+      if(j<n-1){var x2=X(j+1);
+        if(dir==='L')h+=G.w('M'+x2+','+yd+' H'+(x+bw),'c'+k,v['f'+(k-1)]);
+        else h+=G.w('M'+(x+bw)+','+yd+' H'+x2,'c'+(k-1),v['f'+k]);}
+    }
+    if(dir==='L'){h+=G.w('M532,'+yd+' H'+xr,'in_si',v.si)+G.t(532,yd-10,'shift_in','sm','in_si','end');h+=G.w('M'+X(0)+','+yd+' H8','out_so',v.so)+G.t(8,yd-10,'shift_out','sm','out_so');}
+    else{h+=G.w('M8,'+yd+' H'+X(0),'in_si',v.si)+G.t(8,yd-10,'shift_in','sm','in_si');h+=G.w('M'+xr+','+yd+' H532','out_so',v.so)+G.t(532,yd-10,'shift_out','sm','out_so','end');}
+    var arrow=dir==='L'?'←':'→';
+    return h+G.t(8,224,'ff = '+v.ffs+'   shift_out = '+v.so+'   el dato avanza '+arrow,'nl');};}
+  function shSigs(n,withR,board){var s=[['CLK',board?'clock · KEY[0]':'clock']];if(withR)s.push(['RN',board?'resetn · KEY[1]':'resetn']);s.push(['si','shift_in']);for(var k=n-1;k>=0;k--)s.push(['f'+k,'ff['+k+']',false,'alt3']);s.push(['so','shift_out',false,'alt2']);return s;}
+  function sh4Tb(compact){return '`timescale 1ns / 1ns\nmodule shiftReg4bits_TB;\n  reg shift_in, clock;\n  wire shift_out;\n\n  shiftReg4bits UUT (.shift_in(shift_in), .clock(clock), .shift_out(shift_out));\n\n  initial clock = 0;\n  always #5 clock = ~clock;\n\n  // UUT.ff'+(compact?'':'0')+' lee una señal interna del módulo\n  initial\n    $monitor("t=%0t shift_in=%b ff='+(compact?'%b':'%b%b%b%b')+' shift_out=%b", $time, shift_in, '+(compact?'UUT.ff':'UUT.ff3, UUT.ff2, UUT.ff1, UUT.ff0')+', shift_out);\n\n  initial begin\n    shift_in = 1;\n    #20 shift_in = 0;\n    #10 shift_in = 1;\n    #20 shift_in = 0;\n    #60 $finish;\n  end\nendmodule';}
+  function shNTb(){return '`timescale 1ns / 1ns\nmodule shiftregister_TB;\n  reg clock, resetn, shift_in;\n  wire shift_out;\n\n  shiftregister #(.n(8)) UUT (.clock(clock), .resetn(resetn),\n                              .shift_in(shift_in), .shift_out(shift_out));\n\n  initial clock = 0;\n  always #5 clock = ~clock;\n\n  initial\n    $monitor("t=%0t resetn=%b shift_in=%b ff=%b shift_out=%b",\n             $time, resetn, shift_in, UUT.ff, shift_out);\n\n  initial begin\n    resetn = 0; shift_in = 0;\n    #10 resetn = 1;\n    #10 shift_in = 1;   // entra 1, 0, 1, 1\n    #10 shift_in = 0;\n    #10 shift_in = 1;\n    #20 shift_in = 0;\n    #100 $finish;\n  end\nendmodule';}
+  function shSim(n,dir,hasR){return function(){
+    var ev=hasR?[[0,{RN:0,si:0}],[10,{RN:1}],[20,{si:1}],[30,{si:0}],[40,{si:1}],[60,{si:0}]]:[[0,{si:1}],[20,{si:0}],[30,{si:1}],[50,{si:0}]];
+    var x=[];for(var k=0;k<n;k++)x.push('x');
+    return ED.seqSim({T:hasR?150:110,res:5,cell:hasR?10:14,clk:{k:'CLK',half:5},init:{},ev:ev,state0:{ff:x},next:shNext(n,dir,hasR),evalf:shNets(n,dir),
+      mon:function(i,v){return (hasR?'resetn='+i.RN+' ':'')+'shift_in='+i.si+' ff='+v.ffs+' shift_out='+v.so;},sigs:shSigs(n,hasR,false),
+      note:hasR?'Mira la diagonal: cada dato baja un renglón por flanco de reloj.':'Sin reinicio, los flip-flops valen x en la simulación hasta que entra el primer dato. En la FPGA arrancan en 0.'});};}
+  var sh4=['/* Registro de desplazamiento de 4 bits */','module shiftReg4bits','(','\tinput shift_in, clock,  //# in_si clk','\toutput shift_out  //# out_so',');'];
+  ED.dual($('#vd-shift'),{
+    title:'Registro de desplazamiento',
+    intro:'Complemento, de la presentación de registros especiales. shift_in está en SW[0], clock en KEY[0] y shift_out en LEDR[0]. Los valores de cada flip-flop se ven en el circuito.',
+    slides:[['07 Registros especiales','presentaciones/v-07-registros-especiales.pdf']],lesson:'verilog.html#v09',
+    ins:[{k:'si',sw:0},{k:'CLK',key:0}],outs:[{k:'so',led:0}],names:{ffb:'ff',so:'shift_out',si:'shift_in',RN:'resetn'},viewBox:'0 0 540 236',
+    hint:'Pon un valor en SW[0] y presiona KEY[0]: el dato entra al primer flip-flop y los demás avanzan un lugar.',
+    variants:[
+      {key:'v4',label:'4 bits, un flip-flop por línea',state0:{ff:[0,0,0,0]},next:shNext(4,'L',false),evalf:shNets(4,'L'),svg:shSvg(4,'L',false,function(k){return 'ff'+k;}),sim:shSim(4,'L',false),
+       hist:shSigs(4,false,true),tb:function(){return sh4Tb(false);},top:function(){return ED.topBoard({mod:'shiftReg4bits',key:true,conns:[['shift_in','SW[0]'],['clock','KEY[0]'],['shift_out','LEDR[0]']],led:1});},
+       note:'Las cuatro asignaciones son sin bloqueo (&lt;=): todas leen el valor de antes del flanco, así el dato avanza un solo lugar por pulso. Dibujado con ff3 a la izquierda.',
+       code:sh4.concat(['\treg ff0, ff1, ff2, ff3;  //# ff0 ff1 ff2 ff3','','\talways @(posedge clock)  //# clk','\tbegin','\t\tff0 <= shift_in;  //# ff0 in_si','\t\tff1 <= ff0;  //# ff1 c1','\t\tff2 <= ff1;  //# ff2 c2','\t\tff3 <= ff2;  //# ff3 c3','\tend','','\tassign shift_out = ff3;  //# out_so //= so','endmodule']).join('\n')},
+      {key:'c4',label:'4 bits, forma compacta',state0:{ff:[0,0,0,0]},next:shNext(4,'L',false),evalf:shNets(4,'L'),svg:shSvg(4,'L',false,function(k){return 'ff['+k+']';}),sim:shSim(4,'L',false),
+       hist:shSigs(4,false,true),tb:function(){return sh4Tb(true);},top:function(){return ED.topBoard({mod:'shiftReg4bits',key:true,conns:[['shift_in','SW[0]'],['clock','KEY[0]'],['shift_out','LEDR[0]']],led:1});},
+       note:'La concatenación {ff[2:0], shift_in} arma el nuevo valor de los 4 bits en una sola línea. Hace lo mismo que la versión de cuatro líneas.',
+       code:sh4.concat(['\treg [3:0] ff;  //# ff0 ff1 ff2 ff3 //= ffb','','\talways @(posedge clock) begin  //# clk','\t\tff <= {ff[2:0], shift_in};  //# ff0 ff1 ff2 ff3 in_si c1 c2 c3','\tend','','\tassign shift_out = ff[3];  //# out_so //= so','endmodule']).join('\n')},
+      {key:'nl',label:'n bits a la izquierda, con resetn',ins:[{k:'si',sw:0},{k:'CLK',key:0},{k:'RN',key:1}],state0:{ff:[0,0,0,0,0,0,0,0]},next:shNext(8,'L',true),evalf:shNets(8,'L'),svg:shSvg(8,'L',true,function(k){return 'ff'+k;}),sim:shSim(8,'L',true),
+       hist:shSigs(8,true,true),tb:shNTb,top:function(){return ED.topBoard({mod:'shiftregister',params:'.n(8)',key:true,conns:[['clock','KEY[0]'],['resetn','KEY[1]'],['shift_in','SW[0]'],['shift_out','LEDR[0]']],led:1});},
+       note:'A la izquierda: el dato entra en ff[0] y sale por ff[n-1], el bit más significativo. El reinicio es asíncrono y activo en bajo, como KEY[1].',
+       code:['module shiftregister #(parameter n = 8)','(input clock, resetn, shift_in, output shift_out);  //# clk rst in_si out_so','\treg [n-1:0] ff;  //# '+allF+' //= ffb','','\talways @(posedge clock, negedge resetn)  //# clk rst','\tbegin','\t\tif (~resetn)  //# rst //= RN','\t\t\tff <= 0;  //# '+allF,'\t\telse','\t\t\tff <= {ff[n-2:0], shift_in};  //# '+allF+' in_si '+rng('c',1,7),'\tend','','\tassign shift_out = ff[n-1];  //# out_so //= so','endmodule'].join('\n')},
+      {key:'nr',label:'n bits a la derecha, con resetn',ins:[{k:'si',sw:0},{k:'CLK',key:0},{k:'RN',key:1}],state0:{ff:[0,0,0,0,0,0,0,0]},next:shNext(8,'R',true),evalf:shNets(8,'R'),svg:shSvg(8,'R',true,function(k){return 'ff'+k;}),sim:shSim(8,'R',true),
+       hist:shSigs(8,true,true),tb:shNTb,top:function(){return ED.topBoard({mod:'shiftregister',params:'.n(8)',key:true,conns:[['clock','KEY[0]'],['resetn','KEY[1]'],['shift_in','SW[0]'],['shift_out','LEDR[0]']],led:1});},
+       note:'A la derecha: el dato entra en ff[n-1] y sale por ff[0]. Solo cambian la concatenación y el bit de salida.',
+       code:['module shiftregister #(parameter n = 8)','(input clock, resetn, shift_in, output shift_out);  //# clk rst in_si out_so','\treg [n-1:0] ff;  //# '+allF+' //= ffb','','\talways @(posedge clock, negedge resetn)  //# clk rst','\tbegin','\t\tif (~resetn)  //# rst //= RN','\t\t\tff <= 0;  //# '+allF,'\t\telse','\t\t\tff <= {shift_in, ff[n-1:1]};  //# '+allF+' in_si '+rng('c',0,6),'\tend','','\tassign shift_out = ff[0];  //# out_so //= so','endmodule'].join('\n')}
+    ]
+  });
+
+  /* ---------- CONTADORES ---------- */
+  function ctNext(kind){return function(i,p,st){
+    if(i.RN===0)return {Q:kind==='down'?15:0};
+    if(!up(i,p,'CLK'))return {Q:st.Q};
+    var Q=st.Q;if(kind==='up')Q=(Q+1)&15;else if(kind==='down')Q=(Q+15)&15;else if(kind==='ud')Q=i.ud?(Q+15)&15:(Q+1)&15;else Q=Q===9?0:Q+1;
+    return {Q:Q};};}
+  function ctNets(kind){return function(i,st){var Q=st.Q,inc=(Q+1)&15,dec=(Q+15)&15,nx=kind==='up'?inc:kind==='down'?dec:kind==='ud'?(i.ud?dec:inc):(Q===9?0:inc);
+    var r={CLK:i.CLK,RN:i.RN,ud:i.ud,Q:Q,Qd:Q,Qb:"4'b"+bs(Q,4),hx:hex7(Q),inc:inc,dec:dec,nx:nx,nxd:nx,eq:Q===9?1:0};for(var k=0;k<4;k++)r['q'+k]=(Q>>k)&1;return r;};}
+  function ctReg(n){
+    var h=G.box(230,60,90,110,'REG','reg','4 bits')+triUp(250,170);
+    h+=G.w('M250,170 V200','clk',n.CLK)+G.t(250,216,'clk','sm','clk','middle');
+    h+=G.w('M296,182 V200','rst',n.RN)+G.bub(296,176,'rst')+G.t(300,216,'resetn','sm','rst','middle');
+    h+=G.bus('M320,100 H436','out_q',n.Q,345,100,4)+G.t(442,106,'Q','lb','out_q')+G.t(360,88,bs(n.Q,4)+' ('+n.Q+')','vt','out_q');
+    return h;}
+  function ctSvg(kind){return function(n){
+    var h=ctReg(n),fb=n.Q;
+    if(kind==='up'||kind==='down'){
+      h+=G.box(90,75,64,50,kind==='up'?'+1':'−1',kind==='up'?'inc':'dec');
+      h+=G.bus('M390,100 V236 H40 V100 H90','fb',fb)+G.dot(390,100,fb);
+      h+=G.bus('M154,100 H230','nx',n.nx,176,100,4)+G.t(192,84,'= '+n.nx,'vt','nx','middle');
+    }else if(kind==='ud'){
+      h+=G.box(80,40,64,40,'+1','inc')+G.box(80,120,64,40,'−1','dec');
+      h+='<path data-ref="mux" class="gs" d="M176,40 L206,56 L206,144 L176,160 Z"/>'+G.t(182,64,'0','sm')+G.t(182,144,'1','sm');
+      h+=G.bus('M144,60 H176','inc',n.inc)+G.bus('M144,140 H176','dec',n.dec);
+      h+=G.bus('M206,100 H230','nx',n.nx)+G.t(218,88,n.nx,'vt','nx','middle');
+      h+=G.w('M191,152 V200','in_ud',n.ud)+G.t(191,216,'up_down','sm','in_ud','middle');
+      h+=G.bus('M390,100 V236 H40 V60 H80','fb',fb)+G.bus('M40,140 H80','fb',fb)+G.dot(390,100,fb)+G.dot(40,140,fb);
+    }else{
+      h+=G.box(80,40,64,40,'+1','inc')+G.box(80,170,64,40,'= 9','cmp');
+      h+='<path data-ref="mux" class="gs" d="M176,40 L206,56 L206,144 L176,160 Z"/>'+G.t(182,64,'0','sm')+G.t(182,144,'1','sm');
+      h+=G.bus('M144,60 H176','inc',n.inc)+G.bus('M160,140 H176','zero',0)+G.t(150,146,'0','lb','zero','middle');
+      h+=G.bus('M206,100 H230','nx',n.nx)+G.t(218,88,n.nx,'vt','nx','middle');
+      h+=G.w('M144,190 H191 V152','eq',n.eq);
+      h+=G.bus('M390,100 V236 H40 V60 H80','fb',fb)+G.bus('M40,190 H80','fb',fb)+G.dot(390,100,fb)+G.dot(40,190,fb);
+    }
+    return h;};}
+  function hexCase(){var s='';for(var v=0;v<16;v++)s+='      4\'h'+v.toString(16).toUpperCase()+': seg = 7\'b'+bs(hex7(v),7)+';\n';return s;}
+  function ctTop(mod,params,extra){return ED.topBoard({mod:mod,params:params,key:true,sw:!!extra,conns:[['clk','KEY[0]'],['resetn','KEY[1]']].concat(extra?[['up_down','SW[0]']]:[]).concat([['Q','Q']]),led:4,hex:[0],
+    pre:'  wire [3:0] Q;',post:'  assign LEDR[3:0] = Q;\n\n  // Decodificador hexadecimal para HEX0 (activo en bajo, como en la unidad 4)\n  reg [6:0] seg;\n  always @(*)\n    case (Q)\n'+hexCase()+'    endcase\n  assign HEX0 = seg;'});}
+  function ctTb(mod,params,ud){return '`timescale 1ns / 1ns\nmodule '+mod+'_TB;\n  reg clk, resetn'+(ud?', up_down':'')+';\n  wire [3:0] Q;\n\n  '+mod+(params?' #('+params+')':'')+' UUT (.clk(clk), .resetn(resetn), '+(ud?'.up_down(up_down), ':'')+'.Q(Q));\n\n  initial clk = 0;\n  always #5 clk = ~clk;\n\n  initial\n    $monitor("t=%0t resetn=%b '+(ud?'up_down=%b ':'')+'Q=%0d", $time, resetn, '+(ud?'up_down, ':'')+'Q);\n\n  initial begin\n    resetn = 0;'+(ud?' up_down = 0;   // primero cuenta hacia arriba':'')+'\n    #20 resetn = 1;\n'+(ud?'    #100 up_down = 1;   // ahora hacia abajo\n    #100 $finish;\n':'    #200 $finish;\n')+'  end\nendmodule';}
+  function ctSim(kind){return function(){var ud=kind==='ud';
+    return ED.seqSim({T:220,res:5,cell:10,clk:{k:'CLK',half:5},init:{ud:0},ev:[[0,{RN:0,ud:0}],[20,{RN:1}]].concat(ud?[[120,{ud:1}]]:[]),state0:{Q:'x'},next:function(i,p,st){if(st.Q==='x'&&i.RN!==0)return st;return ctNext(kind)(i,p,st);},
+      evalf:function(i,st){return {Q:st.Q,RN:i.RN,CLK:i.CLK,ud:i.ud};},mon:function(i,n){return 'resetn='+i.RN+(ud?' up_down='+i.ud:'')+' Q='+n.Q;},
+      sigs:[['CLK','clk'],['RN','resetn']].concat(ud?[['ud','up_down']]:[]).concat([['Q','Q',true,'alt2']]),
+      note:ud?'De t = 20 a 120 cuenta hacia arriba; con up_down = 1 cuenta hacia abajo.':kind==='mod'?'Cuenta de 0 a 9 y regresa a 0: 10 estados, módulo N = 10.':(kind==='down'?'El reinicio pone 4\'hF y desde ahí cuenta hacia abajo.':'Q en decimal (%0d). Después de 15 regresa a 0: el sumador de 4 bits se desborda.')});};}
+  var divX='<p class="tlabel" style="margin-top:14px">Para que cuente solo</p><p style="font-size:14px;margin-bottom:6px">Con KEY[0] el contador avanza un paso por clic. Para verlo contar solo, divide el reloj de 50 MHz y usa un bit alto como reloj:</p><div class="codewrap"><pre class="code">'+ED.hlVerilog('  input CLOCK_50,   // agrégalo a los puertos\n  reg [24:0] div;   // divisor de frecuencia\n  always @(posedge CLOCK_50)\n    div <= div + 1;\n  // div[24] cambia unas 1.5 veces por segundo:\n  // conéctalo en lugar de KEY[0]: .clk(div[24])')+'</pre></div><p style="font-size:13px;color:var(--muted);margin-top:6px">CLOCK_50 está en el pin PIN_AF14.</p>';
+  var ctIns=[{k:'CLK',key:0},{k:'RN',key:1}],ctOuts=[{k:'q0',led:0},{k:'q1',led:1},{k:'q2',led:2},{k:'q3',led:3},{k:'hx',hex:0,label:'Q'}];
+  function ctVar(kind,label,mod,params,code,note){var ud=kind==='ud';
+    return {key:kind,label:label,next:ctNext(kind),evalf:ctNets(kind),svg:ctSvg(kind),sim:ctSim(kind),state0:{Q:kind==='down'?15:0},
+      ins:ud?[{k:'ud',sw:0}].concat(ctIns):ctIns,tb:function(){return ctTb(mod,params,ud);},top:function(){return ctTop(mod,params,ud);},
+      hist:[['CLK','clk · KEY[0]'],['RN','resetn · KEY[1]']].concat(ud?[['ud','up_down']]:[]).concat([['Q','Q',true,'alt2']]),
+      names:{Qd:mod==='counter_module_N'?'Q':'counter_'+(kind==='up'?'up':kind==='down'?'down':'up_down'),Qb:'Q',RN:'resetn',ud:'up_down',nxd:'siguiente',eq:'(Q == 9)'},code:code.join('\n'),note:note};}
+  ED.dual($('#vd-count'),{
+    title:'Contadores',
+    intro:'Los cuatro contadores de la presentación, escritos como estructura digital: un registro y lógica combinacional que calcula el siguiente valor. Q se ve en LEDR[3:0] y en HEX0.',
+    slides:[['08 Contadores','presentaciones/v-08-contadores.pdf']],lesson:'verilog.html#v10',
+    ins:ctIns,outs:ctOuts,viewBox:'0 0 460 250',extra:function(){return divX;},
+    hint:'KEY[0] es el reloj: cada clic cuenta uno (el flanco de subida llega al soltar). KEY[1] es resetn.',
+    variants:[
+      ctVar('up','Creciente','up_counter','',['module up_counter(input clk, resetn, output [3:0] Q);  //# clk rst out_q','\treg [3:0] counter_up;  //# reg //= Qd','\t// contador creciente','\talways @(posedge clk, negedge resetn)  //# reg clk rst','\tbegin','\t\tif (~resetn)  //# rst //= RN','\t\t\tcounter_up <= 4\'d0;  //# reg','\t\telse','\t\t\tcounter_up <= counter_up + 4\'d1;  //# inc nx fb //= nxd','\tend','\tassign Q = counter_up;  //# out_q //= Qb','endmodule'],
+        'El registro guarda la cuenta y el bloque +1 calcula la siguiente. En cada flanco el registro carga ese valor.'),
+      ctVar('down','Decreciente','down_counter','',['module down_counter(input clk, resetn, output [3:0] Q);  //# clk rst out_q','\treg [3:0] counter_down;  //# reg //= Qd','\t// contador decreciente','\talways @(posedge clk, negedge resetn)  //# reg clk rst','\tbegin','\t\tif (~resetn)  //# rst //= RN','\t\t\tcounter_down <= 4\'hf;  //# reg','\t\telse','\t\t\tcounter_down <= counter_down - 4\'d1;  //# dec nx fb //= nxd','\tend','\tassign Q = counter_down;  //# out_q //= Qb','endmodule'],
+        'El reinicio carga 4\'hf (15) y cada flanco resta uno.'),
+      ctVar('ud','Creciente-decreciente','up_down_counter','',['module up_down_counter(','\tinput clk, resetn, up_down,  //# clk rst in_ud','\toutput [3:0] Q  //# out_q',');','\treg [3:0] counter_up_down;  //# reg //= Qd','\t// contador creciente-decreciente','\talways @(posedge clk, negedge resetn)  //# reg clk rst','\tbegin','\t\tif (~resetn)  //# rst //= RN','\t\t\tcounter_up_down <= 4\'h0;  //# reg','\t\telse if (~up_down)  //# mux in_ud //= ud','\t\t\tcounter_up_down <= counter_up_down + 4\'d1;  //# inc','\t\telse','\t\t\tcounter_up_down <= counter_up_down - 4\'d1;  //# dec','\tend','\tassign Q = counter_up_down;  //# out_q //= Qb','endmodule'],
+        'El if-else se convierte en un multiplexor: up_down = 0 elige +1 y up_down = 1 elige −1. up_down está en SW[0].'),
+      ctVar('mod','Módulo N','counter_module_N','.N(10), .WIDTH(4)',['module counter_module_N','\t#(parameter N = 10,','\t  parameter WIDTH = 4)','\t(input clk, resetn,  //# clk rst','\t output reg [WIDTH-1:0] Q);  //# out_q reg //= Qd','\talways @(posedge clk, negedge resetn)  //# reg clk rst','\tbegin','\t\tif (~resetn)  //# rst //= RN','\t\t\tQ <= 0;  //# reg','\t\telse begin','\t\t\tif (Q == N-1)  //# cmp eq //= eq','\t\t\t\tQ <= 0;  //# mux zero','\t\t\telse','\t\t\t\tQ <= Q + 1;  //# mux inc','\t\tend','\tend','endmodule'],
+        'Con N = 10 cuenta de 0 a 9. Un comparador detecta Q = N − 1 y el multiplexor regresa la cuenta a 0. Cambia N y WIDTH al instanciarlo.')
+    ]
+  });
+})();
+</script>
+</body>
+</html>

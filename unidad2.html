@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unidad 2 · Numeración</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unidad 2 de Electrónica Digital: sistemas numéricos, cambio de base, enteros con signo, punto fijo y punto flotante IEEE 754, con simuladores paso a paso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 2</p>
+        <h1>Sistemas y formatos de numeración</h1>
+        <p class="lead">Cómo escribe una máquina los números: en distintas bases, con signo, con fracciones y en punto flotante. Cada simulador hace el procedimiento paso a paso, igual que en clase.</p>
+        <nav class="toc" aria-label="Contenido de la unidad">
+          <a href="#sistemas">2.1 Sistemas numéricos</a><a href="#cambio">2.2 Cambio de base</a><a href="#signo">2.3 Enteros con signo</a><a href="#fijo">2.4 Punto fijo</a><a href="#flotante">2.5 Punto flotante</a><a href="#aritmetica">2.6 Aritmética</a><a href="#preguntas">Preguntas</a>
+        </nav>
+      </div>
+      <div class="side">
+        <p class="counter">7 presentaciones de clase en PDF, enlazadas en cada sección</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2.1 ============ -->
+  <section class="section" id="sistemas" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2.1</span><h2>Sistemas numéricos</h2></div>
+      <div class="slinks"><a href="presentaciones/u2-sistemas-numericos.pdf" target="_blank" rel="noopener">Sistemas numéricos</a></div>
+      <div class="twocol">
+        <div class="prose">
+          <p>Un <b>guarismo</b> es la cifra o signo que expresa una cantidad. El sistema decimal tiene diez: 0 a 9. Además es <b>posicional</b>: cada posición representa una potencia de 10. En 3210, el 3 vale 3 × 10³.</p>
+          <p>Los demás sistemas funcionan igual con otra base. El <b>binario</b> usa 0 y 1, el <b>octal</b> usa 0 a 7 y el <b>hexadecimal</b> usa 0 a 9 y A a F (A = diez, …, F = quince).</p>
+          <p>Octal y hexadecimal se usan porque escriben los mismos números binarios de forma más compacta: un dígito octal equivale a 3 bits y uno hexadecimal a 4 bits.</p>
+          <p class="note"><b>Ojo con la lectura.</b> En octal, 10₈ vale ocho, pero se lee “uno cero octal”, no “diez”.</p>
+        </div>
+        <div class="demo" style="margin-top:0">
+          <div class="demo-head"><h3>Cuenta en cuatro sistemas</h3></div>
+          <div class="ctr" id="ct"></div>
+          <div class="rowbtns">
+            <button type="button" class="btn" id="ct-dec" aria-label="Restar uno">−1</button>
+            <button type="button" class="btn primary" id="ct-inc" aria-label="Sumar uno">+1</button>
+            <button type="button" class="btn" id="ct-play">Contar solo</button>
+            <button type="button" class="btn" id="ct-reset">Volver a 0</button>
+          </div>
+          <p style="font-size:13.5px;color:var(--muted);margin-top:10px">En dorado, los dígitos que cambiaron. Observa cuándo cada sistema “se queda sin guarismos” y agrega una posición.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2.2 ============ -->
+  <section class="section" id="cambio" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2.2</span><h2>Cambio de base</h2></div>
+      <div class="slinks">
+        <a href="presentaciones/u2-cambio-de-base-1.pdf" target="_blank" rel="noopener">1 · De cualquier base a decimal</a>
+        <a href="presentaciones/u2-cambio-de-base-2.pdf" target="_blank" rel="noopener">2 · De decimal a otra base</a>
+        <a href="presentaciones/u2-cambio-de-base-3.pdf" target="_blank" rel="noopener">3 · Entre binario, octal y hexadecimal</a>
+      </div>
+      <div class="how">
+        <div><h3>Base b → decimal</h3><p>Cada dígito se multiplica por la base elevada a su posición y se suman: x₁₀ = Σ pᵢ·bⁱ. Las posiciones a la derecha del punto son negativas.</p></div>
+        <div><h3>Decimal → base b</h3><p>Parte entera: divisiones sucesivas entre b; los restos se leen de abajo hacia arriba. Parte fraccionaria: multiplicaciones sucesivas por b; las partes enteras se leen de arriba hacia abajo.</p></div>
+        <div><h3>Entre 2, 8 y 16</h3><p>Grupos de 3 bits para octal y de 4 bits para hexadecimal, contados desde el punto. Entre octal y hexadecimal se pasa por binario.</p></div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-head">
+          <h3>Conversor paso a paso</h3>
+          <p>Escribe un número o pide un ejercicio. En modo ejercicio, primero resuelve en tu cuaderno y luego compara.</p>
+        </div>
+        <div class="inrow">
+          <div class="field" style="flex:2 1 200px"><label for="cv-x">Número</label><input id="cv-x" value="3263.74" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="cv-from">De base</label><select id="cv-from"><option value="2">2 · binario</option><option value="8">8 · octal</option><option value="10" selected>10 · decimal</option><option value="16">16 · hexadecimal</option></select></div>
+          <div class="field"><label for="cv-to">A base</label><select id="cv-to"><option value="2">2 · binario</option><option value="8">8 · octal</option><option value="10">10 · decimal</option><option value="16" selected>16 · hexadecimal</option></select></div>
+          <div class="field" style="flex:0 1 120px"><label for="cv-lim">Cifras fraccionarias</label><input id="cv-lim" type="number" min="1" max="16" value="4"></div>
+        </div>
+        <div class="rowbtns">
+          <button type="button" class="btn primary" id="cv-go">Convertir paso a paso</button>
+          <button type="button" class="btn gold" id="cv-rand">Ejercicio al azar</button>
+        </div>
+        <div id="cv-practice" hidden>
+          <div class="inrow" style="margin-top:14px">
+            <div class="field" style="flex:2 1 220px"><label for="cv-ans">Tu respuesta</label><input id="cv-ans" autocomplete="off" spellcheck="false" placeholder="Escribe el resultado"></div>
+            <button type="button" class="btn primary" id="cv-chk">Comprobar</button>
+            <button type="button" class="btn" id="cv-show">Ver procedimiento</button>
+          </div>
+          <div id="cv-fb"></div>
+        </div>
+        <p class="err" id="cv-err" role="status"></p>
+        <div id="cv-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2.3 ============ -->
+  <section class="section" id="signo" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2.3</span><h2>Enteros con signo</h2></div>
+      <div class="slinks"><a href="presentaciones/u2-representacion-binaria.pdf" target="_blank" rel="noopener">Representación binaria</a></div>
+      <div class="how">
+        <div><h3>Signo-magnitud</h3><p>El MSB es el signo y el resto, la magnitud. Fácil de leer, pero tiene dos ceros (+0 y −0). Rango: [−(2ⁿ⁻¹ − 1), 2ⁿ⁻¹ − 1].</p></div>
+        <div><h3>Complemento a 1</h3><p>El negativo se obtiene invirtiendo todos los bits. Sigue teniendo doble cero y el mismo rango que signo-magnitud.</p></div>
+        <div><h3>Complemento a 2</h3><p>Invertir los bits y sumar 1. Un solo cero y rango [−2ⁿ⁻¹, 2ⁿ⁻¹ − 1]. Es el estándar en la electrónica digital moderna.</p></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Un valor, cuatro representaciones</h3><p>Prueba 0, 13 con 4 y con 5 bits, −13 y −8. Son los ejemplos de la clase.</p></div>
+        <div class="inrow">
+          <div class="field"><label for="sg-v">Valor decimal</label><input id="sg-v" type="number" value="-3" step="1"></div>
+          <div class="field"><label for="sg-n">Número de bits n</label><select id="sg-n"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+        </div>
+        <p class="err" id="sg-err" role="status"></p>
+        <div class="tablewrap"><table class="tt" id="sg-tab" style="border:1px solid var(--line)"></table></div>
+        <div id="sg-quick"></div>
+        <details style="margin-top:16px">
+          <summary style="cursor:pointer;font-weight:600">Todas las combinaciones de n bits</summary>
+          <div class="ttwrap" style="margin-top:8px"><table class="tt" id="sg-all"></table></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2.4 ============ -->
+  <section class="section" id="fijo" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2.4</span><h2>Punto fijo · formato Q<sub>m.n</sub></h2></div>
+      <div class="slinks"><a href="presentaciones/u2-representacion-binaria.pdf" target="_blank" rel="noopener">Representación binaria</a><a href="presentaciones/u2-punto-fijo-y-flotante.pdf" target="_blank" rel="noopener">Punto fijo y punto flotante</a></div>
+      <div class="prose">
+        <p>El punto binario está en una posición fija y no se escribe. Un número Q<sub>m.n</sub> usa <b>1 bit de signo</b>, <b>m bits</b> de parte entera y <b>n bits</b> de parte fraccionaria: m + n + 1 bits en total, en complemento a 2.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Codificador Q<sub>m.n</sub></h3><p>Empieza con 2.75 en Q3.4 y en Q5.2. Luego cambia el signo.</p></div>
+        <div class="inrow">
+          <div class="field"><label for="fx-v">Valor A</label><input id="fx-v" value="2.75" autocomplete="off"></div>
+          <div class="field"><label for="fx-m">m · bits enteros</label><select id="fx-m"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+          <div class="field"><label for="fx-n">n · bits fraccionarios</label><select id="fx-n"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>10</option><option>12</option></select></div>
+        </div>
+        <p class="err" id="fx-err" role="status"></p>
+        <div class="fxbits" id="fx-bits"></div>
+        <div class="stats" id="fx-stats"></div>
+        <ol class="steplist" id="fx-steps"></ol>
+        <div style="margin-top:18px;border-top:1px dashed var(--line);padding-top:14px">
+          <label class="check" for="fx-mul"><input type="checkbox" id="fx-mul"> Multiplicar A × B en el mismo formato</label>
+          <div id="fx-mulbox" hidden>
+            <div class="inrow" style="margin-top:10px"><div class="field" style="max-width:220px"><label for="fx-b">Valor B</label><input id="fx-b" value="-1.5" autocomplete="off"></div></div>
+            <div id="fx-prod"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2.5 ============ -->
+  <section class="section" id="flotante" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2.5</span><h2>Punto flotante IEEE 754 · 32 bits</h2></div>
+      <div class="slinks"><a href="presentaciones/u2-punto-fijo-y-flotante.pdf" target="_blank" rel="noopener">Punto fijo y punto flotante</a><a href="presentaciones/u2-representacion-binaria.pdf" target="_blank" rel="noopener">Representación binaria</a></div>
+      <div class="prose">
+        <p>Un número en punto flotante se guarda como <b>signo s</b> (1 bit), <b>exponente e</b> en exceso 127 (8 bits) y <b>mantisa m</b> (23 bits). Si está normalizado, la mantisa lleva un 1 implícito (p = 1) que no se guarda: n = (−1)<sup>s</sup> · p.m × 2<sup>e − 127</sup>.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Los 32 bits por dentro</h3><p>Toca cualquier bit, escribe un decimal o un código hexadecimal. Prueba 0.1: no se puede guardar exacto.</p></div>
+        <div class="fpbits" id="fp-bits"></div>
+        <div class="presets" id="fp-pre">
+          <button type="button" data-h="40F00000">7.5</button><button type="button" data-h="C0000000">−2</button><button type="button" data-h="3FC00000">1.5</button><button type="button" data-h="3DCCCCCD">0.1</button><button type="button" data-h="00000000">+0</button><button type="button" data-h="80000000">−0</button><button type="button" data-h="00400000">No normalizado</button><button type="button" data-h="7F800000">+∞</button><button type="button" data-h="FF800000">−∞</button><button type="button" data-h="7FC00000">NaN</button>
+        </div>
+        <div class="inrow" style="margin-top:14px">
+          <div class="field"><label for="fp-dec">Decimal</label><input id="fp-dec" value="7.5" autocomplete="off"></div>
+          <button type="button" class="btn primary" id="fp-dgo">Convertir</button>
+          <div class="field"><label for="fp-hex">Hexadecimal (8 dígitos)</label><input id="fp-hex" value="40F00000" autocomplete="off" spellcheck="false"></div>
+          <button type="button" class="btn" id="fp-hgo">Leer</button>
+        </div>
+        <p class="err" id="fp-err" role="status"></p>
+        <dl class="kv" id="fp-kv"></dl>
+        <div id="fp-note"></div>
+        <div class="tablewrap" style="margin-top:14px"><table class="tt" id="fp-sp" style="border:1px solid var(--line)"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2.6 ============ -->
+  <section class="section" id="aritmetica" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2.6</span><h2>Aritmética en punto flotante</h2></div>
+      <div class="slinks"><a href="presentaciones/u2-aritmetica-punto-flotante.pdf" target="_blank" rel="noopener">Multiplicación y suma en punto flotante</a></div>
+      <div class="how">
+        <div><h3>Multiplicación · 4 pasos</h3><p>Excepciones, signo (XOR), producto de mantisas de 24 × 24 bits y ajuste del punto: e<sub>r</sub> = e₁ + e₂ + d − 127.</p></div>
+        <div><h3>Suma y resta · 6 pasos</h3><p>Excepciones, alinear mantisas, complemento a 2 de las negativas, sumar, ajustar el signo y ajustar el exponente: e<sub>r</sub> = e₁ + d.</p></div>
+        <div><h3>Tres casos al final</h3><p>0 &lt; e<sub>r</sub> &lt; 255: normalizado. e<sub>r</sub> ≤ 0: no normalizado. e<sub>r</sub> ≥ 255: desbordamiento, el resultado es ±∞.</p></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Calculadora paso a paso</h3><p>Los botones cargan los ejemplos de la clase. Cada operando acepta 8 dígitos hexadecimales o un número decimal.</p></div>
+        <div class="inrow">
+          <div class="field"><label for="ar-a">A</label><input id="ar-a" value="40F00000" autocomplete="off" spellcheck="false"></div>
+          <div class="field" style="flex:0 1 150px"><label for="ar-op">Operación</label><select id="ar-op"><option value="add">A + B</option><option value="mul">A × B</option></select></div>
+          <div class="field"><label for="ar-b">B</label><input id="ar-b" value="BFC00000" autocomplete="off" spellcheck="false"></div>
+          <button type="button" class="btn primary" id="ar-go">Calcular</button>
+        </div>
+        <div class="presets" id="ar-pre">
+          <button type="button" data-a="C0000000" data-o="mul" data-b="3FC00000">× c) −2 × 1.5</button>
+          <button type="button" data-a="3FC00000" data-o="mul" data-b="00400000">× d) no normalizado</button>
+          <button type="button" data-a="FE000000" data-o="mul" data-b="7E000000">× e) desbordamiento</button>
+          <button type="button" data-a="40F00000" data-o="add" data-b="3FC00000">+ a) 7.5 + 1.5</button>
+          <button type="button" data-a="40F00000" data-o="add" data-b="BFC00000">+ b) 7.5 − 1.5</button>
+          <button type="button" data-a="C0000000" data-o="add" data-b="BF400000">+ c) −2 − 0.75</button>
+          <button type="button" data-a="7F000000" data-o="add" data-b="7F000000">+ d) desbordamiento</button>
+        </div>
+        <p class="err" id="ar-err" role="status"></p>
+        <ol class="steplist" id="ar-steps"></ol>
+        <div id="ar-res"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PREGUNTAS ============ -->
+  <section class="section" id="preguntas" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Ocho preguntas</h2></div><p class="score" id="qz-score"></p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="unidad1.html"><small>Anterior · Unidad 1</small><b>Introducción</b></a>
+        <a href="unidad3.html"><small>Siguiente · Unidad 3</small><b>Álgebra booleana</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+var DIG='0123456789ABCDEF';
+function binN(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+function bstr(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+function sub(b){return '<sub>'+b+'</sub>';}
+function inv(s){return s.replace(/[01]/g,function(c){return c==='0'?'1':'0';});}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ================= 2.1 CONTADOR ================= */
+var CT={v:0,prev:0,timer:null};
+var BASES=[{b:2,n:'Binario',g:'0 1'},{b:8,n:'Octal',g:'0 – 7'},{b:10,n:'Decimal',g:'0 – 9'},{b:16,n:'Hexadecimal',g:'0 – 9, A – F'}];
+function renderCt(){
+  $('#ct').innerHTML=BASES.map(function(B){
+    var s=CT.v.toString(B.b).toUpperCase(),p=CT.prev.toString(B.b).toUpperCase(),h='';
+    for(var i=0;i<s.length;i++){var j=i-(s.length-p.length);var ch=j<0||p.charAt(j)!==s.charAt(i);h+='<span'+(ch&&CT.v!==CT.prev?' class="chg"':'')+'>'+s.charAt(i)+'</span>';}
+    return '<div class="ctr-row"><div class="nm">'+B.n+' <small>base '+B.b+' · '+B.g+'</small></div><div class="digs">'+h+'<span style="background:transparent;border:0;font-size:13px;color:var(--muted);min-width:0">'+B.b+'</span></div></div>';
+  }).join('');
+}
+function step(d){CT.prev=CT.v;CT.v=Math.max(0,Math.min(4095,CT.v+d));renderCt();}
+$('#ct-inc').addEventListener('click',function(){step(1);});
+$('#ct-dec').addEventListener('click',function(){step(-1);});
+$('#ct-reset').addEventListener('click',function(){CT.prev=CT.v=0;renderCt();});
+$('#ct-play').addEventListener('click',function(){
+  var b=$('#ct-play');
+  if(CT.timer){clearInterval(CT.timer);CT.timer=null;b.textContent='Contar solo';return;}
+  b.textContent='Pausa';CT.timer=setInterval(function(){if(CT.v>=4095){clearInterval(CT.timer);CT.timer=null;b.textContent='Contar solo';return;}step(1);},650);
+});
+
+/* ================= 2.2 CAMBIO DE BASE ================= */
+function parseIn(str,b){
+  str=String(str).trim().toUpperCase().replace(/\s+/g,'').replace(',','.');
+  if(!str)return {err:'Escribe un número.'};
+  if(str.charAt(0)==='-')return {err:'Usa números sin signo. Los negativos se ven en la sección 2.3.'};
+  if(!/^[0-9A-F]*\.?[0-9A-F]*$/.test(str)||str==='.')return {err:'Solo se permiten dígitos y un punto.'};
+  for(var i=0;i<str.length;i++){var c=str.charAt(i);if(c==='.')continue;if(DIG.indexOf(c)>=b)return {err:'“'+c+'” no es un guarismo de la base '+b+' (van de 0 a '+DIG.charAt(b-1)+').'};}
+  var p=str.split('.');return {i:p[0].replace(/^0+(?=.)/,'')||'0',f:(p[1]||'')};
+}
+function normAns(s){
+  s=String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(',','.').replace(/…|\.\.\.$/,'');
+  var p=s.split('.'),i=(p[0]||'0').replace(/^0+(?=.)/,'')||'0',f=(p[1]||'').replace(/0+$/,'');
+  return f?i+'.'+f:i;
+}
+function dlab(d,b){d=Number(d);return b>10&&d>9?d+' ('+DIG.charAt(d)+')':String(d);}
+function fracDec(num,len){if(num===0n)return '0';var s=num.toString();while(s.length<len)s='0'+s;return '0.'+s.replace(/0+$/,'');}
+function ratDec(num,k){ /* num / 10^k como decimal exacto */
+  var neg=num<0n;if(neg)num=-num;var s=num.toString();while(s.length<=k)s='0'+s;
+  var ip=s.slice(0,s.length-k),fp=s.slice(s.length-k).replace(/0+$/,'');return (neg?'−':'')+ip+(fp?'.'+fp:'');
+}
+function fromDec(P,b,lim){
+  var B=BigInt(b),D=BigInt(P.i),rows=[],h='';
+  while(D>=B){var q=D/B,r=D-q*B;rows.push([D,q,r]);D=q;}
+  var lead=D,intS=DIG.charAt(Number(lead))+rows.map(function(r){return DIG.charAt(Number(r[2]));}).reverse().join('');
+  h+='<li><div><p class="h">Parte entera: divisiones sucesivas entre '+b+'</p>';
+  if(rows.length){
+    h+='<table class="tt"><thead><tr><th>División</th><th>Resto r = D − q·d</th></tr></thead><tbody>';
+    rows.forEach(function(r){h+='<tr><td class="l">'+r[0]+' ÷ '+b+' = '+r[1]+'</td><td class="l"><b>'+dlab(r[2],b)+'</b> = '+r[0]+' − '+r[1]+' × '+b+'</td></tr>';});
+    h+='<tr><td class="l" colspan="2">El último cociente, <b>'+dlab(lead,b)+'</b>, ya no se puede dividir entre '+b+'.</td></tr></tbody></table>';
+    h+='<p style="margin-top:6px">Se lee desde el último cociente y luego los restos de abajo hacia arriba: <b class="mono">'+intS+sub(b)+'</b></p>';
+  }else h+='<p>'+P.i+' es menor que '+b+', así que es un solo dígito: <b class="mono">'+intS+'</b></p>';
+  h+='</div></li>';
+  var fracS='',trunc=false;
+  if(P.f&&/[1-9]/.test(P.f)){
+    var len=P.f.length,den=10n**BigInt(len),num=BigInt(P.f),fr=[];
+    while(num>0n&&fr.length<lim){var pr=num*B,d=pr/den,nn=pr%den;fr.push([fracDec(num,len),d,fracDec(nn,len)]);num=nn;}
+    trunc=num>0n;
+    fracS=fr.map(function(r){return DIG.charAt(Number(r[1]));}).join('');
+    h+='<li><div><p class="h">Parte fraccionaria: multiplicaciones sucesivas por '+b+'</p><table class="tt"><thead><tr><th>Parte entera</th><th>Fracción que sigue</th><th>Operación</th></tr></thead><tbody>';
+    fr.forEach(function(r){h+='<tr><td><b>'+dlab(r[1],b)+'</b></td><td>'+r[2].replace(/^0/,'')+'</td><td class="l">'+r[0]+' × '+b+'</td></tr>';});
+    h+='</tbody></table><p style="margin-top:6px">'+(trunc?'La fracción no llega a cero; nos detenemos en '+lim+' cifras. ':'La fracción llegó a cero. ')+'Las partes enteras se leen de arriba hacia abajo: <b class="mono">0.'+fracS+(trunc?'…':'')+sub(b)+'</b></p></div></li>';
+  }
+  return {ans:intS+(fracS?'.'+fracS:''),trunc:trunc,html:h};
+}
+function toDec(P,b){
+  var s={2:1,8:3,16:4}[b],B=BigInt(b),n=P.i.length,l=P.f.length,K=s*l,digs=(P.i+P.f).split(''),terms=[],tot=0n;
+  digs.forEach(function(c,ix){
+    var e=n-1-ix,p=BigInt(DIG.indexOf(c)),val,str;
+    if(e>=0){val=p*(B**BigInt(e));tot+=val*(10n**BigInt(K));str=val.toString();}
+    else{var k=s*(-e);var nm=p*(5n**BigInt(k));tot+=nm*(10n**BigInt(K-k));str=ratDec(nm,k);}
+    terms.push({c:c,p:Number(p),e:e,w:e>=0?(B**BigInt(e)).toString():ratDec(5n**BigInt(s*(-e)),s*(-e)),v:str});
+  });
+  var res=ratDec(tot,K);
+  var h='<li><div><p class="h">Escribe la fórmula con n = '+n+' y l = '+l+'</p><div class="mb wrap">x'+sub(10)+' = '+terms.map(function(t){return '('+t.p+')·'+b+'<sup>'+t.e+'</sup>';}).join(' + ')+'</div></div></li>';
+  h+='<li><div><p class="h">Sustituye las potencias de '+b+'</p><div class="mb wrap">x'+sub(10)+' = '+terms.map(function(t){return '('+t.p+')·'+t.w;}).join(' + ')+'</div></div></li>';
+  h+='<li><div><p class="h">Multiplica y suma</p><div class="mb wrap">x'+sub(10)+' = '+terms.map(function(t){return t.v;}).join(' + ')+' = <b>'+res+'</b></div></div></li>';
+  return {ans:res,trunc:false,html:h};
+}
+function groupHTML(parts,g){return parts.map(function(x){return '<span class="grp3"><b>'+x[0]+'</b><span>'+x[1]+'</span></span>';}).join('');}
+function toBinG(P,b){
+  var g=b===8?3:4;
+  var ip=P.i.split('').map(function(c){return [c,binN(DIG.indexOf(c),g)];}),fp=P.f.split('').map(function(c){return [c,binN(DIG.indexOf(c),g)];});
+  var bi=ip.map(function(x){return x[1];}).join('').replace(/^0+(?=.)/,''),bf=fp.map(function(x){return x[1];}).join('').replace(/0+$/,'');
+  var h='<li><div><p class="h">Cada dígito '+(b===8?'octal':'hexadecimal')+' se escribe con '+g+' bits</p><div class="mb">'+groupHTML(ip,g)+(fp.length?'<span class="grp3"><b>.</b><span>.</span></span>'+groupHTML(fp,g):'')+'</div><p style="margin-top:6px">Quitamos los ceros sobrantes a la izquierda'+(fp.length?' y a la derecha de la fracción':'')+'.</p></div></li>';
+  return {ans:bi+(bf?'.'+bf:''),html:h,bin:{i:bi,f:bf}};
+}
+function fromBinG(Pb,b){
+  var g=b===8?3:4,i=Pb.i,f=Pb.f,padI=(g-i.length%g)%g,padF=(g-f.length%g)%g;
+  var I='0'.repeat(padI)+i,F=f+'0'.repeat(padF),gi=[],gf=[];
+  for(var k=0;k<I.length;k+=g)gi.push(I.slice(k,k+g));
+  for(k=0;k<F.length;k+=g)gf.push(F.slice(k,k+g));
+  function mark(s,first,cnt,left){if(!cnt)return s;return left?'<span class="hlz">'+s.slice(0,cnt)+'</span>'+s.slice(cnt):s.slice(0,s.length-cnt)+'<span class="hlz">'+s.slice(s.length-cnt)+'</span>';}
+  var gi2=gi.map(function(s,ix){return [DIG.charAt(parseInt(s,2)),ix===0?mark(s,true,padI,true):s];});
+  var gf2=gf.map(function(s,ix){return [DIG.charAt(parseInt(s,2)),ix===gf.length-1?mark(s,false,padF,false):s];});
+  var ai=gi2.map(function(x){return x[0];}).join('').replace(/^0+(?=.)/,''),af=gf2.map(function(x){return x[0];}).join('').replace(/0+$/,'');
+  var h='<li><div><p class="h">Grupos de '+g+' bits a partir del punto</p><p>Hacia la izquierda en la parte entera y hacia la derecha en la fraccionaria. En amarillo, los ceros que se agregan para completar los grupos.</p><div class="mb">'+
+    gi2.map(function(x){return '<span class="grp3"><span>'+x[1]+'</span><b>'+x[0]+'</b></span>';}).join('')+
+    (gf2.length?'<span class="grp3"><span>.</span><b>.</b></span>'+gf2.map(function(x){return '<span class="grp3"><span>'+x[1]+'</span><b>'+x[0]+'</b></span>';}).join(''):'')+'</div></div></li>';
+  return {ans:ai+(af?'.'+af:''),html:h};
+}
+function convert(x,from,to,lim){
+  var P=parseIn(x,from);if(P.err)return P;
+  if(from===to)return {err:'Las dos bases son iguales; no hay nada que convertir.'};
+  var r;
+  if(from===10)r=fromDec(P,to,lim);
+  else if(to===10)r=toDec(P,from);
+  else if(from===2)r=fromBinG({i:P.i,f:P.f},to);
+  else if(to===2)r=toBinG(P,from);
+  else{var a=toBinG(P,from),c=fromBinG(a.bin,to);r={ans:c.ans,html:a.html+'<li><div><p class="h">Ya en binario: '+a.ans+sub(2)+'</p><p>De octal a hexadecimal (o al revés) se pasa primero por binario.</p></div></li>'+c.html};}
+  r.x=P.i+(P.f?'.'+P.f:'');r.from=from;r.to=to;return r;
+}
+var CV={practice:null};
+function showConv(r){
+  $('#cv-out').innerHTML='<ol class="steplist">'+r.html+'</ol><div class="answer">'+esc(r.x)+sub(r.from)+' = '+r.ans+(r.trunc?'…':'')+sub(r.to)+(r.trunc?'<small>La conversión no termina; se muestran '+$('#cv-lim').value+' cifras fraccionarias.</small>':'')+'</div>';
+}
+function runConv(){
+  var r=convert($('#cv-x').value,+$('#cv-from').value,+$('#cv-to').value,Math.max(1,Math.min(16,+$('#cv-lim').value||4)));
+  $('#cv-err').textContent=r.err||'';
+  if(r.err){$('#cv-out').innerHTML='';return null;}
+  return r;
+}
+$('#cv-go').addEventListener('click',function(){CV.practice=null;$('#cv-practice').hidden=true;var r=runConv();if(r)showConv(r);});
+['#cv-from','#cv-to'].forEach(function(id){$(id).addEventListener('change',function(){if(!CV.practice){var r=runConv();if(r)showConv(r);}});});
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function randBin(bits){var s='1';for(var i=1;i<bits;i++)s+=ri(0,1);return s;}
+function randDigits(b,n){var s=DIG.charAt(ri(1,b-1));for(var i=1;i<n;i++)s+=DIG.charAt(ri(0,b-1));return s;}
+var GEN=[
+  function(){return [String(ri(20,255)),10,2];},
+  function(){return [String(ri(300,9000)),10,8];},
+  function(){return [String(ri(500,60000)),10,16];},
+  function(){var f=['0.5','0.25','0.75','0.125','0.375','0.625','0.875','0.3125','0.6875'][ri(0,8)];return [String(ri(1,60))+f.slice(1),10,2];},
+  function(){return [randBin(ri(5,8)),2,10];},
+  function(){return [randBin(ri(2,4))+'.'+randBin(ri(1,3)).split('').reverse().join(''),2,10];},
+  function(){return [randDigits(8,3)+'.'+DIG.charAt(ri(1,7)),8,10];},
+  function(){return [randDigits(16,3),16,10];},
+  function(){return [randBin(ri(6,10))+'.'+randBin(ri(2,6)).split('').reverse().join(''),2,8];},
+  function(){return [randBin(ri(7,12))+'.'+randBin(ri(2,6)).split('').reverse().join(''),2,16];},
+  function(){return [randDigits(8,3)+'.'+randDigits(8,2),8,2];},
+  function(){return [randDigits(16,2)+'.'+randDigits(16,2),16,2];},
+  function(){return [randDigits(8,3)+'.'+randDigits(8,3),8,16];}
+];
+$('#cv-rand').addEventListener('click',function(){
+  var g=GEN[ri(0,GEN.length-1)]();
+  $('#cv-x').value=g[0];$('#cv-from').value=g[1];$('#cv-to').value=g[2];$('#cv-lim').value=8;
+  var r=runConv();if(!r)return;CV.practice=r;
+  $('#cv-practice').hidden=false;$('#cv-ans').value='';$('#cv-fb').innerHTML='';
+  $('#cv-out').innerHTML='<p class="note"><b>Ejercicio:</b> convierte <span class="mono">'+esc(r.x)+sub(r.from)+'</span> a base '+r.to+(r.trunc?' (con 8 cifras fraccionarias)':'')+'. Escribe tu respuesta arriba.</p>';
+  $('#cv-ans').focus();
+});
+$('#cv-chk').addEventListener('click',function(){
+  var r=CV.practice;if(!r)return;var ok=normAns($('#cv-ans').value)===normAns(r.ans);
+  $('#cv-fb').innerHTML=ok?'<p class="feedback ok"><b>Correcto.</b> '+esc(r.x)+sub(r.from)+' = '+r.ans+sub(r.to)+'</p>':'<p class="feedback bad"><b>Todavía no.</b> Revisa tu procedimiento o pulsa “Ver procedimiento”.</p>';
+  if(ok){ED.store.set('ed.u2.conv',ED.store.get('ed.u2.conv',0)+1);showConv(r);}
+});
+$('#cv-ans').addEventListener('keydown',function(e){if(e.key==='Enter')$('#cv-chk').click();});
+$('#cv-show').addEventListener('click',function(){if(CV.practice)showConv(CV.practice);});
+
+/* ================= 2.3 ENTEROS CON SIGNO ================= */
+function renderSigned(){
+  var raw=$('#sg-v').value.trim(),n=+$('#sg-n').value,err=$('#sg-err');
+  if(!/^-?\d+$/.test(raw)){err.textContent='Escribe un número entero, por ejemplo −13.';return;}
+  err.textContent='';
+  var v=parseInt(raw,10),a=Math.abs(v),maxU=Math.pow(2,n)-1,maxS=Math.pow(2,n-1)-1,minC2=-Math.pow(2,n-1);
+  function res(s,tag){return '<b class="mono">'+s+'</b><sub>'+tag+'</sub>';}
+  var rows=[];
+  // binario absoluto
+  if(v<0)rows.push(['Binario sin signo','—','—','No representa negativos','[0, '+maxU+']']);
+  else if(v>maxU)rows.push(['Binario sin signo','—','—','No cabe en '+n+' bits','[0, '+maxU+']']);
+  else rows.push(['Binario sin signo','Magnitud en '+n+' bits',res(binN(v,n),'2'),'','[0, '+maxU+']']);
+  // signo-magnitud
+  var rS='[−'+maxS+', '+maxS+']';
+  if(a>maxS)rows.push(['Signo-magnitud','—','—','Fuera de rango con '+n+' bits',rS]);
+  else if(v===0)rows.push(['Signo-magnitud','Signo (0) + Magnitud ('+binN(0,n-1)+')<br>Signo (1) + Magnitud ('+binN(0,n-1)+')',res(binN(0,n),'s-m')+'<br>'+res('1'+binN(0,n-1),'s-m'),'Doble cero: +0 y −0',rS]);
+  else rows.push(['Signo-magnitud','Signo ('+(v<0?1:0)+') + Magnitud ('+binN(a,n-1)+')',res((v<0?'1':'0')+binN(a,n-1),'s-m'),'',rS]);
+  // complemento a 1
+  if(a>maxS)rows.push(['Complemento a 1','—','—','Fuera de rango con '+n+' bits',rS]);
+  else if(v===0)rows.push(['Complemento a 1','Igual que el positivo<br>Invertir('+binN(0,n)+')',res(binN(0,n),'comp1')+'<br>'+res(inv(binN(0,n)),'comp1'),'Doble cero: +0 y −0',rS]);
+  else if(v>0)rows.push(['Complemento a 1','Igual que el positivo',res(binN(v,n),'comp1'),'',rS]);
+  else rows.push(['Complemento a 1','Invertir('+binN(a,n)+')',res(inv(binN(a,n)),'comp1'),'',rS]);
+  // complemento a 2
+  var r2='[−'+Math.pow(2,n-1)+', '+maxS+']';
+  if(v<minC2||v>maxS)rows.push(['Complemento a 2','—','—','Fuera de rango con '+n+' bits',r2]);
+  else if(v>=0)rows.push(['Complemento a 2','Igual que el positivo',res(binN(v,n),'comp2'),v===0?'Un solo cero':'',r2]);
+  else rows.push(['Complemento a 2','Invertir('+binN(a,n)+') + 1 = '+inv(binN(a,n))+' + 1',res(binN(Math.pow(2,n)+v,n),'comp2'),'',r2]);
+  $('#sg-tab').innerHTML='<thead><tr><th>Representación</th><th>Proceso</th><th>Resultado</th><th>Nota</th><th>Rango con '+n+' bits</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td class="l"><b>'+r[0]+'</b></td><td class="l">'+r[1]+'</td><td>'+r[2]+'</td><td class="l" style="color:var(--muted)">'+r[3]+'</td><td class="mono">'+r[4]+'</td></tr>';}).join('')+'</tbody>';
+  // obtención rápida
+  var q=$('#sg-quick');
+  if(v<0&&v>=minC2){
+    var pos=binN(a,n),idx=pos.lastIndexOf('1');
+    var left=pos.slice(0,idx),keep=pos.slice(idx);
+    q.innerHTML='<div class="note"><b>Obtención rápida del complemento a 2.</b> Parte del positivo '+a+' = <span class="mono">'+pos+'</span>, busca el primer 1 desde la derecha, déjalo igual junto con los ceros a su derecha e invierte los demás bits:<div class="mb" style="font-size:18px"><span class="hli">'+inv(left)+'</span><span class="hlk">'+keep+'</span> <span style="font-size:13px;color:var(--muted)">← en dorado, los bits invertidos</span></div></div>';
+  }else q.innerHTML='';
+  // todas las combinaciones
+  var all=$('#sg-all');
+  if(n>6){all.innerHTML='<tbody><tr><td style="padding:12px">Con '+n+' bits son '+Math.pow(2,n)+' combinaciones; elige 6 bits o menos para verlas.</td></tr></tbody>';return;}
+  var h='<thead><tr><th>Bits</th><th>Sin signo</th><th>Signo-magnitud</th><th>Comp. a 1</th><th>Comp. a 2</th></tr></thead><tbody>',N=Math.pow(2,n),half=N/2;
+  for(var k=0;k<N;k++){
+    var msb=k>=half,sm=msb?(k===half?'−0':-(k-half)):k,c1=msb?(k===N-1?'−0':-(N-1-k)):k,c2=msb?k-N:k;
+    h+='<tr'+(c2===v?' class="cur"':'')+'><td class="mono">'+binN(k,n)+'</td><td>'+k+'</td><td'+(sm==='−0'?' class="neg0"':'')+'>'+String(sm).replace('-','−')+'</td><td'+(c1==='−0'?' class="neg0"':'')+'>'+String(c1).replace('-','−')+'</td><td>'+String(c2).replace('-','−')+'</td></tr>';
+  }
+  all.innerHTML=h+'</tbody>';
+}
+$('#sg-v').addEventListener('input',renderSigned);$('#sg-n').addEventListener('change',renderSigned);
+
+/* ================= 2.4 PUNTO FIJO ================= */
+function parseNum(s){s=String(s).trim().replace(',','.').replace('−','-');if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN;return parseFloat(s);}
+function fxEncode(v,m,n){
+  var W=m+n+1,sc=v*Math.pow(2,n),k=Math.round(sc),lo=-Math.pow(2,m+n),hi=Math.pow(2,m+n)-1;
+  return {W:W,sc:sc,k:k,over:k<lo||k>hi,lo:lo,hi:hi,bits:binN(((k%Math.pow(2,W))+Math.pow(2,W))%Math.pow(2,W),W)};
+}
+function fxBitsHTML(bits,m,n,labels){
+  var sCol='var(--gold)',iCol='var(--navy)',fCol='var(--g3)';
+  function seg(str,col,lab){if(!str.length)return '';return '<div class="fxseg" style="--sc:'+col+'"><div class="bb">'+str.split('').map(function(c){return '<span>'+c+'</span>';}).join('')+'</div><small>'+lab+'</small></div>';}
+  return seg(bits.slice(0,1),sCol,labels[0])+seg(bits.slice(1,1+m),iCol,labels[1])+(n?'<span class="fxdot" title="punto implícito">.</span>':'')+seg(bits.slice(1+m),fCol,labels[2]);
+}
+function fmt(x){var s=(+x.toPrecision(12)).toString();return s.replace('-','−');}
+function renderFixed(){
+  var m=+$('#fx-m').value,n=+$('#fx-n').value,v=parseNum($('#fx-v').value),err=$('#fx-err');
+  if(isNaN(v)){err.textContent='Escribe un número como 2.75 o −2.75.';return;}
+  err.textContent='';
+  var E=fxEncode(v,m,n),rep=E.k/Math.pow(2,n),res=Math.pow(2,-n);
+  if(E.over){err.textContent=fmt(v)+' no cabe en Q'+m+'.'+n+': el rango es ['+fmt(-Math.pow(2,m))+', '+fmt(Math.pow(2,m)-res)+']. Aumenta m.';}
+  $('#fx-bits').innerHTML=E.over?'':fxBitsHTML(E.bits,m,n,['signo','parte entera · '+m+' bits','parte fraccionaria · '+n+' bits']);
+  function sb(l,v2,c){return '<div class="stat '+(c||'')+'"><small>'+l+'</small><b>'+v2+'</b></div>';}
+  $('#fx-stats').innerHTML=sb('Formato','Q'+m+'.'+n+' · '+E.W+' bits')+sb('Resolución 2<sup>−n</sup>',fmt(res))+sb('Rango','['+fmt(-Math.pow(2,m))+', '+fmt(Math.pow(2,m)-res)+']')+(E.over?'':sb('Valor guardado',fmt(rep))+sb('Error',fmt(v-rep),Math.abs(v-rep)>1e-12?'badc':'okc'));
+  if(E.over){$('#fx-steps').innerHTML='';$('#fx-prod').innerHTML='';return;}
+  var a=Math.abs(E.k),posBits=binN(a,E.W),h='';
+  h+='<li><div><p class="h">Multiplica por 2<sup>n</sup> para recorrer el punto n = '+n+' lugares</p><div class="mb">'+fmt(Math.abs(v))+' × 2<sup>'+n+'</sup> = '+fmt(Math.abs(E.sc))+'</div></div></li>';
+  h+='<li><div><p class="h">'+(Math.abs(E.sc)===a?'El resultado ya es entero':'Redondea al entero más cercano')+'</p><div class="mb">'+a+(Math.abs(E.sc)===a?'':' &nbsp;<span style="color:var(--muted)">(se pierde '+fmt(Math.abs(Math.abs(E.sc)-a)/Math.pow(2,n))+')</span>')+'</div></div></li>';
+  h+='<li><div><p class="h">Escribe '+a+' en binario con '+E.W+' bits</p><div class="mb">'+posBits.slice(0,1)+' '+posBits.slice(1,1+m)+'<b style="color:var(--bad)">'+(n?'.':'')+'</b>'+posBits.slice(1+m)+'</div></div></li>';
+  if(v<0)h+='<li><div><p class="h">El valor es negativo: complemento a 2</p><div class="mb">Invertir('+posBits+') + 1 = '+inv(posBits)+' + 1 = <b>'+E.bits+'</b></div></div></li>';
+  $('#fx-steps').innerHTML=h;
+  // producto
+  if(!$('#fx-mul').checked)return;
+  var vb=parseNum($('#fx-b').value);
+  if(isNaN(vb)){$('#fx-prod').innerHTML='<p class="err">Escribe un valor para B.</p>';return;}
+  var EB=fxEncode(vb,m,n);
+  if(EB.over){$('#fx-prod').innerHTML='<p class="err">B no cabe en Q'+m+'.'+n+'.</p>';return;}
+  var kp=E.k*EB.k,W2=2*E.W,m2=2*m+1,n2=2*n,pb=binN(((kp%Math.pow(2,W2))+Math.pow(2,W2))%Math.pow(2,W2),W2);
+  $('#fx-prod').innerHTML='<ol class="steplist"><li><div><p class="h">B en Q'+m+'.'+n+'</p><div class="fxbits">'+fxBitsHTML(EB.bits,m,n,['s','entera','fracción'])+'</div><p style="margin-top:6px">B guardado = '+fmt(EB.k/Math.pow(2,n))+'</p></div></li>'+
+    '<li><div><p class="h">Multiplica los enteros en complemento a 2</p><div class="mb">'+E.k+' × '+EB.k+' = '+kp+'</div></div></li>'+
+    '<li><div><p class="h">El producto usa '+W2+' bits en formato Q'+m2+'.'+n2+'</p><p>Dos números de '+E.W+' bits dan un producto de '+W2+' bits. El punto queda 2n = '+n2+' lugares desde la derecha.</p><div class="fxbits">'+fxBitsHTML(pb,m2,n2,['s','entera · '+m2+' bits','fracción · '+n2+' bits'])+'</div><p style="margin-top:6px">A × B = '+kp+' / 2<sup>'+n2+'</sup> = <b>'+fmt(kp/Math.pow(2,n2))+'</b></p></div></li></ol>';
+}
+['#fx-v','#fx-b'].forEach(function(id){$(id).addEventListener('input',renderFixed);});
+['#fx-m','#fx-n'].forEach(function(id){$(id).addEventListener('change',renderFixed);});
+$('#fx-mul').addEventListener('change',function(){$('#fx-mulbox').hidden=!this.checked;renderFixed();});
+
+/* ================= 2.5 IEEE 754 ================= */
+var DV=new DataView(new ArrayBuffer(4));
+function u2f(u){DV.setUint32(0,u>>>0);return DV.getFloat32(0);}
+function f2u(f){DV.setFloat32(0,f);return DV.getUint32(0);}
+function hex8(u){return (u>>>0).toString(16).toUpperCase().padStart(8,'0');}
+function dec(u){u=u>>>0;var s=u>>>31,e=(u>>>23)&255,m=u&0x7FFFFF,c=e===0?(m===0?'zero':'den'):e===255?(m===0?'inf':'nan'):'norm';return {s:s,e:e,m:m,c:c,p:e===0?0:1};}
+function exactVal(D){
+  if(D.c==='inf')return (D.s?'−':'+')+'∞';if(D.c==='nan')return 'NaN';
+  var M=BigInt(D.p?(D.m|0x800000):D.m),E=(D.p?D.e-127:-126)-23,r;
+  if(M===0n)return (D.s?'−':'')+'0';
+  if(E>=0)r=(M<<BigInt(E)).toString();else r=ratDec(M*(5n**BigInt(-E)),-E);
+  return (D.s?'−':'')+r;
+}
+function mantStr(m){var s=binN(m,23).replace(/0+$/,'');return s||'0';}
+var FP={u:0x40F00000};
+(function(){
+  var h='',groups=[['s',31,31,'var(--gold)','s'],['e',30,23,'var(--navy)','exponente e · 8 bits'],['m',22,0,'var(--g3)','mantisa m · 23 bits']];
+  groups.forEach(function(g){h+='<div class="fpg" style="--sc:'+g[3]+'"><div class="bb">';for(var i=g[1];i>=g[2];i--)h+='<button type="button" data-i="'+i+'" aria-label="bit '+i+'">0</button>';h+='</div><small>'+g[4]+'</small></div>';});
+  $('#fp-bits').innerHTML=h;
+  $('#fp-bits').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;FP.u=(FP.u^(1<<+b.dataset.i))>>>0;$('#fp-note').innerHTML='';renderFP();});
+})();
+function renderFP(){
+  var u=FP.u>>>0,D=dec(u),f=u2f(u);
+  $$('#fp-bits button').forEach(function(b){var on=(u>>>+b.dataset.i)&1;b.textContent=on;b.setAttribute('aria-pressed',on?'true':'false');});
+  $('#fp-hex').value=hex8(u);
+  var names={zero:'Cero',den:'No normalizado',norm:'Normalizado',inf:'Infinito',nan:'No es un número (NaN)'};
+  var formula;
+  if(D.c==='norm')formula='(−1)<sup>'+D.s+'</sup> · 1.'+mantStr(D.m)+'<sub>2</sub> × 2<sup>'+D.e+' − 127</sup> = '+(D.s?'−':'')+'1.'+mantStr(D.m)+'<sub>2</sub> × 2<sup>'+String(D.e-127).replace('-','−')+'</sup>';
+  else if(D.c==='den')formula='(−1)<sup>'+D.s+'</sup> · 0.'+binN(D.m,23).replace(/0+$/,'')+'<sub>2</sub> × 2<sup>−126</sup>';
+  else if(D.c==='zero')formula='e = 0 y m = 0 → '+(D.s?'−0':'+0');
+  else if(D.c==='inf')formula='e = 255 y m = 0 → '+(D.s?'−∞':'+∞');
+  else formula='e = 255 y m ≠ 0 → NaN';
+  $('#fp-kv').innerHTML=
+    '<dt>Clase</dt><dd><span class="pill-cls">'+names[D.c]+'</span></dd>'+
+    '<dt>Signo s</dt><dd>'+D.s+' → '+(D.s?'negativo':'positivo')+'</dd>'+
+    '<dt>Exponente e</dt><dd>'+binN(D.e,8)+'<sub>2</sub> = '+D.e+(D.c==='norm'?' → e − 127 = '+String(D.e-127).replace('-','−'):'')+'</dd>'+
+    '<dt>Mantisa implícita p</dt><dd>'+D.p+'</dd>'+
+    '<dt>Mantisa m</dt><dd>'+binN(D.m,23)+'</dd>'+
+    '<dt>Valor</dt><dd>'+formula+'</dd>'+
+    '<dt>Decimal</dt><dd><b>'+(D.c==='nan'?'NaN':D.c==='inf'?(D.s?'−∞':'+∞'):String(f).replace('-','−'))+'</b></dd>'+
+    (D.c==='norm'||D.c==='den'?'<dt>Valor exacto guardado</dt><dd>'+exactVal(D)+'</dd>':'')+
+    '<dt>Hexadecimal</dt><dd>'+hex8(u)+'<sub>16</sub></dd>';
+  var rows=[['e = 0','m = 0','±0','zero'],['e = 0','m ≠ 0','(−1)<sup>s</sup> · 0.m × 2<sup>−126</sup> (no normalizado)','den'],['1 ≤ e ≤ 254','cualquiera','(−1)<sup>s</sup> · 1.m × 2<sup>e − 127</sup> (normalizado)','norm'],['e = 255','m = 0','±∞','inf'],['e = 255','m ≠ 0','NaN','nan']];
+  $('#fp-sp').innerHTML='<thead><tr><th>Exponente</th><th>Mantisa</th><th>Representa</th></tr></thead><tbody>'+rows.map(function(r){return '<tr'+(r[3]===D.c?' class="on"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="l">'+r[2]+'</td></tr>';}).join('')+'</tbody>';
+}
+$('#fp-pre').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;FP.u=parseInt(b.dataset.h,16)>>>0;$('#fp-dec').value=b.textContent.replace('No normalizado','');$('#fp-note').innerHTML='';$('#fp-err').textContent='';renderFP();});
+$('#fp-dgo').addEventListener('click',function(){
+  var s=$('#fp-dec').value.trim().replace(',','.').replace('−','-'),v=Number(s);
+  if(!s||isNaN(v)){$('#fp-err').textContent='Escribe un número decimal, por ejemplo −0.75.';return;}
+  $('#fp-err').textContent='';FP.u=f2u(v);var g=u2f(FP.u);
+  $('#fp-note').innerHTML=(g===v)?'<p class="note"><b>Exacto.</b> '+esc(s)+' se puede guardar sin error en 32 bits.</p>':
+    '<p class="alert"><b>No es exacto.</b> '+esc(s)+' no tiene una representación finita con 23 bits de mantisa; se guarda el valor más cercano, '+exactVal(dec(FP.u))+'.</p>';
+  renderFP();
+});
+$('#fp-dec').addEventListener('keydown',function(e){if(e.key==='Enter')$('#fp-dgo').click();});
+$('#fp-hgo').addEventListener('click',function(){
+  var s=$('#fp-hex').value.trim().replace(/^0x/i,'');
+  if(!/^[0-9a-f]{1,8}$/i.test(s)){$('#fp-err').textContent='Escribe hasta 8 dígitos hexadecimales, por ejemplo 40F00000.';return;}
+  $('#fp-err').textContent='';$('#fp-note').innerHTML='';FP.u=parseInt(s,16)>>>0;renderFP();
+});
+$('#fp-hex').addEventListener('keydown',function(e){if(e.key==='Enter')$('#fp-hgo').click();});
+
+/* ================= 2.6 ARITMÉTICA ================= */
+function readOp(s){
+  s=String(s).trim().replace(/^0x/i,'');
+  if(/^[0-9a-f]{8}$/i.test(s))return {u:parseInt(s,16)>>>0};
+  var v=Number(s.replace(',','.').replace('−','-'));
+  if(s===''||isNaN(v))return {err:'“'+esc(s)+'” no es un código hexadecimal de 8 dígitos ni un número decimal.'};
+  return {u:f2u(v)};
+}
+function bitsCol(u){var b=binN(u>>>0,32);return '<span style="color:var(--gold-ink)">'+b.slice(0,1)+'</span> <span style="color:var(--navy)">'+b.slice(1,9)+'</span> <span style="color:var(--g3)">'+b.slice(9)+'</span>';}
+function opInfo(lbl,u){
+  var D=dec(u),v=u2f(u);
+  return '<div class="mb">'+lbl+' = '+hex8(u)+'<sub>16</sub> = '+bitsCol(u)+'</div><p style="margin-top:4px;font-size:14px">s = '+D.s+', e = '+D.e+(D.c==='den'?' (no normalizado: p = 0 y se usa e = 1, que corresponde a 2<sup>−126</sup>)':D.c==='zero'?' (cero)':'')+', p = '+D.p+' → '+lbl+' = '+(D.c==='nan'?'NaN':D.c==='inf'?(D.s?'−∞':'+∞'):String(v).replace('-','−'))+'</p>';
+}
+function mantView(M,intBits,fracBits,show){
+  var s=bstr(M,intBits+fracBits),ip=s.slice(0,intBits),fp=s.slice(intBits),sh=fp.slice(0,show),rest=fp.slice(show);
+  return ip+'.'+sh+(rest.indexOf('1')>=0?'…':'');
+}
+function hb(x){return x===0n?-1:x.toString(2).length-1;}
+function finish(sr,er,P,lead,steps,note){
+  /* P: BigInt con el primer 1 en la posición lead; devuelve u y explica los casos */
+  var mr,ef,txt;
+  if(er>=255){ef=255;mr=0n;txt='e<sub>r</sub> = '+er+' ≥ 255 → <b>caso 3: desbordamiento</b>. El resultado es '+(sr?'−∞':'+∞')+': e<sub>r</sub> = 255 y m<sub>r</sub> = 0.';}
+  else if(er>=1){ef=er;var sh=lead-23;mr=(sh>=0?(P>>BigInt(sh)):(P<<BigInt(-sh)))&0x7FFFFFn;txt='0 &lt; e<sub>r</sub> = '+er+' &lt; 255 → <b>caso 1: normalizado</b>. La mantisa son los 23 bits que siguen al primer 1.';}
+  else{ef=0;var k=1-er,sh2=lead-23+k;mr=(sh2>=0?(P>>BigInt(sh2)):(P<<BigInt(-sh2)))&0x7FFFFFn;txt='e<sub>r</sub> = '+er+' ≤ 0 → <b>caso 2: no normalizado</b>. El punto se recorre 1 − e<sub>r</sub> = '+k+' lugar'+(k>1?'es':'')+' a la izquierda para que el valor quede como 0.m × 2<sup>−126</sup>; el exponente se hace 0'+(mr===0n?'. Todos los bits salen de la mantisa: el resultado es cero (subdesbordamiento).':'.');}
+  steps.push(['Casos del exponente',txt]);
+  return ((sr<<31)|(ef<<23)|Number(mr))>>>0;
+}
+function mulFP(ua,ub){
+  var A=dec(ua),B=dec(ub),st=[],sr=A.s^B.s;
+  if(A.c==='nan'||B.c==='nan'){st.push(['Paso 1 · Excepciones','Algún operando es NaN: no se opera y el resultado es NaN.']);return {u:0x7FC00000,st:st};}
+  if(A.c==='inf'||B.c==='inf'){
+    if(A.c==='zero'||B.c==='zero'){st.push(['Paso 1 · Excepciones','∞ × 0 no está definido: el resultado es NaN.']);return {u:0x7FC00000,st:st};}
+    st.push(['Paso 1 · Excepciones','Ambos son numéricos y al menos uno es infinito: solo se calcula el signo. s<sub>r</sub> = '+A.s+' XOR '+B.s+' = '+sr+'.']);return {u:((sr<<31)|0x7F800000)>>>0,st:st};
+  }
+  st.push(['Paso 1 · Excepciones','Ningún operando es NaN ni infinito: se continúa con los pasos 2, 3 y 4.']);
+  st.push(['Paso 2 · Signo','s<sub>r</sub> = s₁ XOR s₂ = '+A.s+' XOR '+B.s+' = <b>'+sr+'</b>']);
+  var MA=BigInt((A.p<<23)|A.m),MB=BigInt((B.p<<23)|B.m),P=MA*MB,e1=A.e||1,e2=B.e||1;
+  st.push(['Paso 3 · Producto de las mantisas','Se multiplican p₁.m₁ × p₂.m₂ (24 × 24 bits). El resultado tiene 2 bits enteros y 46 fraccionarios; se muestran los primeros 23.<div class="mb">&nbsp;&nbsp;'+mantView(MA,1,23,23)+'<br>× '+mantView(MB,1,23,23)+'<br>= '+mantView(P,2,46,23)+'</div>']);
+  if(P===0n){st.push(['Paso 4 · Ajuste del punto','El producto de las mantisas es cero: el resultado es '+(sr?'−0':'+0')+'.']);return {u:(sr<<31)>>>0,st:st};}
+  var lead=hb(P),d=lead-46;
+  var er=e1+e2+d-127;
+  st.push(['Paso 4 · Ajuste del punto','Se busca el primer 1 y se recorre el punto a su derecha: <b>d = '+(d>0?'+':'')+d+'</b>'+(d>0?' (el punto se movió a la izquierda)':d<0?' (el punto se movió a la derecha)':' (no hay que moverlo)')+'.<div class="mb">e<sub>r</sub> = e₁ + e₂ + d − 127 = '+e1+' + '+e2+' + ('+d+') − 127 = <b>'+er+'</b></div>']);
+  return {u:finish(sr,er,P,lead,st),st:st};
+}
+function addFP(ua,ub){
+  var A=dec(ua),B=dec(ub),st=[],G=26;
+  if(A.c==='nan'||B.c==='nan'){st.push(['Paso 1 · Excepciones','Algún operando es NaN: el resultado es NaN.']);return {u:0x7FC00000,st:st};}
+  if(A.c==='inf'&&B.c==='inf'&&A.s!==B.s){st.push(['Paso 1 · Excepciones','+∞ − ∞ no es igual a cero: el resultado es NaN.']);return {u:0x7FC00000,st:st};}
+  if(A.c==='inf'||B.c==='inf'){var I=A.c==='inf'?A:B;st.push(['Paso 1 · Excepciones','Un operando es infinito: el resultado es '+(I.s?'−∞':'+∞')+'.']);return {u:((I.s<<31)|0x7F800000)>>>0,st:st};}
+  st.push(['Paso 1 · Excepciones','Ningún operando es NaN ni infinito: se continúa.']);
+  var X=A,Y=B,ex=A.e||1,ey=B.e||1,swap=false;
+  if(ey>ex){X=B;Y=A;var t=ex;ex=ey;ey=t;swap=true;}
+  var sh=ex-ey,FR=23+G,W=3+FR,MOD=1n<<BigInt(W);
+  var Mx=BigInt((X.p<<23)|X.m)<<BigInt(G),My=BigInt((Y.p<<23)|Y.m)<<BigInt(G);
+  var My2=sh>FR?0n:(My>>BigInt(sh));
+  st.push(['Paso 2 · Ajuste de las mantisas',(swap?'Se ordenan los sumandos para que e₁ ≥ e₂ (se intercambian A y B). ':'')+'e₁ − e₂ = '+ex+' − '+ey+' = '+sh+': la mantisa del exponente menor se recorre '+sh+' lugar'+(sh===1?'':'es')+' a la derecha.'+(sh>FR?' Es tan pequeña que se pierde por completo.':'')+'<div class="mb">antes &nbsp;&nbsp;'+mantView(My,3,FR,23)+'<br>después '+mantView(My2,3,FR,23)+'</div>']);
+  var cx=X.s?((MOD-Mx)%MOD):Mx,cy=Y.s?((MOD-My2)%MOD):My2;
+  st.push(['Paso 3 · Complemento a 2','Se agregan dos ceros como bits más significativos (formato 00p.m) y se complementan las mantisas negativas.<div class="mb">'+(X.s?'C2(s₁) ':'&nbsp;&nbsp;&nbsp;s₁ ')+mantView(cx,3,FR,23)+'<br>'+(Y.s?'C2(s₂) ':'&nbsp;&nbsp;&nbsp;s₂ ')+mantView(cy,3,FR,23)+'</div>']);
+  var raw=cx+cy,S=raw%MOD,carry=raw>=MOD;
+  st.push(['Paso 4 · Suma','Se suman las mantisas ajustadas'+(carry?'; el acarreo que sale del bit más significativo se desprecia':'')+'.<div class="mb">S = '+mantView(S,3,FR,23)+'</div>']);
+  var sr=0;
+  if((S>>BigInt(W-1))&1n){sr=1;var S2=(MOD-S)%MOD;st.push(['Paso 5 · Ajuste del signo','El bit más significativo es 1: el resultado es negativo. Se toma su complemento a 2 y s<sub>r</sub> = 1.<div class="mb">C2(S) = '+mantView(S2,3,FR,23)+'</div>']);S=S2;}
+  else st.push(['Paso 5 · Ajuste del signo','El bit más significativo es 0: el resultado es positivo, s<sub>r</sub> = 0.']);
+  if(S===0n){st.push(['Paso 6 · Ajuste del exponente','La suma es cero: el resultado es +0.']);return {u:0,st:st};}
+  var lead=hb(S),d=lead-FR,er=ex+d;
+  st.push(['Paso 6 · Ajuste del exponente','Se coloca el punto después del primer 1: <b>d = '+(d>0?'+':'')+d+'</b>.<div class="mb">e<sub>r</sub> = e₁ + d = '+ex+' + ('+d+') = <b>'+er+'</b></div>']);
+  return {u:finish(sr,er,S,lead,st),st:st};
+}
+function runAr(){
+  var a=readOp($('#ar-a').value),b=readOp($('#ar-b').value),op=$('#ar-op').value,err=$('#ar-err');
+  if(a.err||b.err){err.innerHTML=a.err||b.err;$('#ar-steps').innerHTML='';$('#ar-res').innerHTML='';return;}
+  err.textContent='';
+  var R=op==='mul'?mulFP(a.u,b.u):addFP(a.u,b.u);
+  var h='<li><div><p class="h">Los operandos</p>'+opInfo('A',a.u)+opInfo('B',b.u)+'</div></li>';
+  h+=R.st.map(function(s){return '<li><div><p class="h">'+s[0]+'</p><p>'+s[1]+'</p></div></li>';}).join('');
+  $('#ar-steps').innerHTML=h;
+  var fa=u2f(a.u),fb=u2f(b.u),js=Math.fround(op==='mul'?fa*fb:fa+fb),ju=f2u(js),D=dec(R.u);
+  var same=(R.u===ju)||(isNaN(js)&&D.c==='nan');
+  $('#ar-res').innerHTML='<div class="answer">r = '+hex8(R.u)+'<sub>16</sub> = '+(D.c==='nan'?'NaN':D.c==='inf'?(D.s?'−∞':'+∞'):String(u2f(R.u)).replace('-','−'))+'<small class="mono">'+bitsCol(R.u)+'</small></div>'+
+    (same?'<p class="feedback ok"><b>Comprobación:</b> coincide con el resultado que calcula la computadora.</p>':
+    '<p class="note"><b>Comprobación:</b> la computadora obtiene '+hex8(ju)+' = '+String(js).replace('-','−')+'. Aquí, como en clase, los bits que sobran se truncan; el estándar IEEE 754 redondea al valor más cercano, por eso el último bit puede ser distinto.</p>');
+}
+$('#ar-go').addEventListener('click',runAr);
+$('#ar-op').addEventListener('change',runAr);
+['#ar-a','#ar-b'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')runAr();});});
+$('#ar-pre').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('#ar-a').value=b.dataset.a;$('#ar-b').value=b.dataset.b;$('#ar-op').value=b.dataset.o;runAr();});
+
+/* ================= CUESTIONARIO ================= */
+var QUIZ=[
+ {q:'¿Cuántos guarismos tiene el sistema hexadecimal?',o:['10','15','16','17'],a:2,w:'Del 0 al 9 y de la A a la F: 16 guarismos. El mayor, F, vale quince.'},
+ {q:'¿Cuánto vale 1010<sub>2</sub> en decimal?',o:['5','10','12','1010'],a:1,w:'1·2³ + 0·2² + 1·2¹ + 0·2⁰ = 8 + 0 + 2 + 0 = 10.'},
+ {q:'Para pasar la parte fraccionaria de un decimal a binario se…',o:['divide entre 2 y se leen los restos de abajo hacia arriba','multiplica por 2 y se leen las partes enteras de arriba hacia abajo','agrupan los dígitos de 3 en 3','multiplica cada dígito por 2<sup>−i</sup>'],a:1,w:'Las divisiones sucesivas son para la parte entera. La fracción se multiplica por la base y se va tomando la parte entera.'},
+ {q:'¿Cómo se pasa 4C<sub>16</sub> a binario?',o:['Grupos de 3 bits por dígito','Divisiones sucesivas entre 2','Cada dígito con 4 bits: 0100 1100','No se puede sin pasar por decimal'],a:2,w:'16 = 2⁴, así que cada dígito hexadecimal equivale a 4 bits: 4 → 0100 y C → 1100.'},
+ {q:'¿Cuál es −5 en complemento a 2 con 4 bits?',o:['1101','1010','1011','0101'],a:2,w:'Invertir(0101) = 1010 y sumar 1 da 1011. 1101 es signo-magnitud y 1010 es complemento a 1.'},
+ {q:'¿Cuál es el rango del complemento a 2 con n bits?',o:['[0, 2ⁿ − 1]','[−(2ⁿ⁻¹ − 1), 2ⁿ⁻¹ − 1]','[−2ⁿ⁻¹, 2ⁿ⁻¹ − 1]','[−2ⁿ, 2ⁿ]'],a:2,w:'Como tiene un solo cero, le sobra una combinación para un negativo más: con 4 bits va de −8 a 7.'},
+ {q:'¿Cómo se escribe 2.75 en punto fijo Q3.4?',o:['00101100','00001011','10101100','0010.1100'],a:0,w:'2.75 × 2⁴ = 44 = 00101100 con 8 bits (1 + 3 + 4). 00001011 es Q5.2, y el punto no se escribe.'},
+ {q:'En la multiplicación en punto flotante, el signo del resultado es…',o:['el signo del operando mayor','s₁ XOR s₂','s₁ AND s₂','el que resulte de la suma en complemento a 2'],a:1,w:'Es positivo si los signos son iguales y negativo si son distintos: una XOR. En la suma, el signo sale del resultado en complemento a 2.'}
+];
+ED.quiz($('#quiz'),$('#qz-score'),QUIZ);
+
+/* ================= INICIO ================= */
+renderCt();
+var r0=runConv();if(r0)showConv(r0);
+renderSigned();renderFixed();renderFP();runAr();
+})();
+</script>
+</body>
+</html>

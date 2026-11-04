@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aula de Electrónica Digital</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Temas, diapositivas y laboratorios interactivos del curso de Electrónica Digital.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html" class="on">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Licenciatura en Ingeniería en Comunicaciones y Electrónica</p>
+        <h1>Electrónica <em>Digital</em></h1>
+        <p class="lead">Todos los temas del curso en un solo lugar: las diapositivas de cada clase, ejercicios con retroalimentación inmediata y herramientas para experimentar antes del examen.</p>
+        <div class="cta">
+          <a class="btn gold" href="unidad1.html">Empezar con la Unidad 1</a>
+          <a class="btn ghost-band" href="karnaugh.html">Practicar mapas de Karnaugh</a>
+        </div>
+      </div>
+      <div class="reg" aria-label="Registro de 8 bits interactivo">
+        <div class="reg-head">
+          <span class="eyebrow">Registro de 8 bits · toca los bits</span>
+          <small id="r-bin">1011 0101₂</small>
+        </div>
+        <svg class="wave" id="wave" viewBox="0 0 320 42" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="bits" id="reg-bits"></div>
+        <div class="reg-out">
+          <div class="seg" aria-label="Valor hexadecimal en display de 7 segmentos">
+            <svg id="seg-hi" viewBox="0 0 60 100"></svg>
+            <svg id="seg-lo" viewBox="0 0 60 100"></svg>
+          </div>
+          <dl class="vals">
+            <div><dt>Sin signo</dt><dd id="r-dec">181<sub>10</sub></dd></div>
+            <div><dt>Complemento a 2</dt><dd id="r-c2">−75<sub>10</sub></dd></div>
+            <div><dt>Hexadecimal</dt><dd id="r-hex">B5<sub>16</sub></dd></div>
+            <div><dt>Octal</dt><dd id="r-oct">265<sub>8</sub></dd></div>
+          </dl>
+        </div>
+        <p class="reg-note">Es el mismo patrón de bits leído de cuatro formas. Lo verás en la Unidad 2.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="temario">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Temario</p>
+          <h2>Lo que vamos a ver</h2>
+          <p>Seis unidades de teoría y, en paralelo, el lenguaje Verilog para llevar cada diseño a una FPGA.</p>
+        </div>
+        <label class="search" for="q-topic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q-topic" type="search" placeholder="Buscar tema, p. ej. flip-flop" autocomplete="off">
+        </label>
+      </div>
+      <div class="syllabus">
+        <div class="units" id="units"></div>
+        <aside class="track" id="track"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Cómo usar el sitio</p><h2>Cada tema en tres pasos</h2></div></div>
+      <div class="how">
+        <div><h3>Repasa</h3><p>Abre las diapositivas de la clase. Son las mismas que se proyectan en el salón, en PDF.</p></div>
+        <div><h3>Experimenta</h3><p>Usa el interactivo del tema. Primero predice el resultado y después compruébalo.</p></div>
+        <div><h3>Comprueba</h3><p>Responde las preguntas al final de cada tema. Te dicen por qué una respuesta es correcta.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+/* ================= 7 SEGMENTOS ================= */
+var SEGMAP={0:'1111110',1:'0110000',2:'1101101',3:'1111001',4:'0110011',5:'1011011',6:'1011111',7:'1110000',8:'1111111',9:'1111011',10:'1110111',11:'0011111',12:'1001110',13:'0111101',14:'1001111',15:'1000111'};
+function hz(x1,x2,y){return x1+','+y+' '+(x1+4)+','+(y-4)+' '+(x2-4)+','+(y-4)+' '+x2+','+y+' '+(x2-4)+','+(y+4)+' '+(x1+4)+','+(y+4);}
+function vt(x,y1,y2){return x+','+y1+' '+(x+4)+','+(y1+4)+' '+(x+4)+','+(y2-4)+' '+x+','+y2+' '+(x-4)+','+(y2-4)+' '+(x-4)+','+(y1+4);}
+var SEGPTS=[hz(11,49,8),vt(52,11,48),vt(52,52,89),hz(11,49,92),vt(8,52,89),vt(8,11,48),hz(11,49,50)];
+function makeDigit(svg){
+  var g='<g transform="skewX(-6) translate(6,0)">';
+  SEGPTS.forEach(function(p,i){g+='<polygon data-s="'+i+'" points="'+p+'"/>';});
+  svg.innerHTML=g+'</g>';
+}
+function setDigit(svg,v){var m=SEGMAP[v];$$('polygon',svg).forEach(function(p,i){p.classList.toggle('on',m.charAt(i)==='1');});}
+
+/* ================= REGISTRO ================= */
+var bits=[1,0,1,1,0,1,0,1];
+function regInit(){
+  var c=$('#reg-bits'),h='';
+  for(var i=0;i<8;i++){h+='<div class="bit"><button type="button" data-i="'+i+'" aria-label="bit '+(7-i)+'"></button><small>'+(1<<(7-i))+'</small></div>';}
+  c.innerHTML=h;
+  c.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i;bits[i]^=1;regRender();});
+  makeDigit($('#seg-hi'));makeDigit($('#seg-lo'));
+  regRender();
+}
+function regRender(){
+  var v=0;bits.forEach(function(b){v=v*2+b;});
+  $$('#reg-bits button').forEach(function(b,i){b.textContent=bits[i];b.setAttribute('aria-pressed',bits[i]?'true':'false');});
+  var s=bits.join('');
+  $('#r-bin').textContent=s.slice(0,4)+' '+s.slice(4)+'₂';
+  $('#r-dec').innerHTML=v+'<sub>10</sub>';
+  var c2=v>127?v-256:v;
+  $('#r-c2').innerHTML=(c2<0?'−'+(-c2):c2)+'<sub>10</sub>';
+  $('#r-hex').innerHTML=v.toString(16).toUpperCase().padStart(2,'0')+'<sub>16</sub>';
+  $('#r-oct').innerHTML=v.toString(8)+'<sub>8</sub>';
+  setDigit($('#seg-hi'),v>>4);setDigit($('#seg-lo'),v&15);
+  var y=function(b){return b?6:36;},pts=[],w=40;
+  for(var i=0;i<8;i++){pts.push((i*w)+','+y(bits[i]));pts.push(((i+1)*w)+','+y(bits[i]));}
+  var grid='';for(var k=1;k<8;k++)grid+='<line x1="'+k*w+'" y1="0" x2="'+k*w+'" y2="42"/>';
+  $('#wave').innerHTML=grid+'<polyline points="'+pts.join(' ')+'"/>';
+}
+
+/* ================= TEMARIO ================= */
+var UNITS=[
+ {n:1,name:'Introducción',page:'unidad1.html',blurb:'Qué es una señal digital y por qué casi toda la electrónica moderna la usa.',topics:[
+   {t:'Señales analógicas y digitales',d:'Continua contra discreta, niveles alto y bajo, flancos.',href:'unidad1.html#senales'},
+   {t:'¿Por qué usar señales digitales?',d:'Ventajas y desventajas; qué le hace el ruido a cada señal.',href:'unidad1.html#ruido'},
+   {t:'Proceso de digitalización',d:'Muestreo, cuantización y codificación.',href:'unidad1.html#digitalizacion'},
+   {t:'La electrónica en el mundo actual',d:'De lo analógico a lo digital en objetos de todos los días.',href:'unidad1.html#mundo'}]},
+ {n:2,name:'Sistemas y formatos de numeración',page:'unidad2.html',blurb:'Cómo representa una máquina enteros, negativos y fracciones.',topics:[
+   {t:'Sistemas numéricos',d:'Decimal, binario, octal y hexadecimal; notación posicional.',href:'unidad2.html#sistemas'},
+   {t:'Cambio de base',d:'De cualquier base a decimal, de decimal a otra base y entre bases 2, 8 y 16, con parte fraccionaria.',href:'unidad2.html#cambio'},
+   {t:'Enteros con signo',d:'Signo-magnitud, complemento a 1, complemento a 2 y el problema del doble cero.',href:'unidad2.html#signo'},
+   {t:'Punto fijo',d:'Formato Qm.n, rango, resolución y multiplicación.',href:'unidad2.html#fijo'},
+   {t:'Punto flotante IEEE 754',d:'Formato de 32 bits, exponente en exceso 127 y casos especiales.',href:'unidad2.html#flotante'},
+   {t:'Aritmética en punto flotante',d:'Multiplicación, suma y resta paso a paso.',href:'unidad2.html#aritmetica'}]},
+ {n:3,name:'Álgebra booleana',page:'unidad3.html',blurb:'Compuertas, teoremas y los métodos para simplificar funciones.',topics:[
+   {t:'Compuertas lógicas',d:'NOT, AND, OR y las derivadas NAND, NOR, XOR y XNOR.',href:'unidad3.html#compuertas'},
+   {t:'Álgebra de Boole',d:'Postulados, dualidad, absorción y teoremas de De Morgan.',href:'unidad3.html#boole'},
+   {t:'Funciones lógicas',d:'Minitérminos, maxitérminos y formas canónicas.',href:'unidad3.html#funciones'},
+   {t:'Minimización algebraica',d:'Adyacencia, reducción y realización mínima.',href:'unidad3.html#minimizacion'},
+   {t:'Mapas de Karnaugh',d:'2, 3 y 4 variables, condiciones no importa, SOP y POS.',href:'karnaugh.html'},
+   {t:'Método de Quine-McCluskey',d:'Minimización tabular cuando hay muchas variables.',href:'unidad3.html#qm'}]},
+ {n:4,name:'Lógica combinacional',page:'unidad4.html',blurb:'Bloques que se usan en todo diseño: seleccionar, codificar, comparar y operar.',topics:[
+   {t:'Multiplexores y demultiplexores',d:'Mux 2 a 1 y 4 a 1, demux 1 a 2 y 2 a 4.',href:'unidad4.html#conmutadores'},
+   {t:'Codificadores y decodificadores',d:'Decodificador BCD a 7 segmentos, de la tabla a las ecuaciones.',href:'unidad4.html#decodificador'},
+   {t:'Comparadores',d:'Medio comparador, comparador completo y de n bits.',href:'unidad4.html#comparadores'},
+   {t:'Sumadores y restadores',d:'Medio sumador, sumador completo, sumador de n bits y resta en complemento a 2.',href:'unidad4.html#sumadores'},
+   {t:'Multiplicadores',d:'Productos parciales con compuertas AND y sumadores.',href:'unidad4.html#multiplicadores'}]},
+ {n:5,name:'Lógica secuencial',page:'unidad5.html',blurb:'Circuitos con memoria: el estado depende de lo que pasó antes.',topics:[
+   {t:'Latches',d:'SR con compuertas NAND, SR con habilitación, D, JK y T.',href:'unidad5.html#latches'},
+   {t:'Flip-flops',d:'Maestro-esclavo y disparo por flanco.',href:'unidad5.html#flipflops'},
+   {t:'Registros',d:'n flip-flops en paralelo con el mismo reloj, y el registro de desplazamiento como complemento.',href:'unidad5.html#registros'},
+   {t:'Contadores',d:'Asíncronos y síncronos, diagrama de estados y tabla de excitación.',href:'unidad5.html#contadores'}]},
+ {n:6,name:'Máquinas de estados finitos',page:'unidad6.html',blurb:'Cómo diseñar un circuito que sigue una secuencia de pasos.',topics:[
+   {t:'Máquinas Moore y Mealy',d:'Componentes, tipos y diagramas de estados.',href:'unidad6.html#tipos'},
+   {t:'Diseño de una FSM',d:'Detector de secuencia: del diagrama al circuito con flip-flops D y a Verilog.',href:'unidad6.html#diseno'}]}
+];
+var VERILOG=[
+ ['La FPGA y la DE1-SoC','Qué es una FPGA, flujo de diseño, pines de la tarjeta y Quartus.'],
+ ['Introducción y módulos','Qué es un HDL, estructura de un módulo, puertos y jerarquía.'],
+ ['Elementos básicos','Números, valores x y z, comentarios, tipos de datos, <code>wire</code>.'],
+ ['Operadores','Lógicos, aritméticos, relacionales, reducción, concatenación.'],
+ ['Niveles de abstracción','Transistor, compuerta, flujo de datos, comportamiento.'],
+ ['Tipos de descripción','Funcional, estructural, procedimental; <code>case</code> e <code>if-else</code>.'],
+ ['Bancos de prueba','Simular y verificar un módulo; tareas del sistema y autocomprobación.'],
+ ['Elementos de memoria','Latch, flip-flop, registro de n bits, <code>parameter</code>, concatenación.'],
+ ['Bloqueo y sin bloqueo','<code>=</code> contra <code>&lt;=</code>, condiciones de carrera y las ocho reglas.'],
+ ['Registros de desplazamiento','Izquierda, derecha y formas compactas.'],
+ ['Contadores','Creciente, decreciente, creciente-decreciente y módulo N.'],
+ ['Máquinas de estados','Moore y Mealy en Verilog.'],
+ ['Memoria RAM','Memoria distribuida y por bloques, lectura y escritura, M10K de la Cyclone V.']
+];
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function renderTemario(q){
+  q=norm(q||'');
+  var h='',any=false;
+  UNITS.forEach(function(u){
+    var ts=u.topics.filter(function(t){return !q||norm(t.t+' '+t.d+' '+u.name).indexOf(q)>=0;});
+    if(!ts.length)return; any=true;
+    h+='<article class="unit"><div class="unit-num">'+u.n+'<small>UNIDAD</small></div><div><h3>'+u.name+'</h3><p class="ublurb">'+u.blurb+'</p>'+(u.page?'<a class="ulink" href="'+u.page+'">Abrir la unidad completa →</a>':'')+'<div class="topics">';
+    ts.forEach(function(t){
+      var pill=t.href?'<span class="pill live">Interactivo disponible</span>':t.soon?'<span class="pill soon">Próximamente</span>':'<span class="pill">Diapositivas</span>';
+      var idea=(!t.href&&t.i)?'<p class="idea">'+t.i+'</p>':'';
+      if(t.href) h+='<a class="topic live" href="'+t.href+'"><b>'+t.t+' →</b><p>'+t.d+'</p><div class="meta">'+pill+'<span class="pill">Diapositivas</span></div></a>';
+      else h+='<div class="topic"><b>'+t.t+'</b><p>'+t.d+'</p>'+idea+'<div class="meta">'+pill+'</div></div>';
+    });
+    h+='</div></div></article>';
+  });
+  var vs=VERILOG.filter(function(v){return !q||norm(v[0]+' '+v[1]+' verilog').indexOf(q)>=0;});
+  $('#units').innerHTML=any?h:(vs.length?'':'<div class="empty">No hay temas que coincidan con tu búsqueda.</div>');
+  var t='<p class="eyebrow">En paralelo</p><h3>Lógica programable con Verilog</h3><p>Cada tema de teoría se lleva a código y se prueba en la FPGA durante el laboratorio. <a href="verilog.html">Abrir la página de Verilog →</a></p><ol>';
+  vs.forEach(function(v){var i=VERILOG.indexOf(v);t+='<li><span class="dot">'+String(i).padStart(2,'0')+'</span><div><a href="verilog.html#v'+String(i).padStart(2,'0')+'" style="text-decoration:none"><b>'+v[0]+' →</b></a><span>'+v[1]+'</span></div></li>';});
+  if(!vs.length)t+='<li><span></span><div><span>Sin coincidencias en Verilog.</span></div></li>';
+  $('#track').innerHTML=t+'</ol>';
+}
+
+regInit();
+renderTemario('');
+$('#q-topic').addEventListener('input',function(e){renderTemario(e.target.value);});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unidad 4 · Lógica combinacional</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unidad 4 de Electrónica Digital: multiplexores, decodificador BCD a 7 segmentos, comparadores, sumadores, restadores y multiplicadores, con su código Verilog en la DE1-SoC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 4</p>
+        <h1>Lógica combinacional</h1>
+        <p class="lead">Circuitos cuya salida depende solo de las entradas de ese momento. Aquí están los bloques que aparecen en casi cualquier diseño: seleccionar, decodificar, comparar, sumar y multiplicar.</p>
+        <nav class="toc" aria-label="Contenido de la unidad">
+          <a href="#conmutadores">4.1 Conmutadores</a><a href="#decodificador">4.2 Codificadores y decodificadores</a><a href="#comparadores">4.3 Comparadores</a><a href="#sumadores">4.4 Sumadores y restadores</a><a href="#multiplicadores">4.5 Multiplicadores</a><a href="#preguntas">Preguntas</a>
+        </nav>
+      </div>
+      <div class="side"><p class="counter">3 presentaciones de clase en PDF, enlazadas en cada sección</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="how">
+        <div><h3>Transmisión de datos</h3><p>Conmutadores: multiplexores y demultiplexores.</p></div>
+        <div><h3>Convertidores de código</h3><p>Codificadores y decodificadores, como el BCD a 7 segmentos.</p></div>
+        <div><h3>Circuitos aritméticos</h3><p>Comparadores, sumadores, restadores y multiplicadores.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4.1 -->
+  <section class="section" id="conmutadores" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">4.1</span><h2>Conmutadores</h2></div>
+      <div class="slinks"><a href="presentaciones/u4-conmutadores.pdf" target="_blank" rel="noopener">Conmutadores</a></div>
+      <div class="twocol">
+        <div class="prose"><p>Un <b>multiplexor</b> (MUX) tiene varias entradas de datos y una sola salida. Sus entradas de control eligen una, y solo una, de las entradas para pasarla a la salida.</p></div>
+        <div class="prose"><p>Un <b>demultiplexor</b> (DEMUX) hace lo contrario: una entrada de datos y N entradas de control que eligen por cuál de las M = 2<sup>N</sup> salidas sale el dato.</p></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Multiplexores y demultiplexores</h3><p>Cambia las entradas de control y sigue el camino del dato en dorado.</p></div>
+        <div class="chips" id="mx-pick"><button type="button" data-k="m2">Mux 2 a 1</button><button type="button" data-k="m4">Mux 4 a 1</button><button type="button" data-k="d2">Demux 1 a 2</button><button type="button" data-k="d4">Demux 2 a 4</button></div>
+        <div class="gatebox" style="margin-top:14px">
+          <div>
+            <svg class="gatesvg" id="mx-svg" viewBox="0 0 460 270" role="img" aria-label="Diagrama del conmutador"></svg>
+            <div class="toggles" id="mx-tg" style="margin-top:8px"></div>
+          </div>
+          <div>
+            <div class="eqs" id="mx-eqs" style="margin-top:0"></div>
+            <div class="tablewrap" style="margin-top:12px"><table class="tt" id="mx-tt" style="border:1px solid var(--line)"></table></div>
+          </div>
+        </div>
+      </div>
+      <div id="vd-mux2"></div>
+      <div id="vd-mux4"></div>
+      <div id="vd-demux"></div>
+    </div>
+  </section>
+
+  <!-- 4.2 -->
+  <section class="section" id="decodificador" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">4.2</span><h2>Codificadores y decodificadores</h2></div>
+      <div class="slinks"><a href="presentaciones/u4-codificadores.pdf" target="_blank" rel="noopener">Codificadores y decodificadores</a></div>
+      <div class="prose">
+        <p>Un <b>codificador</b> entrega en su salida el código binario de la entrada activada. Un <b>decodificador</b> hace lo inverso: convierte un código de N bits (binario, BCD…) en M líneas de salida.</p>
+        <p>El ejemplo de clase es el <b>decodificador BCD a 7 segmentos</b>: 4 entradas (0000 a 1001) y 7 salidas, una por led. Se diseña en <b>lógica negada</b>: 0 enciende el led y 1 lo apaga.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Decodificador BCD a 7 segmentos</h3><p>Cambia los bits de entrada. Las ecuaciones son las que obtuvimos en clase con mapas de Karnaugh.</p></div>
+        <div class="big7">
+          <div class="toggles" id="sd-tg"></div>
+          <svg id="sd-disp" viewBox="0 0 60 100" aria-label="Display de 7 segmentos"></svg>
+          <div id="sd-num" style="font-family:var(--mono);font-size:15px"></div>
+        </div>
+        <div class="eqs" id="sd-eqs"></div>
+        <details style="margin-top:14px" open>
+          <summary style="cursor:pointer;font-weight:600">Tabla de verdad (lógica negada)</summary>
+          <div class="ttwrap" style="margin-top:8px"><table class="tt" id="sd-tt"></table></div>
+        </details>
+      </div>
+      <div id="vd-dec7"></div>
+    </div>
+  </section>
+
+  <!-- 4.3 -->
+  <section class="section" id="comparadores" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">4.3</span><h2>Comparadores</h2></div>
+      <div class="slinks"><a href="presentaciones/u4-circuitos-aritmeticos.pdf" target="_blank" rel="noopener">Circuitos aritméticos</a></div>
+      <div class="twocol">
+        <div class="prose">
+          <p>El <b>medio comparador</b> compara dos bits y activa una de tres salidas: g<sub>o</sub> (a &gt; b), e<sub>o</sub> (a = b) o l<sub>o</sub> (a &lt; b).</p>
+          <div class="mb">g<sub>o</sub> = a b' &nbsp;·&nbsp; e<sub>o</sub> = (a ⊕ b)' &nbsp;·&nbsp; l<sub>o</sub> = a' b</div>
+          <p>Para más bits se empieza por los <b>más significativos</b> y se sigue hasta encontrar dos bits distintos. El <b>comparador completo</b> recibe el resultado de la etapa anterior (g<sub>i</sub>, e<sub>i</sub>, l<sub>i</sub>) y solo compara sus bits si hasta ahí todo era igual.</p>
+        </div>
+        <div class="tablewrap"><table class="tt" style="border:1px solid var(--line)"><thead><tr><th>a</th><th>b</th><th>g<sub>o</sub></th><th>e<sub>o</sub></th><th>l<sub>o</sub></th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Comparador de 4 bits en cascada</h3><p>Prueba el ejemplo de clase: a = 1010 y b = 1001. En dorado, la etapa donde se decide.</p></div>
+        <div class="inrow"><div><span class="tlabel">a</span><div class="toggles" id="cp-a"></div></div><div><span class="tlabel">b</span><div class="toggles" id="cp-b"></div></div><button type="button" class="btn small" id="cp-ex">Ejemplo de clase</button></div>
+        <div class="stages" id="cp-st"></div>
+        <div class="answer" id="cp-res"></div>
+      </div>
+      <div id="vd-cmp"></div>
+    </div>
+  </section>
+
+  <!-- 4.4 -->
+  <section class="section" id="sumadores" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">4.4</span><h2>Sumadores y restadores</h2></div>
+      <div class="slinks"><a href="presentaciones/u4-circuitos-aritmeticos.pdf" target="_blank" rel="noopener">Circuitos aritméticos</a></div>
+      <div class="twocol">
+        <div class="prose">
+          <p>El <b>medio sumador</b> suma dos bits: s = a ⊕ b y c = a b. Para sumar números de varios bits se empieza por el <b>menos significativo</b> y el acarreo de salida de cada bit entra al siguiente.</p>
+          <p>El <b>sumador completo</b> suma a, b y el acarreo de entrada c<sub>i</sub>:</p>
+          <div class="mb">s = c<sub>i</sub> ⊕ a ⊕ b &nbsp;·&nbsp; c<sub>o</sub> = ab + c<sub>i</sub>a + c<sub>i</sub>b</div>
+        </div>
+        <div class="prose">
+          <p><b>Restar con el mismo circuito.</b> En complemento a 2, A − B = A + B' + 1: se invierten los bits de B y se pone c<sub>0</sub> = 1. Así un solo sumador hace las dos operaciones.</p>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Sumador de 4 bits con acarreo en cascada</h3><p>Sigue el acarreo de derecha a izquierda. Prueba 1010 + 1011, el ejemplo de clase.</p></div>
+        <div class="inrow">
+          <div><span class="tlabel">A</span><div class="toggles" id="ad-a"></div></div>
+          <div><span class="tlabel">B</span><div class="toggles" id="ad-b"></div></div>
+          <div><span class="tlabel">Operación</span><div class="segc" id="ad-op"><button type="button" data-o="add" aria-pressed="true">A + B</button><button type="button" data-o="sub" aria-pressed="false">A − B</button></div></div>
+          <button type="button" class="btn small" id="ad-ex">Ejemplo de clase</button>
+        </div>
+        <div class="stages" id="ad-st"></div>
+        <div class="stats" id="ad-stats"></div>
+      </div>
+      <div id="vd-add"></div>
+    </div>
+  </section>
+
+  <!-- 4.5 -->
+  <section class="section" id="multiplicadores" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">4.5</span><h2>Multiplicadores</h2></div>
+      <div class="prose">
+        <p>Multiplicar en binario es más fácil que en decimal: cada bit de B vale 0 o 1, así que cada <b>producto parcial</b> es A o cero. Ese producto se forma con compuertas AND (a<sub>i</sub>·b<sub>j</sub>) y se recorre un lugar a la izquierda por cada bit de B. Después los productos parciales se suman con sumadores.</p>
+        <p>Dos números de n bits dan un producto de hasta <b>2n bits</b>.</p>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Multiplicador de 4 × 4 bits</h3><p>Cada fila es un producto parcial: A AND b<sub>j</sub>, recorrido j lugares.</p></div>
+        <div class="inrow"><div><span class="tlabel">A</span><div class="toggles" id="ml-a"></div></div><div><span class="tlabel">B</span><div class="toggles" id="ml-b"></div></div></div>
+        <div class="tablewrap" style="margin-top:12px"><table class="tt" id="ml-tt" style="border:1px solid var(--line);max-width:560px"></table></div>
+        <div class="answer" id="ml-res"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Seis preguntas</h2></div><p class="score" id="qz-score"></p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="unidad3.html"><small>Anterior · Unidad 3</small><b>Álgebra booleana</b></a>
+        <a href="unidad5.html"><small>Siguiente · Unidad 5</small><b>Lógica secuencial</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+function binN(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+/* Botones de bits: names = etiquetas, st = arreglo de 0/1 */
+function toggles(el,names,st,cb){
+  el.innerHTML=names.map(function(n,i){return '<div class="tg"><small>'+n+'</small><button type="button" data-i="'+i+'" aria-pressed="'+(st[i]?'true':'false')+'">'+st[i]+'</button></div>';}).join('');
+  el.onclick=function(e){var b=e.target.closest('button[data-i]');if(!b)return;st[+b.dataset.i]^=1;cb();};
+}
+function syncT(el,st){$$('button[data-i]',el).forEach(function(b){var v=st[+b.dataset.i];b.textContent=v;b.setAttribute('aria-pressed',v?'true':'false');});}
+function val(bits){return bits.reduce(function(a,b){return a*2+b;},0);}
+
+/* ================= 4.1 CONMUTADORES ================= */
+var MX={k:'m4',d:{m2:[0,1],m4:[0,1,0,1],d2:[1],d4:[1]},s:{m2:[0],m4:[0,1],d2:[0],d4:[1,0]}};
+var MXDEF={
+  m2:{mux:true,ins:['a','b'],sel:['s'],outs:['y'],eq:[["y = a s' + b s"]]},
+  m4:{mux:true,ins:['a','b','c','d'],sel:['s1','s0'],outs:['y'],eq:[["y = s1's0'a + s1's0b + s1s0'c + s1s0d"]]},
+  d2:{mux:false,ins:['x'],sel:['s'],outs:['y0','y1']},
+  d4:{mux:false,ins:['x'],sel:['s1','s0'],outs:['y0','y1','y2','y3']}
+};
+function mxSVG(D,data,sel,idx,out){
+  var h='',n=D.mux?D.ins.length:D.outs.length,ys=[];
+  for(var i=0;i<n;i++)ys.push(n===1?135:40+i*(190/(n-1)));
+  if(n===2){ys=[85,185];}
+  var w=function(v){return v?'w1':'w0';};
+  if(D.mux){
+    h+='<polygon class="blk" points="180,20 280,60 280,210 180,250"/>';
+    D.ins.forEach(function(nm,i){h+='<path class="'+w(data[i])+'" d="M40,'+ys[i]+' H180"/><text class="lb" x="12" y="'+(ys[i]+6)+'">'+nm+'</text><text class="sm" x="188" y="'+(ys[i]+4)+'">'+i+'</text>';});
+    h+='<path class="'+(out?'w1':'w0')+'" d="M280,135 H420"/><text class="lb" x="428" y="141">y</text>';
+    h+='<path d="M186,'+ys[idx]+' L274,135" style="stroke:var(--gold);stroke-width:3;stroke-dasharray:5 4;fill:none"/>';
+  }else{
+    h+='<polygon class="blk" points="180,60 280,20 280,250 180,210"/>';
+    h+='<path class="'+w(data[0])+'" d="M40,135 H180"/><text class="lb" x="12" y="141">x</text>';
+    D.outs.forEach(function(nm,i){var v=i===idx?data[0]:0;h+='<path class="'+w(v)+'" d="M280,'+ys[i]+' H410"/><text class="lb" x="416" y="'+(ys[i]+6)+'">'+nm+'</text><text class="sm" x="262" y="'+(ys[i]+4)+'">'+i+'</text>';});
+    h+='<path d="M186,135 L274,'+ys[idx]+'" style="stroke:var(--gold);stroke-width:3;stroke-dasharray:5 4;fill:none"/>';
+  }
+  D.sel.forEach(function(nm,i){var x=D.sel.length===1?230:210+i*40;var yb=D.mux?250-0.4*(x-180):210+0.4*(x-180);h+='<path class="'+w(sel[i])+'" d="M'+x+',266 V'+yb+'"/><text class="sm" x="'+(x+6)+'" y="262">'+nm+'</text>';});
+  h+='<text class="bt" x="230" y="142" text-anchor="middle">'+(D.mux?'MUX':'DEMUX')+'</text>';
+  return h;
+}
+function renderMx(){
+  var k=MX.k,D=MXDEF[k],data=MX.d[k],sel=MX.s[k],idx=val(sel);
+  $$('#mx-pick button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false');});
+  var out=D.mux?data[idx]:null;
+  $('#mx-svg').innerHTML=mxSVG(D,data,sel,idx,out);
+  var tg=$('#mx-tg');
+  var names=D.ins.concat(D.sel),st=data.concat(sel);
+  tg.innerHTML=names.map(function(n,i){return '<div class="tg"><small>'+n+'</small><button type="button" data-i="'+i+'" aria-pressed="'+(st[i]?'true':'false')+'">'+st[i]+'</button></div>';}).join('')+
+    (D.mux?'<div class="tg"><small>y</small><div class="led'+(out?' on':'')+'">'+out+'</div></div>':D.outs.map(function(o,i){var v=i===idx?data[0]:0;return '<div class="tg"><small>'+o+'</small><div class="led'+(v?' on':'')+'">'+v+'</div></div>';}).join(''));
+  tg.onclick=function(e){var b=e.target.closest('button[data-i]');if(!b)return;var i=+b.dataset.i;if(i<data.length)data[i]^=1;else sel[i-data.length]^=1;renderMx();};
+  var sn=D.sel,eqs='';
+  function minS(j){return sn.map(function(s,q){return s+(((j>>(sn.length-1-q))&1)?'':"'");}).join('');}
+  if(D.mux){
+    var terms=D.ins.map(function(nm,j){return minS(j)+nm;});
+    eqs+='<div><b>y = '+terms.join(' + ')+'</b></div>';
+    eqs+='<div class="hot"><span>Con '+sn.map(function(s,q){return s+' = '+sel[q];}).join(', ')+' solo queda el término '+terms[idx]+'</span><b>y = '+D.ins[idx]+' = '+out+'</b></div>';
+  }else{
+    D.outs.forEach(function(o,j){var v=j===idx?data[0]:0;eqs+='<div'+(j===idx?' class="hot"':'')+'><span>'+o+' = '+minS(j)+'x</span><b>= '+v+'</b></div>';});
+  }
+  $('#mx-eqs').innerHTML=eqs;
+  var N=1<<sn.length,th='<thead><tr>'+sn.map(function(s){return '<th>'+s+'</th>';}).join('')+(D.mux?'<th>y</th>':D.outs.slice().reverse().map(function(o){return '<th>'+o+'</th>';}).join(''))+'</tr></thead><tbody>';
+  for(var j=0;j<N;j++){th+='<tr'+(j===idx?' class="cur"':'')+'>'+binN(j,sn.length).split('').map(function(c){return '<td>'+c+'</td>';}).join('')+(D.mux?'<td><b>'+D.ins[j]+'</b></td>':D.outs.map(function(o,q){return q;}).reverse().map(function(q){return '<td>'+(q===j?'<b>x</b>':'0')+'</td>';}).join(''))+'</tr>';}
+  $('#mx-tt').innerHTML=th+'</tbody>';
+}
+$('#mx-pick').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;MX.k=b.dataset.k;renderMx();});
+
+/* ================= 4.2 DECODIFICADOR 7 SEGMENTOS ================= */
+var SD={b:[0,1,0,1]}; /* b3 b2 b1 b0 */
+var SEGN=['a','b','c','d','e','f','g'];
+var SDEQ=[
+  ["a = b2b1'b0' + b3'b2'b1'b0",function(b3,b2,b1,b0){return (b2&!b1&!b0)|(!b3&!b2&!b1&b0);}],
+  ["b = b2b1'b0 + b2b1b0'",function(b3,b2,b1,b0){return (b2&!b1&b0)|(b2&b1&!b0);}],
+  ["c = b2'b1b0'",function(b3,b2,b1,b0){return (!b2&b1&!b0);}],
+  ["d = b2b1'b0' + b2b1b0 + b3'b2'b1'b0",function(b3,b2,b1,b0){return (b2&!b1&!b0)|(b2&b1&b0)|(!b3&!b2&!b1&b0);}],
+  ["e = b0 + b2b1'",function(b3,b2,b1,b0){return b0|(b2&!b1);}],
+  ["f = b1b0 + b2'b1 + b3'b2'b0",function(b3,b2,b1,b0){return (b1&b0)|(!b2&b1)|(!b3&!b2&b0);}],
+  ["g = b2b1b0 + b3'b2'b1'",function(b3,b2,b1,b0){return (b2&b1&b0)|(!b3&!b2&!b1);}]
+];
+function segOut(v){var b3=(v>>3)&1,b2=(v>>2)&1,b1=(v>>1)&1,b0=v&1;return SDEQ.map(function(e){return e[1](b3,b2,b1,b0)?1:0;});}
+var SEGP=(function(){function hz(x1,x2,y){return x1+','+y+' '+(x1+4)+','+(y-4)+' '+(x2-4)+','+(y-4)+' '+x2+','+y+' '+(x2-4)+','+(y+4)+' '+(x1+4)+','+(y+4);}function vt(x,y1,y2){return x+','+y1+' '+(x+4)+','+(y1+4)+' '+(x+4)+','+(y2-4)+' '+x+','+y2+' '+(x-4)+','+(y2-4)+' '+(x-4)+','+(y1+4);}return [hz(11,49,8),vt(52,11,48),vt(52,52,89),hz(11,49,92),vt(8,52,89),vt(8,11,48),hz(11,49,50)];})();
+$('#sd-disp').innerHTML='<g transform="skewX(-6) translate(6,0)">'+SEGP.map(function(p){return '<polygon points="'+p+'"/>';}).join('')+'</g>';
+toggles($('#sd-tg'),['b3','b2','b1','b0'],SD.b,renderSd);
+function renderSd(){
+  syncT($('#sd-tg'),SD.b);
+  var v=val(SD.b),o=segOut(v);
+  $$('#sd-disp polygon').forEach(function(p,i){p.classList.toggle('on',o[i]===0);});
+  $('#sd-num').innerHTML='Entrada '+SD.b.join('')+'<sub>2</sub> = <b>'+v+'</b><br>Salidas a…g = <b>'+o.join('')+'</b>'+(v>9?'<br><span style="color:var(--warn)">10 a 15 no son BCD: en la tabla son “no importa”. Se ve lo que dan las ecuaciones.</span>':'');
+  $('#sd-eqs').innerHTML=SDEQ.map(function(e,i){return '<div'+(o[i]===0?' class="hot"':'')+'><span>'+e[0]+'</span><b>= '+o[i]+(o[i]===0?' → led '+SEGN[i]+' encendido':' → apagado')+'</b></div>';}).join('');
+  var h='<thead><tr><th>#</th><th>b3</th><th>b2</th><th>b1</th><th>b0</th>'+SEGN.map(function(s){return '<th>'+s+'</th>';}).join('')+'</tr></thead><tbody>';
+  for(var k=0;k<16;k++){var oo=segOut(k);h+='<tr'+(k===v?' class="cur"':'')+'><td class="idx">'+k+'</td>'+binN(k,4).split('').map(function(c){return '<td>'+c+'</td>';}).join('')+(k<10?oo.map(function(x){return '<td'+(x===0?' style="font-weight:700"':' style="color:var(--muted)"')+'>'+x+'</td>';}).join(''):'<td colspan="7" style="color:var(--muted)">no importa (d)</td>')+'</tr>';}
+  $('#sd-tt').innerHTML=h+'</tbody>';
+}
+
+/* ================= 4.3 COMPARADOR ================= */
+var CP={a:[1,0,1,0],b:[1,0,0,1]};
+toggles($('#cp-a'),['a3','a2','a1','a0'],CP.a,renderCp);
+toggles($('#cp-b'),['b3','b2','b1','b0'],CP.b,renderCp);
+$('#cp-ex').addEventListener('click',function(){CP.a.splice(0,4,1,0,1,0);CP.b.splice(0,4,1,0,0,1);renderCp();});
+function renderCp(){
+  syncT($('#cp-a'),CP.a);syncT($('#cp-b'),CP.b);
+  var gi=0,ei=1,li=0,h='',dec=-1;
+  for(var k=0;k<4;k++){
+    var a=CP.a[k],b=CP.b[k],go=gi|(ei&a&(1-b)),lo=li|(ei&(1-a)&b),eo=ei&(1-(a^b));
+    var here=ei&&a!==b;if(here)dec=k;
+    h+='<div class="stage'+(here?' dec':'')+'"><b>Bit '+(3-k)+'</b>a = '+a+', b = '+b+'<br>entra: g<sub>i</sub>='+gi+' e<sub>i</sub>='+ei+' l<sub>i</sub>='+li+'<br><span class="o">sale: g<sub>o</sub>='+go+' e<sub>o</sub>='+eo+' l<sub>o</sub>='+lo+'</span><br><span style="color:var(--muted)">'+(here?(a>b?'1 &gt; 0: a &gt; b. Ya no hace falta seguir.':'0 &lt; 1: a &lt; b. Ya no hace falta seguir.'):(ei?'Iguales, se sigue comparando.':'Solo pasa el resultado.'))+'</span></div>';
+    gi=go;ei=eo;li=lo;
+  }
+  $('#cp-st').innerHTML=h;
+  var A=val(CP.a),B=val(CP.b);
+  $('#cp-res').innerHTML='a = '+CP.a.join('')+' ('+A+') '+(gi?'&gt;':li?'&lt;':'=')+' b = '+CP.b.join('')+' ('+B+')<small>g<sub>out</sub> = '+gi+', e<sub>out</sub> = '+ei+', l<sub>out</sub> = '+li+'. La primera etapa recibe g<sub>in</sub> = 0, e<sub>in</sub> = 1 y l<sub>in</sub> = 0.</small>';
+}
+
+/* ================= 4.4 SUMADOR ================= */
+var AD={a:[1,0,1,0],b:[1,0,1,1],op:'add'};
+toggles($('#ad-a'),['a3','a2','a1','a0'],AD.a,renderAd);
+toggles($('#ad-b'),['b3','b2','b1','b0'],AD.b,renderAd);
+$('#ad-op').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;AD.op=b.dataset.o;renderAd();});
+$('#ad-ex').addEventListener('click',function(){AD.a.splice(0,4,1,0,1,0);AD.b.splice(0,4,1,0,1,1);AD.op='add';renderAd();});
+function renderAd(){
+  syncT($('#ad-a'),AD.a);syncT($('#ad-b'),AD.b);
+  $$('#ad-op button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.o===AD.op?'true':'false');});
+  var sub=AD.op==='sub',ci=sub?1:0,s=[0,0,0,0],cs=[],h='';
+  var stages=[];
+  for(var k=3;k>=0;k--){
+    var a=AD.a[k],b=sub?1-AD.b[k]:AD.b[k],sum=ci^a^b,co=(a&b)|(ci&a)|(ci&b);
+    stages.unshift('<div class="stage'+(co?' dec':'')+'"><b>Bit '+(3-k)+'</b>c<sub>i</sub> = '+ci+'<br>a = '+a+', '+(sub?"b' = ":'b = ')+b+'<br><span class="o">s = '+sum+'</span><br>c<sub>o</sub> = '+co+(co?' → acarreo':'')+'</div>');
+    s[k]=sum;cs.push(co);ci=co;
+  }
+  $('#ad-st').innerHTML='<div class="stage" style="flex:0 0 auto"><b>c<sub>out</sub></b><span class="o">'+ci+'</span></div>'+stages.join('');
+  var A=val(AD.a),B=val(AD.b),S=val(s);
+  function sg(x){return x>7?x-16:x;}
+  var c4=ci,ov=sub?(sg(A)-sg(B)<-8||sg(A)-sg(B)>7):(sg(A)+sg(B)<-8||sg(A)+sg(B)>7);
+  function sb(l,v,c){return '<div class="stat '+(c||'')+'"><small>'+l+'</small><b>'+v+'</b></div>';}
+  $('#ad-stats').innerHTML=sb('Resultado',s.join('')+(sub?'':' + acarreo '+c4))+
+    sb('Sin signo',sub?(A+' − '+B+' = '+(A-B<0?'negativo':S)):(A+' + '+B+' = '+(A+B)+(c4?' (necesita 5 bits)':'')),!sub&&c4?'badc':'')+
+    sb('Complemento a 2',(sub?sg(A)+' − '+sg(B):sg(A)+' + '+sg(B)).replace(/-/g,'−')+' = '+String(sg(S)).replace('-','−'),ov?'badc':'okc')+
+    sb('Desbordamiento con signo',ov?'Sí: el resultado no cabe en 4 bits':'No',ov?'badc':'okc')+
+    (sub?sb('Truco de la resta','B se invierte y c<sub>0</sub> = 1'):'');
+}
+
+/* ================= 4.5 MULTIPLICADOR ================= */
+var ML={a:[1,0,1,1],b:[0,1,1,0]};
+toggles($('#ml-a'),['a3','a2','a1','a0'],ML.a,renderMl);
+toggles($('#ml-b'),['b3','b2','b1','b0'],ML.b,renderMl);
+function renderMl(){
+  syncT($('#ml-a'),ML.a);syncT($('#ml-b'),ML.b);
+  var A=val(ML.a),B=val(ML.b),h='<tbody>',as=ML.a.join('');
+  h+='<tr><td class="l" style="color:var(--muted)">A</td><td class="mono" style="text-align:right">'+as+'</td><td></td></tr><tr><td class="l" style="color:var(--muted)">× B</td><td class="mono" style="text-align:right;border-bottom:2px solid var(--ink)">'+ML.b.join('')+'</td><td></td></tr>';
+  for(var j=0;j<4;j++){var bj=ML.b[3-j],pp=bj?as:'0000';h+='<tr><td class="l">A · b'+j+' (b'+j+' = '+bj+')</td><td class="mono" style="text-align:right;'+(bj?'':'color:var(--muted)')+'">'+pp+'<span style="color:var(--muted)">'+'0'.repeat(j).replace(/0/g,'·')+'</span>'+'&nbsp;'.repeat(0)+'</td><td style="color:var(--muted)">'+(bj?'= A':'= 0')+(j?', recorrido '+j:'')+'</td></tr>';}
+  h+='<tr><td class="l"><b>Suma</b></td><td class="mono" style="text-align:right;border-top:2px solid var(--ink)"><b>'+binN(A*B,8)+'</b></td><td></td></tr></tbody>';
+  $('#ml-tt').innerHTML=h;
+  $('#ml-res').innerHTML=A+' × '+B+' = '+(A*B)+'<small>'+binN(A*B,8)+'<sub>2</sub> · dos números de 4 bits dan un producto de hasta 8 bits</small>';
+}
+
+/* ================= CUESTIONARIO ================= */
+ED.quiz($('#quiz'),$('#qz-score'),[
+ {q:'¿Cuántas entradas de control necesita un multiplexor de 8 a 1?',o:['1','2','3','8'],a:2,w:'Con N entradas de control se eligen 2ᴺ entradas: 2³ = 8.'},
+ {q:"En el mux 2 a 1, y = a s' + b s. Si s = 1, la salida es…",o:['a','b','0','a + b'],a:1,w:"Con s = 1, a·0 + b·1 = b."},
+ {q:'El decodificador de clase usa lógica negada. ¿Qué significa?',o:['Las entradas se invierten','Un 0 enciende el led y un 1 lo apaga','Solo muestra números negativos','Usa compuertas NOT'],a:1,w:'En lógica negada la salida activa es 0: el segmento se enciende con 0.'},
+ {q:'Para comparar dos números de varios bits se empieza por…',o:['el bit menos significativo','el bit más significativo','cualquier bit','el bit de signo solamente'],a:1,w:'El primer par de bits distintos, empezando por el MSB, decide cuál es mayor.'},
+ {q:'Las ecuaciones del sumador completo son…',o:['s = a ⊕ b, c = ab',"s = cᵢ ⊕ a ⊕ b, cₒ = ab + cᵢa + cᵢb","s = a + b + cᵢ, cₒ = abcᵢ","s = (a ⊕ b)', cₒ = a'b"],a:1,w:'La primera opción es el medio sumador, que no tiene acarreo de entrada.'},
+ {q:'¿Cómo se resta A − B con un sumador?',o:['Se invierte A','Se suma B dos veces','Se invierte B y se pone c₀ = 1','No se puede'],a:2,w:"En complemento a 2, −B = B' + 1. Por eso A − B = A + B' + 1."}
+]);
+
+renderMx();renderSd();renderCp();renderAd();renderMl();
+})();
+
+/* ================= EN VERILOG · MUX 2 A 1 (vista doble) ================= */
+(function(){
+  function gateMux(n,names,w,showNets){
+    var v=function(k){return w(n[k]);},h='';
+    h+='<path data-ref="in_a" class="'+v('a')+'" d="M34,58 H230"/>';
+    h+='<path data-ref="in_s" class="'+v('s')+'" d="M34,130 H100 M100,130 V100 H120 M100,130 V178 H230"/><circle class="jd'+(n.s?' v1':'')+'" cx="100" cy="130" r="4"/>';
+    h+='<path data-ref="in_b" class="'+v('b')+'" d="M34,202 H230"/>';
+    h+='<path data-ref="w_ns" class="'+v('ns')+'" d="M162,100 H200 V82 H230"/>';
+    h+='<path data-ref="not" class="gs" d="M120,86 L148,100 L120,114 Z"/><circle data-ref="not" class="bub" cx="154" cy="100" r="6"/>';
+    h+='<path data-ref="and1" class="gs" d="M230,45 H258 A25,25 0 0 1 258,95 H230 Z"/>';
+    h+='<path data-ref="and2" class="gs" d="M230,165 H258 A25,25 0 0 1 258,215 H230 Z"/>';
+    h+='<path data-ref="w_and1" class="'+v('and_out1')+'" d="M283,70 H310 V118 H340"/>';
+    h+='<path data-ref="w_and2" class="'+v('and_out2')+'" d="M283,190 H310 V142 H340"/>';
+    h+='<path data-ref="or" class="gs" d="M330,105 Q368,105 398,130 Q368,155 330,155 Q347,130 330,105 Z"/>';
+    h+='<path data-ref="out_y" class="'+v('y')+'" d="M398,130 H440"/>';
+    h+='<text class="lb" data-ref="in_a" x="12" y="64">'+names.a+'</text><text class="lb" data-ref="in_s" x="12" y="136">'+names.s+'</text><text class="lb" data-ref="in_b" x="12" y="208">'+names.b+'</text><text class="lb" data-ref="out_y" x="444" y="136">'+names.y+'</text>';
+    h+='<text class="nl" x="166" y="94">~'+names.s+'</text>';
+    if(showNets)h+='<text class="nl" data-ref="w_and1" x="288" y="62">and_out1</text><text class="nl" data-ref="w_and2" x="288" y="210">and_out2</text>';
+    return h;
+  }
+  function blockMux(n,names,w){
+    var v=function(k){return w(n[k]);},h='';
+    h+='<path data-ref="in_a" class="'+v('a')+'" d="M34,90 H200"/><path data-ref="in_b" class="'+v('b')+'" d="M34,170 H200"/>';
+    h+='<path data-ref="in_s" class="'+v('s')+'" d="M250,250 V218"/>';
+    h+='<polygon data-ref="mux" class="blk" points="200,40 300,80 300,180 200,220"/>';
+    h+='<text class="sm" x="208" y="94">0</text><text class="sm" x="208" y="174">1</text><text class="bt" x="250" y="136" text-anchor="middle">MUX</text>';
+    h+='<path data-ref="path0" d="M214,90 L294,130" style="fill:none;stroke-width:3;stroke-dasharray:5 4;stroke:'+(n.s?'transparent':'var(--gold)')+'"/>';
+    h+='<path data-ref="path1" d="M214,170 L294,130" style="fill:none;stroke-width:3;stroke-dasharray:5 4;stroke:'+(n.s?'var(--gold)':'transparent')+'"/>';
+    h+='<path data-ref="out_y" class="'+v('y')+'" d="M300,130 H420"/>';
+    h+='<text class="lb" data-ref="in_a" x="12" y="84">'+names.a+'</text><text class="lb" data-ref="in_b" x="12" y="164">'+names.b+'</text><text class="lb" data-ref="in_s" x="262" y="250">'+names.s+'</text><text class="lb" data-ref="out_y" x="330" y="122">'+names.y+'</text>';
+    return h;
+  }
+  var N1={a:'a',b:'b',s:'s',y:'y'},N2={a:'opcion1',b:'opcion2',s:'selector',y:'salida'};
+  ED.dual(ED.$('#vd-mux2'),{
+    title:'Multiplexor 2 a 1',
+    slides:[['01 Elementos básicos','presentaciones/v-01-elementos-basicos.pdf'],['03 Tipos de descripción','presentaciones/v-03-tipos-de-descripcion.pdf']],
+    ins:[{k:'a',sw:0,init:0},{k:'b',sw:1,init:1},{k:'s',sw:2,init:0}],
+    outs:[{k:'y',led:0}],
+    order:['s','a','b'],
+    evalf:function(i){var ns=1-i.s,o1=i.a&ns,o2=i.b&i.s;return {a:i.a,b:i.b,s:i.s,ns:ns,and_out1:o1,and_out2:o2,y:o1|o2};},
+    variants:[
+      {key:'wire',label:'Con cables internos (wire)',names:N1,note:'Cada <b>wire</b> es un cable del circuito: and_out1 y and_out2 son las salidas de las compuertas AND.',
+       svg:function(n,nm,w){return gateMux(n,nm,w,true);},
+       code:['module mux2a1(a,b,s,y);  //# in_a in_b in_s out_y','\tinput a,b,s;  //# in_a in_b in_s','\toutput y;  //# out_y','\twire and_out1, and_out2;  //# w_and1 w_and2','','\tassign and_out1 = (a & ~s);  //# not w_ns and1 w_and1 //= and_out1','\tassign and_out2 = (b & s);  //# and2 w_and2 //= and_out2','\tassign y = and_out1 | and_out2;  //# or out_y //= y','','endmodule'].join('\n')},
+      {key:'func',label:'Funcional (assign)',names:N1,note:'Una sola asignación continua describe las tres compuertas y el inversor: y = a s\' + b s.',
+       svg:function(n,nm,w){return gateMux(n,nm,w,false);},
+       code:['module mux2a1(a,b,s,y);  //# in_a in_b in_s out_y','\tinput a,b,s;  //# in_a in_b in_s','\toutput y;  //# out_y','','\tassign y = (a & ~s) | (b & s);  //# not w_ns and1 and2 w_and1 w_and2 or out_y //= y','','endmodule'].join('\n')},
+      {key:'beh',label:'Comportamiento (if-else)',names:N2,note:'Aquí no se describen compuertas, sino lo que hace el circuito. Quartus reconoce el <b>if-else</b> y lo convierte en un multiplexor.',
+       svg:blockMux,
+       code:['module mux2a1(opcion1,opcion2,selector,salida);  //# in_a in_b in_s out_y','\tinput opcion1,opcion2,selector;  //# in_a in_b in_s','\toutput salida;  //# out_y','\treg salida;  //# out_y','','\talways @(opcion1,opcion2,selector)  //# in_a in_b in_s','\tbegin','\t\tif(selector)  //# mux in_s //= s','\t\t\tsalida = opcion2;  //# in_b path1 out_y','\t\telse  //# mux in_s','\t\t\tsalida = opcion1;  //# in_a path0 out_y','\tend','endmodule'].join('\n')}
+    ],
+    monitor:function(t,r,nm){return 't='+t+' '+nm.s+'='+r.s+' '+nm.a+'='+r.a+' '+nm.b+'='+r.b+' '+nm.y+'='+r.y;},
+    tb:function(nm){return '`timescale 1ns / 1ns\nmodule mux2a1_TB;\n  reg '+nm.a+', '+nm.b+', '+nm.s+';   // entradas: reg\n  wire '+nm.y+';         // salida: wire\n  integer i;\n\n  mux2a1 UUT (.'+nm.a+'('+nm.a+'), .'+nm.b+'('+nm.b+'), .'+nm.s+'('+nm.s+'), .'+nm.y+'('+nm.y+'));\n\n  initial\n    $monitor("t=%0t '+nm.s+'=%b '+nm.a+'=%b '+nm.b+'=%b '+nm.y+'=%b", $time, '+nm.s+', '+nm.a+', '+nm.b+', '+nm.y+');\n\n  initial begin\n    for (i = 0; i < 8; i = i + 1) begin\n      {'+nm.s+', '+nm.a+', '+nm.b+'} = i;   // las 8 combinaciones\n      #10;\n    end\n    $finish;\n  end\nendmodule';},
+    top:function(nm){return '// Nivel superior para la DE1-SoC\nmodule mux2a1_DE1SoC(\n  input  [9:0] SW,\n  output [9:0] LEDR\n);\n  mux2a1 U0 (.'+nm.a+'(SW[0]), .'+nm.b+'(SW[1]), .'+nm.s+'(SW[2]), .'+nm.y+'(LEDR[0]));\n  assign LEDR[9:1] = 9\'b0;   // LED sin usar, apagados\nendmodule';}
+  });
+})();
+
+/* ================= EN VERILOG · UNIDAD 4 (mux 4 a 1, demux, 7 segmentos, comparador, sumador) ================= */
+(function(){
+  var G=ED.G,$=ED.$,bs=ED.bstr;
+  function v4(i,p){return i[p+'3']*8+i[p+'2']*4+i[p+'1']*2+i[p+'0'];}
+  /* Simulación con una lista de casos */
+  function simCases(cases,evalf,mon,sigs,names,curInp){
+    var log=[],cur=-1,S={};sigs.forEach(function(s){S[s[0]]=[];});
+    cases.forEach(function(c,i){var r=evalf(c,null);log.push(mon(i*10,r,names));
+      if(Object.keys(c).every(function(k){return c[k]===curInp[k];}))cur=i;
+      sigs.forEach(function(s){for(var q=0;q<3;q++)S[s[0]].push(r[s[0]]);});});
+    return {log:log,cur:cur,sigs:sigs.map(function(s){return {name:s[1]||names[s[0]]||s[0],v:S[s[0]],bus:!!s[2],cls:s[3]||''};}),cell:s4cell(cases.length)};
+  }
+  function s4cell(n){return n>12?9:12;}
+
+  /* ---------- MUX 4 A 1 ---------- */
+  function m4nets(i){var m0=i.s0?i.b:i.a,m1=i.s0?i.d:i.c,y=i.s1?m1:m0;
+    var n0=i.a&(1-i.s1)&(1-i.s0),n1=i.b&(1-i.s1)&i.s0,n2=i.c&i.s1&(1-i.s0),n3=i.d&i.s1&i.s0;
+    return {a:i.a,b:i.b,c:i.c,d:i.d,s0:i.s0,s1:i.s1,s:''+i.s1+i.s0,m0:m0,m1:m1,y:y,n0:n0,n1:n1,n2:n2,n3:n3,ns0:1-i.s0,ns1:1-i.s1};}
+  function svgM4struct(n,nm){
+    var h='';
+    h+=G.w('M40,50 H150','in_a',n.a)+G.w('M40,90 H150','in_b',n.b)+G.w('M40,170 H150','in_c',n.c)+G.w('M40,210 H150','in_d',n.d);
+    h+=G.t(10,56,nm.a,'lb','in_a')+G.t(10,96,nm.b,'lb','in_b')+G.t(10,176,nm.c,'lb','in_c')+G.t(10,216,nm.d,'lb','in_d');
+    h+=G.box(150,30,80,80,'mux2a1','inst0','inst0')+G.box(150,150,80,80,'mux2a1','inst1','inst1');
+    h+=G.w('M100,250 V120 H190 V110 M100,240 H190 V230','in_s0',n.s0)+G.t(70,262,'s[0]','sm','in_s0');
+    h+=G.w('M230,70 H270 V110 H300','w_m0',n.m0)+G.w('M230,190 H270 V150 H300','w_m1',n.m1)+G.t(240,62,'m0','nl','w_m0')+G.t(240,206,'m1','nl','w_m1');
+    h+=G.box(300,90,80,80,'mux2a1','inst2','inst2')+G.w('M340,250 V170','in_s1',n.s1)+G.t(348,262,'s[1]','sm','in_s1');
+    h+=G.w('M380,130 H430','out_y',n.y)+G.t(436,136,nm.y,'lb','out_y');
+    return h;
+  }
+  function svgM4block(n,nm){
+    var h='',ys=[50,100,150,200],ks=['a','b','c','d'];
+    ks.forEach(function(k,i){h+=G.w('M60,'+ys[i]+' H200','in_'+k,n[k])+G.t(8,ys[i]+6,nm[k],'lb','in_'+k)+G.t(208,ys[i]+4,i,'sm');});
+    h+='<polygon data-ref="mux" class="blk" points="200,25 300,65 300,185 200,225"/>'+G.t(250,132,'MUX','bt','mux','middle');
+    h+=G.bus('M250,262 V209','in_s',n.s1||n.s0,250,244,2)+G.t(262,258,'s = '+n.s,'sm','in_s');
+    var yi=n.s1*2+n.s0;h+='<path d="M214,'+ys[yi]+' L294,125" style="fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:5 4"/>';
+    h+=G.w('M300,125 H420','out_y',n.y)+G.t(426,131,nm.y,'lb','out_y');
+    return h;
+  }
+  /* Rieles verticales: s1 (x=60), ~s1 (x=130), s0 (x=160), ~s0 (x=220) */
+  function selRails(n,top){
+    var h='';
+    h+=G.w('M16,270 H70','in_s1',n.s1)+G.w('M60,270 V'+top,'in_s1',n.s1)+G.dot(60,270,n.s1)+G.not(70,270,'n1')+G.w('M108,270 H130 V'+top,'w_ns1',n.ns1);
+    h+=G.w('M16,298 H170','in_s0',n.s0)+G.w('M160,298 V'+top,'in_s0',n.s0)+G.dot(160,298,n.s0)+G.not(170,298,'n0')+G.w('M208,298 H220 V'+top,'w_ns0',n.ns0);
+    h+=G.t(2,262,'s[1]','sm','in_s1')+G.t(2,290,'s[0]','sm','in_s0')+G.t(136,262,'~s[1]','nl','w_ns1')+G.t(226,290,'~s[0]','nl','w_ns0');
+    return h;
+  }
+  var SEL=function(n){return [[n.ns1,'w_ns1',130,n.ns0,'w_ns0',220],[n.ns1,'w_ns1',130,n.s0,'in_s0',160],[n.s1,'in_s1',60,n.ns0,'w_ns0',220],[n.s1,'in_s1',60,n.s0,'in_s0',160]];};
+  function svgM4gate(n,nm){
+    var h=selRails(n,26),ys=[40,100,160,220],ks=['a','b','c','d'],sel=SEL(n);
+    ks.forEach(function(k,i){var cy=ys[i];
+      h+=G.w('M24,'+(cy-12)+' H260','in_'+k,n[k])+G.t(6,cy-6,nm[k],'lb','in_'+k);
+      h+=G.w('M'+sel[i][2]+','+cy+' H260',sel[i][1],sel[i][0])+G.dot(sel[i][2],cy,sel[i][0]);
+      h+=G.w('M'+sel[i][5]+','+(cy+12)+' H260',sel[i][4],sel[i][3])+G.dot(sel[i][5],cy+12,sel[i][3]);
+      h+=G.and(260,cy,40,'and_'+i)+G.w('M306,'+cy+' H328 V'+(108+i*15)+' H352','w_n'+i,n['n'+i]);
+    });
+    h+=G.or(344,130,76,'or_0')+G.w('M410,130 H440','out_y',n.y)+G.t(444,136,nm.y,'lb','out_y');
+    return h;
+  }
+  var NM={a:'a',b:'b',c:'c',d:'d',y:'y',s0:'s[0]',s1:'s[1]',s:'s'},ND={a:'d[0]',b:'d[1]',c:'d[2]',d:'d[3]',y:'y',s0:'s[0]',s1:'s[1]',s:'s'};
+  var m4ins=[{k:'a',sw:0},{k:'b',sw:1},{k:'c',sw:2},{k:'d',sw:3},{k:'s0',sw:4},{k:'s1',sw:5}];
+  function m4sim(names,cur){var cs=[],dat=[cur.a,cur.b,cur.c,cur.d];
+    [dat,[1-dat[0],1-dat[1],1-dat[2],1-dat[3]]].forEach(function(D){for(var s=0;s<4;s++)cs.push({a:D[0],b:D[1],c:D[2],d:D[3],s0:s&1,s1:s>>1});});
+    var r=simCases(cs,m4nets,function(t,r,nm){return 't='+t+' s='+r.s+' '+nm.a+'='+r.a+' '+nm.b+'='+r.b+' '+nm.c+'='+r.c+' '+nm.d+'='+r.d+' y='+r.y;},[['s','s',true],['a'],['b'],['c'],['d'],['y',null,false,'alt2']],names,cur);r.note='Una muestra: primero con los datos de tus interruptores y luego con los datos invertidos, recorriendo s = 00, 01, 10, 11. El banco de pruebas recorre las 64 combinaciones.';return r;}
+  function m4tb(nm,vec){var ins=vec?[['d',4],['s',2]]:[['a',1],['b',1],['c',1],['d',1],['s',2]];return ED.tbComb({mod:vec?'mux4a1':'Mux4a1',ins:ins,outs:[['y',1]]});}
+  function m4top(vec){return ED.topBoard({mod:vec?'mux4a1':'Mux4a1',conns:vec?[['d','SW[3:0]'],['s','SW[5:4]'],['y','LEDR[0]']]:[['a','SW[0]'],['b','SW[1]'],['c','SW[2]'],['d','SW[3]'],['s','SW[5:4]'],['y','LEDR[0]']],led:1});}
+  var R4='//# in_a in_b in_c in_d';
+  var M2A=['// El mux 2 a 1 que se instancia (en el mismo proyecto)','module mux2a1(a,b,s,y);  //# inst0 inst1 inst2','\tinput a,b,s;','\toutput y;','\tassign y = (a & ~s) | (b & s);','endmodule',''];
+  ED.dual($('#vd-mux4'),{
+    title:'Multiplexor 4 a 1',
+    intro:'El ejemplo de la presentación de tipos de descripción: el mismo circuito, y = s1\'s0\'a + s1\'s0b + s1s0\'c + s1s0d, escrito de seis formas.',
+    slides:[['03 Tipos de descripción','presentaciones/v-03-tipos-de-descripcion.pdf'],['01 Operadores','presentaciones/v-01-elementos-basicos.pdf']],lesson:'verilog.html#v05',
+    ins:m4ins,outs:[{k:'y',led:0}],evalf:m4nets,names:NM,viewBox:'0 0 460 280',sim:m4sim,
+    tb:function(nm){return m4tb(nm,false);},top:function(){return m4top(false);},
+    variants:[
+      {key:'exp',label:'Estructural · explícita',svg:svgM4struct,
+       note:'Descripción estructural: se instancian tres <b>mux2a1</b> (inst0, inst1 e inst2) y se conectan con los cables m0 y m1. Toca una instancia en el código.',
+       code:M2A.concat(['module Mux4a1(a,b,c,d,s,y);  '+R4+' out_y','input a,b,c,d;  '+R4,'input [1:0] s;  //# in_s0 in_s1 //= s','output y;  //# out_y','wire m0,m1;  //# w_m0 w_m1','mux2a1 inst0(.a(a),.b(b),.s(s[0]),.y(m0));  //# inst0 in_a in_b in_s0 w_m0 //= m0','mux2a1 inst1(.a(c),.b(d),.s(s[0]),.y(m1));  //# inst1 in_c in_d in_s0 w_m1 //= m1','mux2a1 inst2(.a(m0),.b(m1),.s(s[1]),.y(y));  //# inst2 w_m0 w_m1 in_s1 out_y //= y','endmodule']).join('\n')},
+      {key:'pos',label:'Estructural · posicional',svg:svgM4struct,
+       note:'Las mismas tres instancias, pero las señales se conectan en el <b>orden</b> en que se declararon los puertos de mux2a1: (a, b, s, y).',
+       code:M2A.concat(['module Mux4a1(a,b,c,d,s,y);  '+R4+' out_y','input a,b,c,d;  '+R4,'input [1:0] s;  //# in_s0 in_s1 //= s','output y;  //# out_y','wire m0,m1;  //# w_m0 w_m1','mux2a1 inst0(a,b,s[0],m0);  //# inst0 in_a in_b in_s0 w_m0 //= m0','mux2a1 inst1(c,d,s[0],m1);  //# inst1 in_c in_d in_s0 w_m1 //= m1','mux2a1 inst2(m0,m1,s[1],y);  //# inst2 w_m0 w_m1 in_s1 out_y //= y','endmodule']).join('\n')},
+      {key:'case',label:'case',names:ND,svg:svgM4block,tb:function(nm){return m4tb(nm,true);},top:function(){return m4top(true);},
+       note:'Con <b>case</b> se describe la tabla del multiplexor. Las entradas de datos son un vector d[3:0] y s es un bus de 2 bits. Quartus infiere un MUX.',
+       code:['module mux4a1(s, d, y);','\tinput [1:0] s;  //# in_s //= s','\tinput [3:0] d;  //# in_a in_b in_c in_d','\toutput reg y;  //# out_y','always @(s, d)  //# mux','\tbegin','\t\tcase (s)  //# mux in_s','\t\t\t2\'b00 : y = d[0];  //# in_a out_y','\t\t\t2\'b01 : y = d[1];  //# in_b out_y','\t\t\t2\'b10 : y = d[2];  //# in_c out_y','\t\t\t2\'b11 : y = d[3];  //# in_d out_y','\t\t\tdefault : y = 1\'b0;','\t\tendcase','\tend','endmodule'].join('\n')},
+      {key:'if',label:'if-else',names:ND,svg:svgM4block,tb:function(nm){return m4tb(nm,true);},top:function(){return m4top(true);},
+       note:'Con <b>if-else</b> encadenados. El último else cubre el caso 11 y evita que se infiera un latch.',
+       code:['module mux4a1 (d, s, y);','input [1:0] s;  //# in_s //= s','input [3:0] d;  //# in_a in_b in_c in_d','output reg y;  //# out_y','  always @(s, d)  //# mux','  begin','    if (s == 2\'b00)  //# mux in_s','      y = d[0];  //# in_a out_y','    else if (s == 2\'b01)  //# mux in_s','      y = d[1];  //# in_b out_y','    else if (s == 2\'b10)  //# mux in_s','      y = d[2];  //# in_c out_y','    else','      y = d[3];  //# in_d out_y','  end','endmodule'].join('\n')},
+      {key:'cond',label:'Expresión condicional ?:',svg:svgM4block,
+       note:'Dos operadores ?: anidados: s[1] elige entre las dos mitades y s[0] elige dentro de cada mitad.',
+       code:['module mux_4to1_cond2 (a, b, c, d, s, y);','input a, b, c, d;  '+R4,'input [1:0] s;  //# in_s //= s','output y;  //# out_y','assign y = s[1] ? (s[0] ? d : c) : (s[0] ? b : a);  //# mux in_s out_y //= y','endmodule'].join('\n'),
+       tb:function(nm){return ED.tbComb({mod:'mux_4to1_cond2',ins:[['a',1],['b',1],['c',1],['d',1],['s',2]],outs:[['y',1]]});},top:function(){return ED.topBoard({mod:'mux_4to1_cond2',conns:[['a','SW[0]'],['b','SW[1]'],['c','SW[2]'],['d','SW[3]'],['s','SW[5:4]'],['y','LEDR[0]']],led:1});}},
+      {key:'gate',label:'Nivel compuerta',svg:svgM4gate,viewBox:'0 0 460 320',
+       note:'Cada término de la ecuación es una AND de tres entradas (la entrada de datos y las dos líneas de selección, negadas o no) y la OR de cuatro entradas los suma.',
+       code:['module Mux4a1 (a, b, c, d, s, y);','input a, b, c, d;  '+R4,'input [1:0] s;  //# in_s0 in_s1 //= s','output y;  //# out_y','wire net0, net1, net2, net3;  //# w_n0 w_n1 w_n2 w_n3','and and_0 (net0, a, ~s[1], ~s[0]),  //# and_0 w_n0 n0 n1 //= n0','    and_1 (net1, b, ~s[1],  s[0]),  //# and_1 w_n1 //= n1','    and_2 (net2, c,  s[1], ~s[0]),  //# and_2 w_n2 //= n2','    and_3 (net3, d,  s[1],  s[0]);  //# and_3 w_n3 //= n3','or  or_0 (y, net0, net1, net2, net3);  //# or_0 out_y //= y','endmodule'].join('\n')}
+    ]
+  });
+
+  /* ---------- DEMULTIPLEXOR 1 A 4 ---------- */
+  function dmNets(i){var s=i.s1*2+i.s0,r={x:i.x,s0:i.s0,s1:i.s1,s:''+i.s1+i.s0,ns0:1-i.s0,ns1:1-i.s1};for(var k=0;k<4;k++)r['y'+k]=k===s?i.x:0;r.y=bs(r.y3*8+r.y2*4+r.y1*2+r.y0,4);return r;}
+  function svgDmGate(n,nm){
+    var h=selRails(n,26),ys=[46,106,166,226],sel=SEL(n);
+    h+=G.w('M36,20 V'+(ys[3]-12),'in_x',n.x)+G.t(30,14,nm.x,'lb','in_x');
+    ys.forEach(function(cy,i){
+      h+=G.w('M36,'+(cy-12)+' H270','in_x',n.x)+G.dot(36,cy-12,n.x);
+      h+=G.w('M'+sel[i][2]+','+cy+' H270',sel[i][1],sel[i][0])+G.dot(sel[i][2],cy,sel[i][0]);
+      h+=G.w('M'+sel[i][5]+','+(cy+12)+' H270',sel[i][4],sel[i][3])+G.dot(sel[i][5],cy+12,sel[i][3]);
+      h+=G.and(270,cy,40,'and'+i)+G.w('M316,'+cy+' H400','o'+i,n['y'+i])+G.t(406,cy+6,nm['y'+i],'lb','o'+i);
+    });
+    return h;
+  }
+  function svgDmBlock(n,nm){
+    var h='',ys=[50,100,150,200];
+    h+=G.w('M40,125 H200','in_x',n.x)+G.t(14,131,nm.x,'lb','in_x');
+    h+='<polygon data-ref="demux" class="blk" points="200,65 300,25 300,225 200,185"/>'+G.t(250,132,'DEMUX','bt','demux','middle');
+    h+=G.bus('M250,262 V206','in_s',n.s1||n.s0,250,244,2)+G.t(262,258,'s = '+n.s,'sm','in_s');
+    var yi=n.s1*2+n.s0;h+='<path d="M206,125 L294,'+ys[yi]+'" style="fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:5 4"/>';
+    ys.forEach(function(y,i){h+=G.w('M300,'+y+' H400','o'+i,n['y'+i])+G.t(406,y+6,nm['y'+i],'lb','o'+i)+G.t(286,y+4,i,'sm');});
+    return h;
+  }
+  var NDM={x:'x',s0:'s[0]',s1:'s[1]',s:'s',y0:'y[0]',y1:'y[1]',y2:'y[2]',y3:'y[3]',y:'y'};
+  ED.dual($('#vd-demux'),{
+    title:'Demultiplexor 1 a 4',
+    intro:'Complemento: este tema no tiene presentación de Verilog. Usa las ecuaciones de la clase: y0 = s1\'s0\'x, y1 = s1\'s0x, y2 = s1s0\'x, y3 = s1s0x.',
+    slides:[['Conmutadores (teoría)','presentaciones/u4-conmutadores.pdf']],
+    ins:[{k:'x',sw:0},{k:'s0',sw:1},{k:'s1',sw:2}],outs:[{k:'y0',led:0},{k:'y1',led:1},{k:'y2',led:2},{k:'y3',led:3}],names:NDM,
+    evalf:dmNets,order:['s1','s0','x'],monitor:function(t,r){return 't='+t+' s='+r.s+' x='+r.x+' y='+r.y;},viewBox:'0 0 460 320',
+    tb:function(){return ED.tbComb({mod:'demux1a4',ins:[['s',2],['x',1]],outs:[['y',4]]});},
+    top:function(){return ED.topBoard({mod:'demux1a4',conns:[['x','SW[0]'],['s','SW[2:1]'],['y','LEDR[3:0]']],led:4});},
+    variants:[
+      {key:'func',label:'Funcional (ecuaciones)',svg:svgDmGate,
+       note:'Cada salida es una AND de tres entradas: el dato x y la combinación de s que la elige.',
+       code:['module demux1a4(x, s, y);','\tinput x;  //# in_x','\tinput [1:0] s;  //# in_s0 in_s1 //= s','\toutput [3:0] y;  //# o0 o1 o2 o3','','\tassign y[0] = ~s[1] & ~s[0] & x;  //# and0 o0 n0 n1 //= y0','\tassign y[1] = ~s[1] &  s[0] & x;  //# and1 o1 //= y1','\tassign y[2] =  s[1] & ~s[0] & x;  //# and2 o2 //= y2','\tassign y[3] =  s[1] &  s[0] & x;  //# and3 o3 //= y3','','endmodule'].join('\n')},
+      {key:'case',label:'Procedimental (case)',svg:svgDmBlock,viewBox:'0 0 460 280',
+       note:'Primero todas las salidas se ponen en 0 y luego el case activa solo una. Ese valor por defecto evita que Quartus infiera latches.',
+       code:['module demux1a4(x, s, y);','\tinput x;  //# in_x','\tinput [1:0] s;  //# in_s //= s','\toutput reg [3:0] y;  //# o0 o1 o2 o3','','\talways @(x, s)  //# demux','\tbegin','\t\ty = 4\'b0000;      // valor por defecto  //# o0 o1 o2 o3','\t\tcase (s)  //# demux in_s','\t\t\t2\'b00: y[0] = x;  //# o0','\t\t\t2\'b01: y[1] = x;  //# o1','\t\t\t2\'b10: y[2] = x;  //# o2','\t\t\t2\'b11: y[3] = x;  //# o3','\t\tendcase','\tend','endmodule'].join('\n')}
+    ]
+  });
+
+  /* ---------- DECODIFICADOR BCD A 7 SEGMENTOS ---------- */
+  var ON=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+  function caseSeg(v){if(v>9)return 127;var s=0;for(var i=0;i<7;i++){if(ON[v].indexOf('abcdefg'.charAt(i))<0)s|=1<<i;}return s;}
+  var EQ=[function(b3,b2,b1,b0){return (b2&!b1&!b0)|(!b3&!b2&!b1&b0);},function(b3,b2,b1,b0){return (b2&!b1&b0)|(b2&b1&!b0);},function(b3,b2,b1,b0){return (!b2&b1&!b0);},function(b3,b2,b1,b0){return (b2&!b1&!b0)|(b2&b1&b0)|(!b3&!b2&!b1&b0);},function(b3,b2,b1,b0){return b0|(b2&!b1);},function(b3,b2,b1,b0){return (b1&b0)|(!b2&b1)|(!b3&!b2&b0);},function(b3,b2,b1,b0){return (b2&b1&b0)|(!b3&!b2&!b1);}];
+  function eqSeg(v){var b3=(v>>3)&1,b2=(v>>2)&1,b1=(v>>1)&1,b0=v&1,s=0;EQ.forEach(function(f,i){if(f(b3,b2,b1,b0))s|=1<<i;});return s;}
+  function decNets(f){return function(i){var v=v4(i,'b'),sg=f(v),r={b3:i.b3,b2:i.b2,b1:i.b1,b0:i.b0,bcd:bs(v,4)+' ('+v+')',v:v,seg:sg,segs:bs(sg,7)};for(var k=0;k<7;k++)r['s'+k]=(sg>>k)&1;return r;};}
+  function svgDec(n,nm){
+    var h='';
+    ['b3','b2','b1','b0'].forEach(function(k,i){var y=60+i*40;h+=G.w('M40,'+y+' H90','in_'+k,n[k])+G.t(8,y+6,k,'lb','in_'+k);});
+    h+=G.w('M90,60 V180','in_b',n.v)+G.bus('M90,120 H150','in_b',n.v,120,120,4)+G.t(100,104,'bcd','nl','in_b');
+    h+=G.box(150,40,110,160,'bcd7seg','dec','7 segmentos');
+    for(var k=0;k<7;k++){var y=52+k*22;h+=G.w('M260,'+y+' H330','seg'+k,n['s'+k])+G.t(268,y-4,'abcdefg'.charAt(k)+' = '+n['s'+k],'vt','seg'+k);}
+    h+='<rect x="340" y="52" width="80" height="128" rx="6" style="fill:#05090D"/>'+ED.seg7(n.seg).replace('<svg class="hex7 "','<svg x="345" y="58" width="70" height="116" class="h7in"');
+    h+=G.t(380,200,'HEX0','sm',null,'middle');
+    return h;
+  }
+  var segOrder='gfedcba';
+  function caseLines(){var L=['module bcd7seg(bcd, seg);','\tinput [3:0] bcd;  //# in_b //= bcd','\toutput reg [6:0] seg;   // seg[6]=g … seg[0]=a, activos en bajo  //# seg0 seg1 seg2 seg3 seg4 seg5 seg6 //= segs','','\talways @(bcd)  //# dec','\t\tcase (bcd)  //# dec in_b'];
+    for(var v=0;v<10;v++)L.push("\t\t\t4'd"+v+": seg = 7'b"+bs(caseSeg(v),7)+';   // '+v+'  //# dec seg0 seg1 seg2 seg3 seg4 seg5 seg6');
+    L.push("\t\t\tdefault: seg = 7'b1111111;   // apagado  //# dec",'\t\tendcase','endmodule');return L.join('\n');}
+  var EQT=["(b[2] & ~b[1] & ~b[0]) | (~b[3] & ~b[2] & ~b[1] & b[0])","(b[2] & ~b[1] & b[0]) | (b[2] & b[1] & ~b[0])","~b[2] & b[1] & ~b[0]","(b[2] & ~b[1] & ~b[0]) | (b[2] & b[1] & b[0]) | (~b[3] & ~b[2] & ~b[1] & b[0])","b[0] | (b[2] & ~b[1])","(b[1] & b[0]) | (~b[2] & b[1]) | (~b[3] & ~b[2] & b[0])","(b[2] & b[1] & b[0]) | (~b[3] & ~b[2] & ~b[1])"];
+  function eqLines(){var L=['module bcd7seg_ec(b, seg);','\tinput [3:0] b;  //# in_b //= bcd','\toutput [6:0] seg;   // seg[6]=g … seg[0]=a, activos en bajo  //# seg0 seg1 seg2 seg3 seg4 seg5 seg6',''];
+    EQT.forEach(function(e,k){L.push('\tassign seg['+k+'] = '+e+';   // '+'abcdefg'.charAt(k)+'  //# seg'+k+' dec //= s'+k);});L.push('','endmodule');return L.join('\n');}
+  var NDEC={b3:'b3',b2:'b2',b1:'b1',b0:'b0',bcd:'bcd',segs:'seg'};for(var q=0;q<7;q++)NDEC['s'+q]='seg['+q+']';
+  function decSim(f,lbl){return function(names,cur){var cs=[];for(var v=0;v<16;v++)cs.push({b3:(v>>3)&1,b2:(v>>2)&1,b1:(v>>1)&1,b0:v&1});
+    var nf=decNets(f),r=simCases(cs,nf,function(t,r){return 't='+t+' '+(lbl||'bcd')+'='+bs(r.v,4)+' seg='+r.segs;},[['bcd',lbl||'bcd',true],['segs','seg',true,'alt2']],names,cur);r.cell=14;return r;};}
+  ED.dual($('#vd-dec7'),{
+    title:'Decodificador BCD a 7 segmentos',
+    intro:'Complemento. Los displays HEX de la DE1-SoC encienden cada segmento con 0, igual que la lógica negada de la clase: el decodificador se conecta directo a HEX0.',
+    slides:[['Codificadores (teoría)','presentaciones/u4-codificadores.pdf']],
+    ins:[{k:'b0',sw:0},{k:'b1',sw:1},{k:'b2',sw:2},{k:'b3',sw:3}],outs:[{k:'seg',hex:0,label:'seg'}],names:NDEC,viewBox:'0 0 460 230',
+    tb:function(){return '`timescale 1ns / 1ns\nmodule bcd7seg_TB;\n  reg  [3:0] bcd;\n  wire [6:0] seg;\n  integer i;\n\n  bcd7seg UUT (.bcd(bcd), .seg(seg));\n\n  initial\n    $monitor("t=%0t bcd=%b seg=%b", $time, bcd, seg);\n\n  initial begin\n    for (i = 0; i < 16; i = i + 1) begin\n      bcd = i;\n      #10;\n    end\n    $finish;\n  end\nendmodule';},
+    top:function(){return ED.topBoard({mod:'bcd7seg',conns:[['bcd','SW[3:0]'],['seg','HEX0']],hex:[0],post:'  assign LEDR[3:0] = SW[3:0];   // muestra la entrada en los LED\n  assign LEDR[9:4] = 6\'b0;'});},
+    variants:[
+      {key:'case',label:'Con case',evalf:decNets(caseSeg),sim:decSim(caseSeg),svg:svgDec,code:caseLines(),
+       note:'Una línea por número. Los códigos se escriben de g a a: 7\'b1000000 apaga solo g y forma el 0. De 10 a 15 el display se apaga.'},
+      {key:'ec',label:'Con las ecuaciones de la clase',evalf:decNets(eqSeg),sim:decSim(eqSeg,'b'),svg:svgDec,code:eqLines(),
+       note:'Las siete ecuaciones obtenidas con mapas de Karnaugh. De 10 a 15 se ve lo que dan las ecuaciones, porque en la tabla eran “no importa”.',
+       tb:function(){return '`timescale 1ns / 1ns\nmodule bcd7seg_ec_TB;\n  reg  [3:0] b;\n  wire [6:0] seg;\n  integer i;\n\n  bcd7seg_ec UUT (.b(b), .seg(seg));\n\n  initial\n    $monitor("t=%0t b=%b seg=%b", $time, b, seg);\n\n  initial begin\n    for (i = 0; i < 16; i = i + 1) begin\n      b = i;\n      #10;\n    end\n    $finish;\n  end\nendmodule';},
+       top:function(){return ED.topBoard({mod:'bcd7seg_ec',conns:[['b','SW[3:0]'],['seg','HEX0']],hex:[0],post:'  assign LEDR[3:0] = SW[3:0];\n  assign LEDR[9:4] = 6\'b0;'});}}
+    ]
+  });
+
+  /* ---------- COMPARADOR DE 4 BITS ---------- */
+  function cmpNets(i){var A=v4(i,'a'),B=v4(i,'b'),r={A:bs(A,4)+' ('+A+')',B:bs(B,4)+' ('+B+')',av:A,bv:B,g:A>B?1:0,e:A===B?1:0,l:A<B?1:0};
+    var gi=0,ei=1,li=0;for(var k=3;k>=0;k--){var a=i['a'+k],b=i['b'+k],go=gi|(ei&a&(1-b)),lo=li|(ei&(1-a)&b),eo=ei&(1-(a^b));r['g'+k]=go;r['e'+k]=eo;r['l'+k]=lo;gi=go;ei=eo;li=lo;}
+    for(k=0;k<4;k++){r['a'+k]=i['a'+k];r['b'+k]=i['b'+k];}return r;}
+  function svgCmpFunc(n){
+    var h=G.bus('M40,80 H190','in_a',n.av,120,80,4)+G.t(10,86,'a','lb','in_a')+G.t(60,70,n.A,'vt','in_a');
+    h+=G.bus('M40,180 H190','in_b',n.bv,120,180,4)+G.t(10,186,'b','lb','in_b')+G.t(60,170,n.B,'vt','in_b');
+    h+=G.box(190,50,120,160,'comparador','cmp','a ? b');
+    [['g','a > b',90],['e','a = b',130],['l','a < b',170]].forEach(function(o){h+=G.w('M310,'+o[2]+' H400','o_'+o[0],n[o[0]])+G.t(406,o[2]+6,o[0],'lb','o_'+o[0])+G.t(320,o[2]-6,o[1],'sm','o_'+o[0]);});
+    return h;
+  }
+  function svgCmpChain(n){
+    var h='',x0=40;
+    for(var j=0;j<4;j++){var k=3-j,x=x0+j*100;
+      h+=G.w('M'+(x+20)+',24 V70','in_a'+k,n['a'+k])+G.w('M'+(x+50)+',24 V70','in_b'+k,n['b'+k])+G.t(x+20,18,'a'+k,'sm','in_a'+k,'middle')+G.t(x+50,18,'b'+k,'sm','in_b'+k,'middle');
+      h+=G.box(x,70,70,90,'comp','c'+k,'c'+k);
+      if(j<3){[['g',90],['e',115],['l',140]].forEach(function(o){h+=G.w('M'+(x+70)+','+o[1]+' H'+(x+100),'ch'+k,n[o[0]+k]);});}
+    }
+    h+=G.t(8,96,'0','sm')+G.t(8,121,'1','sm')+G.t(8,146,'0','sm')+G.w('M18,90 H40 M18,115 H40 M18,140 H40','cin',1);
+    [['g',90],['e',115],['l',140]].forEach(function(o){h+=G.w('M410,'+o[1]+' H440','o_'+o[0],n[o[0]])+G.t(444,o[1]+5,o[0],'sm','o_'+o[0]);});
+    h+=G.t(8,190,'La primera etapa (bit 3) recibe gi = 0, ei = 1, li = 0.','nl')+G.t(8,210,'Cada etapa solo compara si hasta ahí todo era igual (ei = 1).','nl');
+    return h;
+  }
+  var cmpIns=[];for(var kk=0;kk<4;kk++)cmpIns.push({k:'b'+kk,sw:kk});for(kk=0;kk<4;kk++)cmpIns.push({k:'a'+kk,sw:4+kk});
+  function cmpSim(names,cur){var pairs=[[10,9],[5,5],[3,12],[15,0],[v4(cur,'a'),v4(cur,'b')]],cs=pairs.map(function(p){var c={};for(var k=0;k<4;k++){c['a'+k]=(p[0]>>k)&1;c['b'+k]=(p[1]>>k)&1;}return c;});
+    var r=simCases(cs,cmpNets,function(t,r){return 't='+t+' a='+bs(r.av,4)+' b='+bs(r.bv,4)+' g='+r.g+' e='+r.e+' l='+r.l;},[['av','a',true],['bv','b',true],['g','g',false,'alt2'],['e','e',false,'alt2'],['l','l',false,'alt2']],names,cur);r.cell=16;r.cur=4;r.note='El último caso es el de tus interruptores. El primero es el ejemplo de clase: a = 1010, b = 1001.';return r;}
+  var cmpTb='`timescale 1ns / 1ns\nmodule comparador4_TB;\n  reg  [3:0] a, b;\n  wire g, e, l;\n\n  comparador4 UUT (.a(a), .b(b), .g(g), .e(e), .l(l));\n\n  initial\n    $monitor("t=%0t a=%b b=%b g=%b e=%b l=%b", $time, a, b, g, e, l);\n\n  initial begin\n    a = 4\'b1010; b = 4\'b1001;   // ejemplo de clase: a > b\n    #10 a = 4\'d5;  b = 4\'d5;\n    #10 a = 4\'d3;  b = 4\'d12;\n    #10 a = 4\'d15; b = 4\'d0;\n    #10 $finish;\n  end\nendmodule';
+  ED.dual($('#vd-cmp'),{
+    title:'Comparador de 4 bits',
+    intro:'Complemento: a está en SW[7:4] y b en SW[3:0]. Los LED muestran g (a > b), e (a = b) y l (a < b).',
+    slides:[['Circuitos aritméticos (teoría)','presentaciones/u4-circuitos-aritmeticos.pdf']],
+    ins:cmpIns,outs:[{k:'l',led:0},{k:'e',led:1},{k:'g',led:2}],names:{A:'a',B:'b'},evalf:cmpNets,sim:cmpSim,viewBox:'0 0 460 230',
+    tb:function(){return cmpTb;},top:function(){return ED.topBoard({mod:'comparador4',conns:[['a','SW[7:4]'],['b','SW[3:0]'],['g','LEDR[2]'],['e','LEDR[1]'],['l','LEDR[0]']],led:3});},
+    variants:[
+      {key:'func',label:'Funcional (operadores relacionales)',svg:svgCmpFunc,
+       note:'Con los operadores &gt;, == y &lt;, Quartus construye el comparador completo por ti.',
+       code:['module comparador4(a, b, g, e, l);','\tinput [3:0] a, b;  //# in_a in_b //= A','\toutput g, e, l;  //# o_g o_e o_l','','\tassign g = (a > b);  //# cmp o_g //= g','\tassign e = (a == b);  //# cmp o_e //= e','\tassign l = (a < b);  //# cmp o_l //= l','','endmodule'].join('\n')},
+      {key:'est',label:'Estructural (en cascada)',svg:svgCmpChain,
+       note:'Cuatro comparadores completos, del bit más significativo al menos significativo, con las ecuaciones de la clase. Toca una instancia en el código.',
+       code:['// Comparador completo de 1 bit (ecuaciones de clase)','module comp(a, b, gi, ei, li, go, eo, lo);','\tinput a, b, gi, ei, li;','\toutput go, eo, lo;','\tassign go = gi | (ei & a & ~b);','\tassign lo = li | (ei & ~a & b);','\tassign eo = ei & ~(a ^ b);','endmodule','','module comparador4(a, b, g, e, l);','\tinput [3:0] a, b;  //# in_a3 in_a2 in_a1 in_a0 in_b3 in_b2 in_b1 in_b0 //= A','\toutput g, e, l;  //# o_g o_e o_l','\twire g3, e3, l3, g2, e2, l2, g1, e1, l1;  //# ch3 ch2 ch1','','\tcomp c3 (a[3], b[3], 1\'b0, 1\'b1, 1\'b0, g3, e3, l3);  //# c3 in_a3 in_b3 cin ch3','\tcomp c2 (a[2], b[2], g3, e3, l3, g2, e2, l2);  //# c2 in_a2 in_b2 ch3 ch2','\tcomp c1 (a[1], b[1], g2, e2, l2, g1, e1, l1);  //# c1 in_a1 in_b1 ch2 ch1','\tcomp c0 (a[0], b[0], g1, e1, l1, g, e, l);  //# c0 in_a0 in_b0 ch1 o_g o_e o_l','','endmodule'].join('\n')}
+    ]
+  });
+
+  /* ---------- SUMADOR DE 4 BITS ---------- */
+  function addNets(i){var A=v4(i,'a'),B=v4(i,'b'),c=i.ci,r={A:bs(A,4)+' ('+A+')',B:bs(B,4)+' ('+B+')',av:A,bv:B,ci:i.ci};
+    for(var k=0;k<4;k++){var a=i['a'+k],b=i['b'+k],s=a^b^c,co=(a&b)|(c&a)|(c&b);r['s'+k]=s;r['c'+(k+1)]=co;r['a'+k]=a;r['b'+k]=b;c=co;}
+    r.co=c;var S=r.s3*8+r.s2*4+r.s1*2+r.s0;r.sv=S;r.S=bs(S,4)+' ('+S+')';r.tot=c+' '+bs(S,4)+' = '+(A+B+i.ci);return r;}
+  function svgAddChain(n){
+    var h='';
+    for(var j=0;j<4;j++){var k=3-j,x=60+j*95;
+      h+=G.w('M'+(x+18)+',22 V70','in_a'+k,n['a'+k])+G.w('M'+(x+48)+',22 V70','in_b'+k,n['b'+k])+G.t(x+18,16,'a'+k,'sm','in_a'+k,'middle')+G.t(x+48,16,'b'+k,'sm','in_b'+k,'middle');
+      h+=G.box(x,70,66,80,'FA','fa'+k,'fa'+k);
+      h+=G.w('M'+(x+33)+',150 V200','s'+k,n['s'+k])+G.t(x+33,216,'s'+k+' = '+n['s'+k],'sm','s'+k,'middle');
+      if(k>0)h+=G.w('M'+(x+66+29)+',110 H'+(x+66),'c'+k,n['c'+k])+G.t(x+70,102,'c'+k,'nl','c'+k);
+    }
+    h+=G.w('M60,110 H22','out_co',n.co)+G.t(4,96,'cout='+n.co,'sm','out_co');
+    h+=G.w('M440,110 H411','in_ci',n.ci)+G.t(414,96,'cin='+n.ci,'sm','in_ci');
+    h+=G.t(8,250,'El acarreo viaja de derecha a izquierda, del bit 0 al bit 3.','nl');
+    return h;
+  }
+  function svgAddFunc(n){
+    var h=G.bus('M40,70 H190','in_a',n.av,120,70,4)+G.t(10,76,'a','lb','in_a')+G.t(56,60,n.A,'vt','in_a');
+    h+=G.bus('M40,150 H190','in_b',n.bv,120,150,4)+G.t(10,156,'b','lb','in_b')+G.t(56,140,n.B,'vt','in_b');
+    h+=G.w('M250,240 V200','in_ci',n.ci)+G.t(258,236,'cin = '+n.ci,'sm','in_ci');
+    h+=G.box(190,40,120,160,'+','add','sumador');
+    h+=G.bus('M310,90 H420','out_s',n.sv,370,90,4)+G.t(426,96,'s','lb','out_s')+G.t(320,80,n.S,'vt','out_s');
+    h+=G.w('M310,160 H420','out_co',n.co)+G.t(426,166,'cout','sm','out_co');
+    return h;
+  }
+  var addIns=[];for(kk=0;kk<4;kk++)addIns.push({k:'b'+kk,sw:kk});for(kk=0;kk<4;kk++)addIns.push({k:'a'+kk,sw:4+kk});addIns.push({k:'ci',sw:8});
+  function addSim(names,cur){var sets=[[10,11,0],[7,1,0],[15,15,1],[3,4,1],[v4(cur,'a'),v4(cur,'b'),cur.ci]],cs=sets.map(function(p){var c={ci:p[2]};for(var k=0;k<4;k++){c['a'+k]=(p[0]>>k)&1;c['b'+k]=(p[1]>>k)&1;}return c;});
+    var r=simCases(cs,addNets,function(t,r){return 't='+t+' a='+r.av+' b='+r.bv+' cin='+r.ci+' cout='+r.co+' s='+r.sv;},[['av','a',true],['bv','b',true],['ci','cin'],['sv','s',true,'alt2'],['co','cout',false,'alt2']],names,cur);r.cell=16;r.cur=4;r.note='El primero es el ejemplo de clase, 1010 + 1011. El último caso es el de tus interruptores.';return r;}
+  var addTb='`timescale 1ns / 1ns\nmodule sumador4_TB;\n  reg  [3:0] a, b;\n  reg  cin;\n  wire [3:0] s;\n  wire cout;\n  integer n, errores = 0;\n\n  sumador4 UUT (.a(a), .b(b), .cin(cin), .s(s), .cout(cout));\n\n  // Autocomprobación con valores al azar\n  initial begin\n    for (n = 0; n < 100; n = n + 1) begin\n      a = $random;  b = $random;  cin = $random;\n      #10;\n      if ({cout, s} !== a + b + cin) begin\n        errores = errores + 1;\n        $display("Falla: %d + %d + %d = %d", a, b, cin, {cout, s});\n      end\n    end\n    if (errores == 0) $display("PRUEBA EXITOSA");\n    else              $display("%0d errores", errores);\n    $finish;\n  end\nendmodule';
+  ED.dual($('#vd-add'),{
+    title:'Sumador de 4 bits',
+    intro:'Complemento: a en SW[7:4], b en SW[3:0] y el acarreo de entrada en SW[8]. La suma sale en LEDR[3:0] y el acarreo final en LEDR[4].',
+    slides:[['Circuitos aritméticos (teoría)','presentaciones/u4-circuitos-aritmeticos.pdf'],['05 Concatenación','presentaciones/v-05-elementos-de-memoria.pdf']],
+    ins:addIns,outs:[{k:'s0',led:0},{k:'s1',led:1},{k:'s2',led:2},{k:'s3',led:3},{k:'co',led:4}],names:{s0:'s[0]',s1:'s[1]',s2:'s[2]',s3:'s[3]',co:'cout',ci:'cin',A:'a',B:'b',S:'s'},evalf:addNets,sim:addSim,viewBox:'0 0 460 260',
+    tb:function(){return addTb;},top:function(){return ED.topBoard({mod:'sumador4',conns:[['a','SW[7:4]'],['b','SW[3:0]'],['cin','SW[8]'],['s','LEDR[3:0]'],['cout','LEDR[4]']],led:5});},
+    variants:[
+      {key:'est',label:'Estructural (sumadores completos)',svg:svgAddChain,
+       note:'Cuatro sumadores completos conectados en cascada. Cada acarreo de salida entra como acarreo de entrada del siguiente bit.',
+       code:['// Sumador completo de 1 bit','module full_adder(a, b, ci, s, co);','\tinput a, b, ci;','\toutput s, co;','\tassign s  = ci ^ a ^ b;','\tassign co = (a & b) | (ci & a) | (ci & b);','endmodule','','module sumador4(a, b, cin, s, cout);','\tinput [3:0] a, b;  //# in_a0 in_a1 in_a2 in_a3 in_b0 in_b1 in_b2 in_b3 //= A','\tinput cin;  //# in_ci','\toutput [3:0] s;  //# s0 s1 s2 s3 //= S','\toutput cout;  //# out_co','\twire c1, c2, c3;  //# c1 c2 c3','','\tfull_adder fa0 (a[0], b[0], cin, s[0], c1);  //# fa0 in_a0 in_b0 in_ci s0 c1','\tfull_adder fa1 (a[1], b[1], c1,  s[1], c2);  //# fa1 in_a1 in_b1 c1 s1 c2','\tfull_adder fa2 (a[2], b[2], c2,  s[2], c3);  //# fa2 in_a2 in_b2 c2 s2 c3','\tfull_adder fa3 (a[3], b[3], c3,  s[3], cout);  //# fa3 in_a3 in_b3 c3 s3 out_co //= co','','endmodule'].join('\n')},
+      {key:'func',label:'Funcional (operador +)',svg:svgAddFunc,
+       note:'Con el operador + y una concatenación: {cout, s} es un vector de 5 bits que recibe la suma completa, acarreo incluido.',
+       code:['module sumador4(a, b, cin, s, cout);','\tinput [3:0] a, b;  //# in_a in_b //= A','\tinput cin;  //# in_ci //= ci','\toutput [3:0] s;  //# out_s','\toutput cout;  //# out_co','','\tassign {cout, s} = a + b + cin;  //# add out_s out_co //= tot','','endmodule'].join('\n')}
+    ]
+  });
+})();
+</script>
+</body>
+</html>

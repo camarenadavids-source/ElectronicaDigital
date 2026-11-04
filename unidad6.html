@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unidad 6 · Máquinas de estados</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unidad 6 de Electrónica Digital: FSM Moore y Mealy, diseñador de detectores de secuencia y ejemplos en Verilog para la DE1-SoC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Unidad 6</p>
+        <h1>Máquinas de estados finitos</h1>
+        <p class="lead">Un modelo para diseñar circuitos que siguen una secuencia de pasos. Elige una secuencia y el diseñador arma el diagrama de estados, la tabla de excitación, las ecuaciones y el código Verilog. Después la pruebas bit por bit.</p>
+        <nav class="toc" aria-label="Contenido de la unidad">
+          <a href="#fsm">6.1 Qué es una FSM</a><a href="#tipos">6.2 Moore y Mealy</a><a href="#diseno">6.3 Diseño de un detector</a><a href="#preguntas">Preguntas</a>
+        </nav>
+      </div>
+      <div class="side"><p class="counter">1 presentación de clase en PDF</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="fsm" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">6.1</span><h2>Qué es una máquina de estados</h2></div>
+      <div class="slinks"><a href="presentaciones/u6-maquinas-de-estados.pdf" target="_blank" rel="noopener">Máquinas de estados finitos</a></div>
+      <div class="prose">
+        <p>Una <b>máquina de estados finitos</b> (FSM, <i>Finite State Machine</i>) es un modelo matemático para diseñar sistemas digitales. Tiene un conjunto finito de <b>estados</b> y <b>transiciones</b> entre ellos, controladas por las entradas.</p>
+        <p>Se usa en control de procesos, protocolos de comunicación e inteligencia artificial, porque modela el comportamiento secuencial de un sistema. En un diagrama de estados, cada círculo es un estado y cada flecha una transición con el valor de la entrada que la provoca.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tipos" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">6.2</span><h2>Moore y Mealy</h2></div>
+      <div class="twocol">
+        <div class="demo" style="margin-top:0">
+          <div class="demo-head"><h3>FSM tipo Moore</h3></div>
+          <p style="font-size:15px">Las salidas dependen <b>únicamente del estado presente</b>. En el diagrama, la salida se escribe dentro del estado.</p>
+          <div class="mb">Q<sub>n</sub> = F(Q<sub>p</sub>, X) &nbsp;·&nbsp; Y = F(Q<sub>p</sub>)</div>
+          <svg class="gatesvg" viewBox="0 0 440 150" style="margin-top:10px" aria-label="Diagrama general Moore"><path class="w0" d="M10,80 H70"/><rect class="blk" x="70" y="55" width="100" height="50" rx="6"/><text class="sm" x="120" y="77" text-anchor="middle">Circuito</text><text class="sm" x="120" y="92" text-anchor="middle">estado siguiente</text><path class="w0" d="M170,80 H200"/><rect class="act" x="200" y="55" width="50" height="50" rx="4"/><text class="sm" x="225" y="85" text-anchor="middle">Q</text><path class="w0" d="M250,80 H290"/><rect class="blk" x="290" y="55" width="90" height="50" rx="6"/><text class="sm" x="335" y="77" text-anchor="middle">Circuito</text><text class="sm" x="335" y="92" text-anchor="middle">salidas</text><path class="w0" d="M380,80 H430"/><path class="w0" d="M270,80 V30 H50 V80"/><text class="lb" x="12" y="72">X</text><text class="lb" x="416" y="72">Y</text><text class="sm" x="180" y="72">Qn</text><text class="sm" x="256" y="72">Qp</text></svg>
+        </div>
+        <div class="demo" style="margin-top:0">
+          <div class="demo-head"><h3>FSM tipo Mealy</h3></div>
+          <p style="font-size:15px">Las salidas dependen <b>del estado presente y de las entradas</b>. En el diagrama, entrada y salida se escriben sobre cada transición: X / Y.</p>
+          <div class="mb">Q<sub>n</sub> = F(Q<sub>p</sub>, X) &nbsp;·&nbsp; Y = F(Q<sub>p</sub>, X)</div>
+          <svg class="gatesvg" viewBox="0 0 440 150" style="margin-top:10px" aria-label="Diagrama general Mealy"><path class="w0" d="M10,80 H70"/><rect class="blk" x="70" y="55" width="100" height="50" rx="6"/><text class="sm" x="120" y="77" text-anchor="middle">Circuito</text><text class="sm" x="120" y="92" text-anchor="middle">estado siguiente</text><path class="w0" d="M170,80 H200"/><rect class="act" x="200" y="55" width="50" height="50" rx="4"/><text class="sm" x="225" y="85" text-anchor="middle">Q</text><path class="w0" d="M250,80 H290"/><rect class="blk" x="290" y="55" width="90" height="50" rx="6"/><text class="sm" x="335" y="77" text-anchor="middle">Circuito</text><text class="sm" x="335" y="92" text-anchor="middle">salidas</text><path class="w0" d="M380,80 H430"/><path class="w0" d="M270,80 V30 H50 V80"/><path class="w1" d="M40,80 V130 H320 V105"/><text class="lb" x="12" y="72">X</text><text class="lb" x="416" y="72">Y</text><text class="sm" x="180" y="72">Qn</text><text class="sm" x="256" y="72">Qp</text><text class="sm" x="130" y="145">X también llega a las salidas</text></svg>
+        </div>
+      </div>
+      <div id="vd-moore"></div>
+    </div>
+  </section>
+
+  <section class="section" id="diseno" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">6.3</span><h2>Diseño de un detector de secuencia</h2></div>
+      <div class="prose"><p>El ejemplo de clase: una FSM con una entrada X y una salida Y que se activa al detectar la secuencia <b>101</b>. Sin traslape, al detectar se empieza de cero; con traslape, los últimos bits de una secuencia pueden ser el inicio de la siguiente.</p></div>
+      <div class="demo">
+        <div class="demo-head"><h3>Diseñador de detectores</h3><p>Cambia la secuencia o el tipo. Todo se recalcula: diagrama, tabla, ecuaciones y código.</p></div>
+        <div class="inrow">
+          <div class="field" style="max-width:150px"><label for="fs-seq">Secuencia (2 a 4 bits)</label><input id="fs-seq" value="101" maxlength="4" autocomplete="off" spellcheck="false"></div>
+          <div><span class="tlabel">Tipo</span><div class="segc" id="fs-type"><button type="button" data-v="moore" aria-pressed="true">Moore</button><button type="button" data-v="mealy" aria-pressed="false">Mealy</button></div></div>
+          <div><span class="tlabel">Traslape</span><div class="segc" id="fs-ov"><button type="button" data-v="0" aria-pressed="true">Sin traslape</button><button type="button" data-v="1" aria-pressed="false">Con traslape</button></div></div>
+        </div>
+        <div class="rowbtns"><button type="button" class="btn small" id="fs-ex1">Ejemplo 1 de clase: Moore, sin traslape</button><button type="button" class="btn small" id="fs-ex2">Ejemplo 2 de clase: Mealy, con traslape</button></div>
+        <p class="err" id="fs-err" role="status"></p>
+        <div class="wavebox" style="background:var(--surface);border:1px solid var(--line)"><svg class="statesvg" id="fs-svg" role="img" aria-label="Diagrama de estados"></svg></div>
+        <div class="legend" id="fs-leg"></div>
+
+        <h3 style="font-size:22px;text-transform:uppercase;margin-top:22px">Pruébala</h3>
+        <div class="inrow" style="margin-top:8px">
+          <button type="button" class="btn primary" id="fs-0">Entrada X = 0</button>
+          <button type="button" class="btn primary" id="fs-1">Entrada X = 1</button>
+          <div class="field" style="flex:1 1 200px"><label for="fs-in">Secuencia de prueba</label><input id="fs-in" value="0011010110" autocomplete="off" spellcheck="false"></div>
+          <button type="button" class="btn" id="fs-run">Aplicar secuencia</button>
+          <button type="button" class="btn" id="fs-rst">Reiniciar</button>
+        </div>
+        <div class="answer" id="fs-now"></div>
+        <div class="wavebox" id="fs-wave"></div>
+
+        <h3 style="font-size:22px;text-transform:uppercase;margin-top:22px">Tabla de excitación con flip-flops D</h3>
+        <p style="font-size:14.5px;color:var(--muted);margin-top:4px">Para el flip-flop D, Q<sub>n</sub> = D: las columnas D son iguales al estado siguiente. Los códigos sin estado se marcan d (no importa).</p>
+        <div class="tablewrap" style="margin-top:8px"><table class="tt" id="fs-tt" style="border:1px solid var(--line)"></table></div>
+        <div class="eqs" id="fs-eqs"></div>
+
+        <h3 style="font-size:22px;text-transform:uppercase;margin-top:22px">Código Verilog</h3>
+        <p style="font-size:14.5px;color:var(--muted);margin-top:4px">Con la misma estructura que en la clase de Verilog: un bloque combinacional para el estado siguiente y la salida, y un bloque secuencial para el registro de estado.</p>
+        <div class="codewrap"><button type="button" class="copy" id="fs-copy">Copiar</button><pre class="code" id="fs-code"></pre></div>
+      </div>
+      <div id="vd-mealy"></div>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ponte a prueba</p><h2>Cinco preguntas</h2></div><p class="score" id="qz-score"></p></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="unidad5.html"><small>Anterior · Unidad 5</small><b>Lógica secuencial</b></a>
+        <a href="verilog.html"><small>En paralelo</small><b>Lógica programable con Verilog</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$;
+function binN(x,w){var s=x.toString(2);while(s.length<w)s='0'+s;return s;}
+var FS={seq:'101',type:'moore',ov:0,M:null,cur:0,hist:[],last:null};
+
+/* Construye la máquina a partir de la secuencia */
+function build(seq,type,ov){
+  var L=seq.length;
+  function back(str){for(var k=Math.min(L,str.length);k>0;k--){if(seq.slice(0,k)===str.slice(str.length-k))return k;}return 0;}
+  function backProper(str){for(var k=Math.min(L-1,str.length-1);k>0;k--){if(seq.slice(0,k)===str.slice(str.length-k))return k;}return 0;}
+  var S=type==='moore'?L+1:L,T=[];
+  for(var i=0;i<S;i++){
+    T.push([]);
+    for(var x=0;x<2;x++){
+      var c=String(x),to,y=0;
+      if(type==='moore'){
+        if(i<L)to=back(seq.slice(0,i)+c);
+        else to=ov?back(seq+c):back(c);
+      }else{
+        var str=seq.slice(0,i)+c;
+        if(str===seq){y=1;to=ov?backProper(seq):0;}
+        else to=back(str);
+      }
+      T[i].push({to:to,y:y});
+    }
+  }
+  var nb=Math.max(1,Math.ceil(Math.log2(S)));
+  return {seq:seq,type:type,ov:ov,L:L,S:S,T:T,nb:nb,out:function(s){return type==='moore'&&s===L?1:0;}};
+}
+function meaning(M,i){
+  if(M.type==='moore'&&i===M.L)return 'detectó '+M.seq;
+  return i===0?'inicio: nada reconocido':'reconoció “'+M.seq.slice(0,i)+'”';
+}
+
+/* ---------- Diagrama de estados ---------- */
+function drawFSM(M){
+  var S=M.S,sp=140,x0=104,y=120,r=32,W=x0*2+(S-1)*sp,maxSpan=0,h='',edges={};
+  M.T.forEach(function(row,i){row.forEach(function(t,x){var k=i+'>'+t.to;(edges[k]=edges[k]||{from:i,to:t.to,labs:[],xs:[]});edges[k].labs.push(M.type==='mealy'?x+'/'+t.y:String(x));edges[k].xs.push(x);if(t.to<i)maxSpan=Math.max(maxSpan,i-t.to);});});
+  var H=y+r+40+28*maxSpan+30;
+  var hot=FS.last?FS.last.from+'>'+FS.last.to:'';
+  h+='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+  function X(i){return x0+i*sp;}
+  h+='<path class="tr" d="M'+(X(0)-r-60)+','+y+' H'+(X(0)-r-2)+'" marker-end="url(#ah)"/><text class="so" x="'+(X(0)-r-60)+'" y="'+(y-8)+'">inicio</text>';
+  Object.keys(edges).forEach(function(k){
+    var e=edges[k],a=e.from,b=e.to,isHot=k===hot,cls='tr'+(isHot?' hot':''),mk=isHot?'url(#ah2)':'url(#ah)',lab=e.labs.join(', '),lx,ly,d;
+    if(a===b){d='M'+(X(a)-13)+','+(y-r+2)+' C'+(X(a)-42)+','+(y-r-62)+' '+(X(a)+42)+','+(y-r-62)+' '+(X(a)+13)+','+(y-r+2);lx=X(a);ly=y-r-52;}
+    else if(b===a+1){d='M'+(X(a)+r)+','+y+' H'+(X(b)-r-1);lx=(X(a)+X(b))/2;ly=y-9;}
+    else if(b>a){var dp=-(30+20*(b-a));d='M'+(X(a)+8)+','+(y-r)+' Q'+((X(a)+X(b))/2)+','+(y-r+2*dp)+' '+(X(b)-8)+','+(y-r);lx=(X(a)+X(b))/2;ly=y-r+dp-4;}
+    else{var dep=34+28*(a-b);d='M'+(X(a)-10)+','+(y+r-2)+' Q'+((X(a)+X(b))/2)+','+(y+r+2*dep)+' '+(X(b)+10)+','+(y+r-1);lx=(X(a)+X(b))/2;ly=y+r+dep+4;}
+    h+='<path class="'+cls+'" d="'+d+'" marker-end="'+mk+'"/><text class="tl'+(isHot?' hot':'')+'" x="'+lx+'" y="'+ly+'" text-anchor="middle">'+lab+'</text>';
+  });
+  for(var i=0;i<S;i++){
+    h+='<circle class="st'+(i===FS.cur?' cur':'')+'" cx="'+X(i)+'" cy="'+y+'" r="'+r+'"/>';
+    h+='<text class="sn" x="'+X(i)+'" y="'+(y+(M.type==='moore'?2:7))+'" text-anchor="middle">S'+i+'</text>';
+    if(M.type==='moore')h+='<text class="so" x="'+X(i)+'" y="'+(y+19)+'" text-anchor="middle">Y = '+M.out(i)+'</text>';
+    h+='<text class="so" x="'+(X(i)+r+2)+'" y="'+(y-r-2)+'">'+binN(i,M.nb)+'</text>';
+  }
+  var svg=$('#fs-svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.maxWidth=Math.max(W,360)+'px';svg.innerHTML=h;
+  $('#fs-leg').innerHTML='<span>'+(M.type==='moore'?'Sobre cada flecha: el valor de X que provoca la transición. Dentro del estado: su salida Y.':'Sobre cada flecha: X / Y, la entrada y la salida de esa transición.')+'</span><span>Junto a cada estado: su código binario.</span>'+M.T.map(function(r,i){return '<span><b>S'+i+'</b>: '+meaning(M,i)+'</span>';}).join('');
+}
+
+/* ---------- Tabla, ecuaciones y Verilog ---------- */
+function design(M){
+  var nb=M.nb,N=1<<nb,qn=[],h='',dk=[],yOnes=[],yD=[];
+  for(var k=0;k<nb;k++)qn.push('Q<sub>p'+(nb-1-k)+'</sub>');
+  h+='<thead><tr>'+qn.map(function(q){return '<th>'+q+'</th>';}).join('')+'<th>X</th>'+qn.map(function(q){return '<th>'+q.replace('p','n')+'</th>';}).join('')+qn.map(function(q,i){return '<th>D<sub>'+(nb-1-i)+'</sub></th>';}).join('')+'<th>Y</th></tr></thead><tbody>';
+  var ones=[];for(k=0;k<nb;k++)ones.push([]);var dcs=[];
+  var lastRow=FS.last?((FS.last.from<<1)|FS.last.x):-1;
+  for(var c=0;c<N;c++)for(var x=0;x<2;x++){
+    var row=(c<<1)|x,valid=c<M.S,cells;
+    if(valid){var t=M.T[c][x],nx=binN(t.to,nb),y=M.type==='moore'?M.out(c):t.y;
+      for(k=0;k<nb;k++)if(nx.charAt(k)==='1')ones[k].push(row);
+      if(y)yOnes.push(M.type==='moore'?c:row);
+      cells=nx.split('').map(function(b){return '<td>'+b+'</td>';}).join('')+nx.split('').map(function(b){return '<td><b>'+b+'</b></td>';}).join('')+'<td><b>'+y+'</b></td>';
+    }else{dcs.push(row);if(x===0)yD.push(M.type==='moore'?c:row);if(M.type==='mealy'&&x===1)yD.push(row);
+      cells=new Array(2*nb+1).fill('<td style="color:var(--muted)">d</td>').join('');}
+    h+='<tr'+(row===lastRow?' class="cur"':'')+'>'+binN(c,nb).split('').map(function(b){return '<td>'+b+'</td>';}).join('')+'<td>'+x+'</td>'+cells+'</tr>';
+  }
+  $('#fs-tt').innerHTML=h+'</tbody>';
+  var names=qn.concat(['X']),eqs='';
+  for(k=0;k<nb;k++){var r=ED.qm(nb+1,ones[k],dcs);eqs+='<div><span>D<sub>'+(nb-1-k)+'</sub> = Q<sub>n'+(nb-1-k)+'</sub></span><b>'+ED.sop(r.cover,names)+'</b></div>';}
+  var ry=M.type==='moore'?ED.qm(nb,yOnes,yD.filter(function(v,i,a){return a.indexOf(v)===i;})):ED.qm(nb+1,yOnes,yD);
+  eqs+='<div><span>Y'+(M.type==='moore'?' (solo depende del estado)':' (depende del estado y de X)')+'</span><b>'+ED.sop(ry.cover,M.type==='moore'?qn:names)+'</b></div>';
+  $('#fs-eqs').innerHTML=eqs;
+  $('#fs-code').innerHTML=ED.hlVerilog(verilog(M));
+}
+function verilog(M){
+  var nb=M.nb,w=nb+"'b",nm='detector_'+M.seq+'_'+M.type+(M.ov?'_traslape':''),L=[];
+  L.push('// Detector de la secuencia '+M.seq+' · FSM tipo '+(M.type==='moore'?'Moore':'Mealy')+(M.ov?' con traslape':' sin traslape'));
+  L.push('module '+nm+' (');L.push('  input clk, rstN, x,');L.push('  output reg y');L.push(');');
+  L.push('reg ['+(nb-1)+':0] state, stateNext;');L.push('');
+  L.push('// Estado siguiente y salida (lógica combinacional)');
+  L.push('always @(state, x)');L.push('begin');L.push('  case (state)');
+  for(var i=0;i<M.S;i++){
+    var t0=M.T[i][0],t1=M.T[i][1],lab=(i===M.S-1&&M.S===(1<<nb))?'default':w+binN(i,nb);
+    L.push('    '+lab+': begin  // S'+i);
+    if(M.type==='moore'){
+      L.push('      y = 1\'b'+M.out(i)+';');
+      L.push('      if (x) stateNext = '+w+binN(t1.to,nb)+';');
+      L.push('      else   stateNext = '+w+binN(t0.to,nb)+';');
+    }else{
+      L.push('      if (x) begin');L.push('        y = 1\'b'+t1.y+';');L.push('        stateNext = '+w+binN(t1.to,nb)+';');L.push('      end');
+      L.push('      else begin');L.push('        y = 1\'b'+t0.y+';');L.push('        stateNext = '+w+binN(t0.to,nb)+';');L.push('      end');
+    }
+    L.push('    end');
+  }
+  if(M.S<(1<<nb)){L.push('    default: begin');L.push("      y = 1'b0;");L.push('      stateNext = '+w+binN(0,nb)+';');L.push('    end');}
+  L.push('  endcase');L.push('end');L.push('');
+  L.push('// Registro de estado (lógica secuencial)');
+  L.push('always @(posedge clk or negedge rstN)');L.push('begin');L.push('  if (!rstN)');L.push('    state <= '+w+binN(0,nb)+';');L.push('  else');L.push('    state <= stateNext;');L.push('end');L.push('');L.push('endmodule');
+  return L.join('\n');
+}
+
+/* ---------- Simulación ---------- */
+function stepX(x){
+  var M=FS.M,s=FS.cur,t=M.T[s][x],y=M.type==='moore'?M.out(s):t.y;
+  FS.hist.push({x:x,s:s,y:y,to:t.to});if(FS.hist.length>32)FS.hist.shift();
+  FS.last={from:s,to:t.to,x:x};FS.cur=t.to;
+}
+function renderSim(){
+  var M=FS.M,H=FS.hist,det=H.filter(function(h){return h.y;}).length;
+  var lastY=H.length?H[H.length-1].y:0,nowY=M.type==='moore'?M.out(FS.cur):null;
+  $('#fs-now').innerHTML='Estado actual: S'+FS.cur+' ('+binN(FS.cur,M.nb)+')'+(M.type==='moore'?' · Y = '+nowY:'')+'<small>'+(H.length?'Última entrada: X = '+H[H.length-1].x+'. ':'')+'Detecciones: '+det+'. '+(M.type==='moore'?'En Moore la salida depende del estado, así que Y = 1 aparece en el ciclo siguiente al último bit de la secuencia.':'En Mealy la salida depende también de X, así que Y = 1 aparece en el mismo ciclo que llega el último bit.')+'</small>';
+  $('#fs-wave').innerHTML=ED.wave([{name:'clk',v:H.map(function(){return 1;}).reduce(function(a){return a.concat([1,0]);},[])},{name:'X',v:dbl(H.map(function(h){return h.x;})),cls:'alt'},{name:'estado',v:dbl(H.map(function(h){return 'S'+h.s;})),bus:true},{name:'Y',v:dbl(H.map(function(h){return h.y;})),cls:'alt2'}],{cell:16,label:56});
+  drawFSM(M);design(M);
+}
+function dbl(a){var o=[];a.forEach(function(v){o.push(v,v);});return o;}
+function rebuild(){
+  var s=$('#fs-seq').value.trim(),err=$('#fs-err');
+  if(!/^[01]{2,4}$/.test(s)){err.textContent='La secuencia debe tener de 2 a 4 bits (solo 0 y 1).';return;}
+  err.textContent='';FS.seq=s;FS.M=build(s,FS.type,FS.ov);FS.cur=0;FS.hist=[];FS.last=null;
+  $$('#fs-type button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===FS.type?'true':'false');});
+  $$('#fs-ov button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.v===FS.ov?'true':'false');});
+  renderSim();
+}
+$('#fs-seq').addEventListener('input',rebuild);
+$('#fs-type').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;FS.type=b.dataset.v;rebuild();});
+$('#fs-ov').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;FS.ov=+b.dataset.v;rebuild();});
+$('#fs-ex1').addEventListener('click',function(){$('#fs-seq').value='101';FS.type='moore';FS.ov=0;rebuild();});
+$('#fs-ex2').addEventListener('click',function(){$('#fs-seq').value='101';FS.type='mealy';FS.ov=1;rebuild();});
+$('#fs-0').addEventListener('click',function(){stepX(0);renderSim();});
+$('#fs-1').addEventListener('click',function(){stepX(1);renderSim();});
+$('#fs-rst').addEventListener('click',function(){FS.cur=0;FS.hist=[];FS.last=null;renderSim();});
+$('#fs-run').addEventListener('click',function(){var s=$('#fs-in').value.replace(/[^01]/g,'');if(!s){$('#fs-err').textContent='Escribe una secuencia de 0 y 1 para probar.';return;}$('#fs-err').textContent='';FS.cur=0;FS.hist=[];FS.last=null;s.split('').forEach(function(c){stepX(+c);});renderSim();});
+ED.copyBtn($('#fs-copy'),function(){return verilog(FS.M);});
+
+ED.quiz($('#quiz'),$('#qz-score'),[
+ {q:'En una FSM tipo Moore, las salidas dependen…',o:['de las entradas solamente','del estado presente solamente','del estado presente y de las entradas','del reloj'],a:1,w:'Moore: Y = F(Qp). En Mealy, Y = F(Qp, X).'},
+ {q:'¿Dónde se escribe la salida en un diagrama de estados Mealy?',o:['Dentro de cada estado','Sobre cada transición, junto a la entrada (X / Y)','En la tabla de excitación solamente','No se escribe'],a:1,w:'Como la salida depende de la entrada, se escribe en la transición.'},
+ {q:'Para detectar 101 sin traslape con Moore, ¿cuántos estados se necesitan?',o:['2','3','4','8'],a:2,w:'Uno por cada prefijo reconocido (nada, 1, 10) más el estado de detección: 4 estados.'},
+ {q:'Con flip-flops D, la columna D de la tabla de excitación es…',o:['siempre 0','igual al estado presente','igual al estado siguiente','la salida Y'],a:2,w:'Para el flip-flop D, Qn = D.'},
+ {q:'En la secuencia 10101, ¿cuántas veces detecta 101 una máquina con traslape?',o:['1','2','3','0'],a:1,w:'Con traslape, el último 1 de la primera detección es el primer 1 de la segunda: 10101 contiene 101 dos veces.'}
+]);
+
+rebuild();
+$('#fs-run').click();
+})();
+
+/* ================= EN VERILOG · UNIDAD 6 (FSM Mealy: detector 100 · FSM Moore: máquina expendedora) ================= */
+(function(){
+  var G=ED.G,$=ED.$,bs=ED.bstr;
+  function up(i,p,k){return p[k]===0&&i[k]===1;}
+  function u(dx,dy){var l=Math.sqrt(dx*dx+dy*dy)||1;return [dx/l,dy/l];}
+  function head(x,y,dx,dy,ref,hot){var d=u(dx,dy),b=[x-d[0]*11,y-d[1]*11],nx=-d[1]*5,ny=d[0]*5;
+    return '<polygon data-ref="'+ref+'" class="ah'+(hot?' hot':'')+'" points="'+x.toFixed(1)+','+y.toFixed(1)+' '+(b[0]+nx).toFixed(1)+','+(b[1]+ny).toFixed(1)+' '+(b[0]-nx).toFixed(1)+','+(b[1]-ny).toFixed(1)+'"/>';}
+  /* Arco entre dos estados A y B (centros) con punto de control c; etiqueta en (lx,ly) */
+  function arc(A,B,c,r,ref,lab,lx,ly,hot){
+    var a=u(c[0]-A[0],c[1]-A[1]),b=u(c[0]-B[0],c[1]-B[1]),p1=[A[0]+a[0]*r,A[1]+a[1]*r],p2=[B[0]+b[0]*(r+1),B[1]+b[1]*(r+1)];
+    return '<path data-ref="'+ref+'" class="tr'+(hot?' hot':'')+'" d="M'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' Q'+c[0]+','+c[1]+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+'"/>'+head(p2[0],p2[1],p2[0]-c[0],p2[1]-c[1],ref,hot)+
+      '<text data-ref="'+ref+'" class="tl'+(hot?' hot':'')+'" x="'+lx+'" y="'+ly+'" text-anchor="middle">'+lab+'</text>';}
+  function mid(A,B){return [(A[0]+B[0])/2,(A[1]+B[1])/2];}
+  function loop(A,ang,r,ref,lab,hot){var t=ang*Math.PI/180,e=0.42,L=48;
+    function pt(q,d){return [A[0]+Math.cos(q)*d,A[1]+Math.sin(q)*d];}
+    var p1=pt(t-e,r),p2=pt(t+e,r+1),c1=pt(t-0.55,r+L),c2=pt(t+0.55,r+L),lp=pt(t,r+L+4);
+    return '<path data-ref="'+ref+'" class="tr'+(hot?' hot':'')+'" d="M'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' C'+c1[0].toFixed(1)+','+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+','+c2[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+'"/>'+head(p2[0],p2[1],p2[0]-c2[0],p2[1]-c2[1],ref,hot)+
+      '<text data-ref="'+ref+'" class="tl'+(hot?' hot':'')+'" x="'+lp[0].toFixed(1)+'" y="'+(lp[1]+4).toFixed(1)+'" text-anchor="middle">'+lab+'</text>';}
+  function state(P,r,ref,name,out,cur){return '<circle data-ref="'+ref+'" class="st'+(cur?' cur':'')+'" cx="'+P[0]+'" cy="'+P[1]+'" r="'+r+'"/><text data-ref="'+ref+'" class="sn" x="'+P[0]+'" y="'+(P[1]+(out?1:7))+'" text-anchor="middle">'+name+'</text>'+(out?'<text class="so" x="'+P[0]+'" y="'+(P[1]+16)+'" text-anchor="middle">'+out+'</text>':'');}
+
+  /* ---------- FSM MEALY: DETECTOR DE 100 ---------- */
+  var ML={0:[0,1],1:[2,1],2:[0,1]};           // ML[estado][x] = estado siguiente
+  function mlZ(s,x){return s===2&&x===0?1:0;}
+  function mlNext(i,p,st){if(i.RN===0)return {s:0};if(up(i,p,'CLK'))return {s:ML[st.s][i.x]};return {s:st.s};}
+  function mlNets(i,st){var s=st.s;if(s==='x')return {x:i.x,CLK:i.CLK,RN:i.RN,s:'x',z:'x',sn:'x',sb:"2'bxx"};var nx=ML[s][i.x];return {x:i.x,CLK:i.CLK,RN:i.RN,s:s,z:mlZ(s,i.x),sn:'S'+s,sb:"2'b"+bs(s,2),nx:nx,nxb:"2'b"+bs(nx,2)};}
+  var S0=[230,100],S1=[350,230],S2=[110,230],R=30;
+  function mlSvg(n){
+    var s=n.s,x=n.x,h='',hot=function(a,b,xx){return s===a&&ML[a][x]===b&&x===xx;};
+    h+=loop(S0,-90,R,'t00','0/0',hot(0,0,0));
+    h+=arc(S0,S1,[330,120],R,'t01','1/0',338,150,hot(0,1,1));
+    h+=loop(S1,0,R,'t11','1/0',hot(1,1,1));
+    h+=arc(S1,S2,[230,275],R,'t12','0/0',230,272,hot(1,2,0));
+    h+=arc(S2,S1,[230,190],R,'t21','1/0',230,203,hot(2,1,1));
+    h+=arc(S2,S0,[130,120],R,'t20','0/1',122,150,hot(2,0,0));
+    h+=state(S0,R,'s0','S0','00',s===0)+state(S1,R,'s1','S1','01',s===1)+state(S2,R,'s2','S2','10',s===2);
+    h+=G.t(10,22,'x / z','sm')+G.t(10,40,'abajo de cada estado: su código','nl');
+    var msg=s==='x'?'':(n.z?'z = 1: llegó 1, 0 y ahora x = 0. ¡Secuencia 100!':'Estado '+n.sn+'. Con x = '+x+', el siguiente flanco lleva a S'+n.nx+'.');
+    return h+G.t(10,292,msg,'nl');}
+  var mlCode=['module FSMMealy (','\tinput clk, rstN, x,  //# reg in_x','\toutput reg z',');','\treg [1:0] state, stateNext;  //# reg s0 s1 s2','',
+    '\talways @(state, x)  //# s0 s1 s2','\tbegin','\t\tcase (state)  //# s0 s1 s2 //= sb',
+    '\t\t\t2\'b00: begin  //# s0','\t\t\t\tif (x) begin  //# t01','\t\t\t\t\tz = 1\'b0;  //# t01','\t\t\t\t\tstateNext = 2\'b01;  //# t01','\t\t\t\tend','\t\t\t\telse begin  //# t00','\t\t\t\t\tz = 1\'b0;  //# t00','\t\t\t\t\tstateNext = 2\'b00;  //# t00','\t\t\t\tend','\t\t\tend',
+    '\t\t\t2\'b01: begin  //# s1','\t\t\t\tif (x) begin  //# t11','\t\t\t\t\tz = 1\'b0;  //# t11','\t\t\t\t\tstateNext = 2\'b01;  //# t11','\t\t\t\tend','\t\t\t\telse begin  //# t12','\t\t\t\t\tz = 1\'b0;  //# t12','\t\t\t\t\tstateNext = 2\'b10;  //# t12','\t\t\t\tend','\t\t\tend',
+    '\t\t\tdefault: begin  //# s2','\t\t\t\tif (x) begin  //# t21','\t\t\t\t\tz = 1\'b0;  //# t21','\t\t\t\t\tstateNext = 2\'b01;  //# t21','\t\t\t\tend','\t\t\t\telse begin  //# t20','\t\t\t\t\tz = 1\'b1;  //# t20 //= z','\t\t\t\t\tstateNext = 2\'b00;  //# t20','\t\t\t\tend','\t\t\tend',
+    '\t\tendcase','\tend','',
+    '\talways @(posedge clk or negedge rstN)  //# reg','\tbegin','\t\tif (!rstN) begin  //# s0 //= RN','\t\t\tstate <= 2\'b00;  //# s0','\t\tend','\t\telse begin','\t\t\tstate <= stateNext;  //# reg //= nxb','\t\tend','\tend','endmodule'].join('\n');
+  var mlSeq=[1,0,0,1,1,0,0,0,1,0];
+  var mlTb='`timescale 1ns / 1ns\nmodule FSMMealy_TB;\n  reg clk, rstN, x;\n  wire z;\n\n  FSMMealy UUT (.clk(clk), .rstN(rstN), .x(x), .z(z));\n\n  initial clk = 0;\n  always #5 clk = ~clk;\n\n  initial\n    $monitor("t=%0t x=%b state=%b z=%b", $time, x, UUT.state, z);\n\n  initial begin\n    rstN = 0; x = 0;\n    #20 rstN = 1;\n    // secuencia de entrada: '+mlSeq.join(' ')+'\n'+mlSeq.map(function(b,i){return '    '+(i?'#10 ':'')+'x = '+b+';';}).join('\n')+'\n    #20 $finish;\n  end\nendmodule';
+  function mlSim(){var ev=[[0,{RN:0,x:0}],[20,{RN:1}]];mlSeq.forEach(function(b,i){ev.push([20+10*i,{x:b}]);});
+    return ED.seqSim({T:130,res:5,cell:14,clk:{k:'CLK',half:5},init:{},ev:ev,state0:{s:'x'},next:function(i,p,st){if(st.s==='x'&&i.RN!==0)return st;return mlNext(i,p,st);},evalf:mlNets,
+      mon:function(i,n){return 'x='+i.x+' state='+(n.s==='x'?'xx':bs(n.s,2))+' z='+n.z;},sigs:[['CLK','clk'],['RN','rstN'],['x','x'],['sn','state',true],['z','z',false,'alt2']],
+      note:'En Mealy z depende de x en ese momento, sin esperar al reloj. Por eso se lee justo antes de cada flanco de subida: entre t = 35 y 40 z ya vale 1 porque x sigue en 0, y el tercer dato confirma la secuencia en el flanco de t = 45.'});}
+  ED.dual($('#vd-mealy'),{
+    title:'FSM Mealy · detector de 100',
+    intro:'El ejemplo de la presentación de máquinas de estados: z = 1 cuando los tres últimos datos de x son 1, 0, 0. Dos bloques always: uno combinacional (estado siguiente y salida, con =) y uno secuencial (registro de estado, con &lt;=).',
+    slides:[['09 Máquinas de estados','presentaciones/v-09-maquinas-de-estados-finitos.pdf']],lesson:'verilog.html#v11',
+    ins:[{k:'x',sw:0},{k:'CLK',key:0},{k:'RN',key:1}],outs:[{k:'z',led:0}],state0:{s:0},next:mlNext,evalf:mlNets,sim:mlSim,viewBox:'0 0 460 300',
+    names:{sb:'state',nxb:'stateNext',RN:'rstN'},hist:[['CLK','clk · KEY[0]'],['RN','rstN · KEY[1]'],['x','x'],['sn','state',true],['z','z',false,'alt2']],
+    hint:'Pon x en SW[0] y da un pulso con KEY[0] por cada dato. Prueba 1, 0, 0: z (LEDR[0]) se enciende antes del tercer pulso.',
+    tb:function(){return mlTb;},top:function(){return ED.topBoard({mod:'FSMMealy',key:true,conns:[['clk','KEY[0]'],['rstN','KEY[1]'],['x','SW[0]'],['z','LEDR[0]']],led:1});},
+    variants:[{key:'p',label:'Código de la presentación',svg:mlSvg,code:mlCode,
+      note:'En dorado, el estado presente y la transición que tomará el siguiente flanco. default cubre los códigos 2\'b10 (S2) y 2\'b11.'}]
+  });
+
+  /* ---------- FSM MOORE: MÁQUINA EXPENDEDORA ---------- */
+  var OUT=[[0,0],[0,0],[0,0],[1,0],[1,1]];   // [P, C] por estado
+  function moNs(s,U,D){if(s===3||s===4)return 0;if(U===1)return s+1;if(D===1)return s+2;return s;}
+  function moNext(i,p,st){if(i.RN===0)return {s:0};if(up(i,p,'CLK'))return {s:moNs(st.s,i.U,i.D)};return {s:st.s};}
+  function moNets(i,st){var s=st.s;if(s==='x')return {U:i.U,D:i.D,CLK:i.CLK,RN:i.RN,s:'x',sn:'x',P:'x',C:'x'};var nx=moNs(s,i.U,i.D);
+    return {U:i.U,D:i.D,CLK:i.CLK,RN:i.RN,s:s,sn:'S'+s,sd:s,P:OUT[s][0],C:OUT[s][1],nx:nx,nxd:nx};}
+  var M=[[230,85],[390,190],[230,295],[230,190],[70,190]],r=28;
+  function moSvg(n){
+    var s=n.s,h='';function hot(a,b,cond){return s===a&&n.nx===b&&cond;}
+    var U=n.U,D=n.D,stay=!U&&!D;
+    h+=loop(M[0],-90,r,'t00','00',hot(0,0,stay));
+    h+=arc(M[0],M[1],[360,80],r,'t01','01',338,104,hot(0,1,U===1));
+    h+=arc(M[0],M[2],[150,190],r,'t02','10',166,150,hot(0,2,!U&&D===1));
+    h+=loop(M[1],-60,r,'t11','00',hot(1,1,stay));
+    h+=arc(M[1],M[3],mid(M[1],M[3]),r,'t13','10',310,182,hot(1,3,!U&&D===1));
+    h+=arc(M[1],M[2],[380,290],r,'t12','01',356,276,hot(1,2,U===1));
+    h+=loop(M[2],90,r,'t22','00',hot(2,2,stay));
+    h+=arc(M[2],M[3],mid(M[2],M[3]),r,'t23','01',246,246,hot(2,3,U===1));
+    h+=arc(M[2],M[4],[80,290],r,'t24','10',104,276,hot(2,4,!U&&D===1));
+    h+=arc(M[3],M[0],mid(M[3],M[0]),r,'t30','XX',248,142,s===3);
+    h+=arc(M[4],M[0],[90,90],r,'t40','XX',104,108,s===4);
+    for(var k=0;k<5;k++)h+=state(M[k],r,'s'+k,'S'+k,''+OUT[k][0]+OUT[k][1],s===k);
+    h+=G.t(10,22,'D U','sm')+G.t(10,40,'en el estado: P C','nl');
+    var msg=s==='x'?'':(s===3?'Entraron $3: P = 1 entrega el producto.':s===4?'Entraron $4: P = 1 y C = 1 da $1 de cambio.':'Llevas $'+s+'. El siguiente flanco lleva a S'+n.nx+'.');
+    return h+G.t(10,394,msg,'nl');}
+  function caseCoin(k,a,b){return ['\t\t\t'+k+': begin  //# s'+k,'\t\t\t\tif (U == 1)  //# t'+k+a,'\t\t\t\t\tstatenext = '+a+';  //# t'+k+a,'\t\t\t\telse if (D == 1)  //# t'+k+b,'\t\t\t\t\tstatenext = '+b+';  //# t'+k+b,'\t\t\t\telse','\t\t\t\t\tstatenext = state;  //# t'+k+k,'\t\t\t\tC = 0;  //# s'+k,'\t\t\t\tP = 0;  //# s'+k,'\t\t\tend'];}
+  var moCode=['module FSMMoore (','\tinput clk, rstN, U, D,  //# in_u in_d','\toutput reg P, C',');','\treg [2:0] state, statenext;  //# s0 s1 s2 s3 s4','',
+    '\talways @ (state, U, D) begin  //# s0 s1 s2 s3 s4','\t\tcase (state)  //# s0 s1 s2 s3 s4 //= sd'].concat(caseCoin(0,1,2),caseCoin(1,2,3),caseCoin(2,3,4),
+    ['\t\t\t3: begin  //# s3','\t\t\t\tstatenext = 0;  //# t30','\t\t\t\tC = 0;  //# s3','\t\t\t\tP = 1;  //# s3','\t\t\tend','\t\t\tdefault: begin  //# s4','\t\t\t\tstatenext = 0;  //# t40','\t\t\t\tC = 1;  //# s4 //= C','\t\t\t\tP = 1;  //# s4 //= P','\t\t\tend','\t\tendcase','\tend','',
+    '\talways @(posedge clk or negedge rstN)','\tbegin','\t\tif (!rstN) begin  //# s0 //= RN','\t\t\tstate <= 0;  //# s0','\t\tend','\t\telse begin','\t\t\tstate <= statenext;  //# s0 s1 s2 s3 s4 //= nxd','\t\tend','\tend','endmodule']).join('\n');
+  var moTb='`timescale 1ns / 1ns\nmodule FSMMoore_TB;\n  reg clk, rstN, U, D;\n  wire P, C;\n\n  FSMMoore UUT (.clk(clk), .rstN(rstN), .U(U), .D(D), .P(P), .C(C));\n\n  initial clk = 0;\n  always #5 clk = ~clk;\n\n  initial\n    $monitor("t=%0t state=%0d U=%b D=%b P=%b C=%b", $time, UUT.state, U, D, P, C);\n\n  initial begin\n    rstN = 0; U = 0; D = 0;\n    #20 rstN = 1;\n    #10 U = 1;  #10 U = 0;   // moneda de $1\n    #20 D = 1;  #10 D = 0;   // moneda de $2: suman $3, entrega el producto\n    #30 D = 1;  #10 D = 0;   // $2\n    #20 D = 1;  #10 D = 0;   // $2: suman $4, producto y cambio\n    #40 $finish;\n  end\nendmodule';
+  function moSim(){var ev=[[0,{RN:0,U:0,D:0}],[20,{RN:1}],[30,{U:1}],[40,{U:0}],[60,{D:1}],[70,{D:0}],[100,{D:1}],[110,{D:0}],[130,{D:1}],[140,{D:0}]];
+    return ED.seqSim({T:180,res:5,cell:12,clk:{k:'CLK',half:5},init:{},ev:ev,state0:{s:'x'},next:function(i,p,st){if(st.s==='x'&&i.RN!==0)return st;return moNext(i,p,st);},evalf:moNets,
+      mon:function(i,n){return 'state='+n.s+' U='+i.U+' D='+i.D+' P='+n.P+' C='+n.C;},sigs:[['CLK','clk'],['RN','rstN'],['U','U'],['D','D'],['sn','state',true],['P','P',false,'alt2'],['C','C',false,'alt2']],
+      note:'Cada moneda dura un solo ciclo de reloj. P y C solo cambian con el estado: en Moore la salida espera al flanco.'});}
+  ED.dual($('#vd-moore'),{
+    title:'FSM Moore · máquina expendedora',
+    intro:'El ejemplo de la presentación: el producto cuesta $3 y acepta monedas de $1 (U) y $2 (D). P entrega el producto y C da $1 de cambio. Las salidas dependen solo del estado.',
+    slides:[['09 Máquinas de estados','presentaciones/v-09-maquinas-de-estados-finitos.pdf']],lesson:'verilog.html#v11',
+    ins:[{k:'U',sw:0},{k:'D',sw:1},{k:'CLK',key:0},{k:'RN',key:1}],outs:[{k:'P',led:0},{k:'C',led:1}],state0:{s:0},next:moNext,evalf:moNets,sim:moSim,viewBox:'0 0 460 400',
+    names:{sd:'state',nxd:'statenext',RN:'rstN'},hist:[['CLK','clk · KEY[0]'],['RN','rstN · KEY[1]'],['U','U'],['D','D'],['sn','state',true],['P','P',false,'alt2'],['C','C',false,'alt2']],
+    hint:'Una moneda = un pulso: sube U (SW[0]) o D (SW[1]), presiona KEY[0] y regresa el interruptor a 0. Si lo dejas arriba, cada pulso cuenta otra moneda.',
+    tb:function(){return moTb;},top:function(){return ED.topBoard({mod:'FSMMoore',key:true,conns:[['clk','KEY[0]'],['rstN','KEY[1]'],['U','SW[0]'],['D','SW[1]'],['P','LEDR[0]'],['C','LEDR[1]']],led:2});},
+    variants:[{key:'p',label:'Código de la presentación',svg:moSvg,code:moCode,
+      note:'Con U = D = 1 el código atiende primero a U, porque el if revisa U antes que D. En la presentación ese caso aparece en el lazo del diagrama (00 11), pero el código no lo trata así.'}]
+  });
+})();
+</script>
+</body>
+</html>
