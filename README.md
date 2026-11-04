@@ -19,21 +19,3 @@ Sitio estático del curso de Electrónica Digital (DICIS, Universidad de Guanaju
 | `assets/comun.js` | Funciones compartidas (cuestionarios, gráficas, ruido) |
 | `presentaciones/` | Diapositivas en PDF. Nombre sugerido: `u<unidad>-<tema>.pdf` |
 
-## Ver el sitio en tu computadora
-
-Abre `index.html` con doble clic. Todo funciona sin internet, excepto las fuentes tipográficas.
-
-## Publicarlo gratis en GitHub Pages
-
-1. Crea una cuenta en github.com y un repositorio **público**, por ejemplo `electronica-digital`.
-2. En el repositorio, elige **Add file → Upload files** y arrastra el *contenido* de esta carpeta (no la carpeta misma), con las subcarpetas `assets` y `presentaciones`.
-3. Ve a **Settings → Pages**. En *Source* elige **Deploy from a branch**, rama `main`, carpeta `/ (root)` y guarda.
-4. En uno o dos minutos el sitio queda en `https://<tu-usuario>.github.io/electronica-digital/`.
-
-Para actualizarlo, vuelve a subir los archivos que cambiaron; GitHub Pages se actualiza solo.
-
-## Agregar un tema nuevo
-
-1. Copia `unidad1.html` como plantilla y cambia su contenido.
-2. Pon el PDF de la clase en `presentaciones/`.
-3. En `index.html`, dentro de `UNITS`, agrega `href:'archivo.html'` al tema para que aparezca como “Interactivo disponible”.
