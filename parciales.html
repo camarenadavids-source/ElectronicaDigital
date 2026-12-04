@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exámenes de práctica · Electrónica Digital</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Primer y segundo parcial de Electrónica Digital con solución paso a paso: numeración, punto fijo y flotante, Karnaugh, circuitos combinacionales, contadores, máquinas de estados y Verilog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Inicio">
+      <span class="chip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span><b>ELECTRÓNICA DIGITAL</b><span>DICIS · Universidad de Guanajuato</span></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="index.html">Inicio</a>
+      <a href="index.html#temario">Temario</a>
+      <a href="parciales.html" class="on">Exámenes</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mod-hero">
+    <div class="wrap">
+      <div>
+        <p class="crumb"><a href="index.html#temario">Temario</a> / Exámenes</p>
+        <h1>Exámenes de práctica</h1>
+        <p class="lead">Dos exámenes del curso con su solución completa. Resuélvelos primero en papel, como en el salón, y abre la solución solo para revisar tu procedimiento.</p>
+        <nav class="toc" aria-label="Exámenes">
+          <a href="#p1">Primer parcial · Unidad 2</a><a href="#p2">Segundo parcial · Unidades 3 a 6</a>
+        </nav>
+      </div>
+      <div class="side">
+        <div class="slides-chip"><b>Cómo practicar</b>1. Resuelve todo sin ver las soluciones.<br>2. Revisa problema por problema.<br>3. Si fallaste, repasa el tema que se indica.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRIMER PARCIAL ============ -->
+  <section class="section exam" id="p1" style="scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">1º</span><h2>Primer parcial</h2></div>
+      <div class="exbar">
+        <p class="exmeta">Unidad 2 · Sistemas y formatos de numeración · <b>10 puntos</b></p>
+        <div class="exbtns">
+          <button type="button" class="btn small" data-all="p1">Mostrar todas las soluciones</button>
+          <button type="button" class="btn small" data-print="p1" data-sol="0">Imprimir examen</button>
+          <button type="button" class="btn small primary" data-print="p1" data-sol="1">Imprimir con soluciones</button>
+        </div>
+      </div>
+      <div class="print-only exname">Examen Electrónica Digital · Primer parcial<br>Nombre: ______________________________________________</div>
+      <p class="note"><b>Instrucciones.</b> Contestar de manera legible. Un problema sin procedimiento no es válido. En punto fijo, el formato m.n b tiene m bits enteros (incluye el bit de signo) y n bits fraccionarios, en complemento a 2.</p>
+
+      <h3 class="exgrp">Conversiones de base <small>1 punto c/u</small></h3>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">1</span><div class="exq-st"><p class="mono big">11010110.0111<sub>2</sub> → x<sub>10</sub></p></div><span class="exq-pts">1 punto</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p>Cada bit se multiplica por su peso, 2 elevado a su posición.</p>
+          <pre class="mb pre">Parte entera:      1·2⁷ + 1·2⁶ + 0·2⁵ + 1·2⁴ + 0·2³ + 1·2² + 1·2¹ + 0·2⁰
+                 = 128 + 64 + 16 + 4 + 2 = 214
+Parte fraccionaria: 0·2⁻¹ + 1·2⁻² + 1·2⁻³ + 1·2⁻⁴
+                 = 0.25 + 0.125 + 0.0625 = 0.4375</pre>
+          <p class="res">214.4375<sub>10</sub></p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#cambio">2.2 Cambio de base</a></p>
+      </article>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">2</span><div class="exq-st"><p class="mono big">37251604.35271406<sub>8</sub> → x<sub>16</sub></p></div><span class="exq-pts">1 punto</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p>Se pasa por binario: cada dígito octal se escribe con 3 bits y luego se agrupa de 4 en 4 a partir del punto.</p>
+          <pre class="mb pre">Entera:    3   7   2   5   1   6   0   4
+         011 111 010 101 001 110 000 100
+         → 0111 1101 0101 0011 1000 0100 = 7 D 5 3 8 4
+
+Fracción:  3   5   2   7   1   4   0   6
+         011 101 010 111 001 100 000 110
+         → 0111 0101 0111 0011 0000 0110 = 7 5 7 3 0 6</pre>
+          <p class="res">7D5384.757306<sub>16</sub></p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#cambio">2.2 Cambio de base</a></p>
+      </article>
+
+      <h3 class="exgrp">Punto fijo</h3>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">3</span><div class="exq-st"><p>Escriba <b>21.375</b> en formato de punto fijo 6.5b y escriba <b>−13.6875</b> en formato de punto fijo 6.5b.</p><p class="muted">Es necesario escribir los dos para obtener el punto.</p></div><span class="exq-pts">1 punto</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <pre class="mb pre">21.375:    21 = 10101 → 010101 (6 bits)
+           0.375 = 0.011 → 01100 (5 bits)
+           21.375 = 010101.01100
+
+−13.6875:  13 = 001101 ;  0.6875 = 0.1011 → 10110
+           +13.6875        = 001101.10110
+           Complemento a 1 = 110010.01001
+           + 1 (LSB)       = 110010.01010
+Comprobación: −32 + 16 + 2 + 0.25 + 0.0625 = −13.6875 ✓</pre>
+          <p class="res">21.375 = 010101.01100 &nbsp;|&nbsp; −13.6875 = 110010.01010</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#fijo">2.4 Punto fijo</a> · <a href="unidad2.html#signo">2.3 Enteros con signo</a></p>
+      </article>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">4</span><div class="exq-st"><p>Realice la suma:</p><pre class="mb pre exop">   1101.0111
+ 110101.01
++ 10110.101</pre></div><span class="exq-pts">1 punto</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p>Se alinean los puntos y se completan con ceros hasta tener 4 bits fraccionarios.</p>
+          <pre class="mb pre">  0001101.0111   (13.4375)
+  0110101.0100   (53.25)
++ 0010110.1010   (22.625)
+  ────────────
+  1011001.0101   (89.3125)</pre>
+          <p class="res">1011001.0101<sub>2</sub> = 89.3125<sub>10</sub></p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#fijo">2.4 Punto fijo</a></p>
+      </article>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">5</span><div class="exq-st"><p>Realice la multiplicación:</p><pre class="mb pre exop">  110.1101
+× 1011.011</pre></div><span class="exq-pts">1 punto</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p>Se multiplica sin punto y al final se colocan 4 + 3 = 7 bits fraccionarios.</p>
+          <pre class="mb pre">         1101101
+       × 1011011
+       ─────────
+         1101101
+        1101101
+       0000000
+      1101101
+     1101101
+    0000000
+   1101101
+  ──────────────
+  10011010111111  →  1001101.0111111
+Comprobación: 6.8125 × 11.375 = 77.4921875 ✓</pre>
+          <p class="res">1001101.0111111<sub>2</sub> = 77.4921875<sub>10</sub></p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#fijo">2.4 Punto fijo</a></p>
+      </article>
+
+      <h3 class="exgrp">Punto flotante <small>IEEE 754, 32 bits</small></h3>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">6</span><div class="exq-st"><p>Convierta a decimal el siguiente número en formato de punto flotante de 32 bits:</p><p class="mono big">3E300000</p></div><span class="exq-pts">1 punto</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <pre class="mb pre">3E300000 = 0011 1110 0011 0000 0000 …
+S = 0  |  E = 01111100 = 124  |  M = 0110000…
+Exponente real = 124 − 127 = −3
+Valor = +1.011 × 2⁻³ = 0.001011₂ = 0.125 + 0.03125 + 0.015625</pre>
+          <p class="res">0.171875</p>
+          <p>Compruébalo en el <a href="unidad2.html#flotante">convertidor de punto flotante</a> de la Unidad 2.</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#flotante">2.5 Punto flotante IEEE 754</a></p>
+      </article>
+
+      <p class="exsub">Realice las siguientes operaciones en punto flotante <b>(2 puntos c/u)</b>.</p>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">7</span><div class="exq-st"><p class="mono big">E3500000 × B5600000</p></div><span class="exq-pts">2 puntos</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <pre class="mb pre">E3500000 = 1 | 11000110 | 1010000…  →  −1.101 × 2^(198−127) = −1.101 × 2⁷¹
+B5600000 = 1 | 01101010 | 1100000…  →  −1.11  × 2^(106−127) = −1.11 × 2⁻²¹
+
+Signo:      1 XOR 1 = 0 (positivo)
+Exponente:  198 + 106 − 127 = 177
+Mantisas:   1.101 × 1.11 = 10.11011
+Normalizar: 10.11011 = 1.011011 × 2¹  →  exponente 177 + 1 = 178 = 10110010
+
+Resultado:  0 | 10110010 | 0110110000…
+          = 0101 1001 0011 0110 0000 0000 0000 0000</pre>
+          <p class="res">59360000<sub>16</sub> &nbsp;(1.011011 × 2⁵¹ ≈ +3.2018 × 10¹⁵)</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#aritmetica">2.6 Aritmética en punto flotante</a></p>
+      </article>
+
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">8</span><div class="exq-st"><p class="mono big">9A500000 + 97A00000</p></div><span class="exq-pts">2 puntos</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <pre class="mb pre">9A500000 = 1 | 00110100 | 1010000…  →  −1.101 × 2^(52−127) = −1.101 × 2⁻⁷⁵
+97A00000 = 1 | 00101111 | 0100000…  →  −1.01  × 2^(47−127) = −1.01 × 2⁻⁸⁰
+
+Diferencia de exponentes: 52 − 47 = 5
+→ la mantisa menor se desplaza 5 lugares:  1.01 × 2⁻⁸⁰ = 0.0000101 × 2⁻⁷⁵
+
+Mismo signo → se suman las magnitudes:
+    1.1010000
+  + 0.0000101
+  ───────────
+    1.1010101   (ya normalizado, exponente 52 = 00110100)
+
+Resultado:  1 | 00110100 | 1010101000…
+          = 1001 1010 0101 0101 0000 0000 0000 0000</pre>
+          <p class="res">9A550000<sub>16</sub> &nbsp;(−1.1010101 × 2⁻⁷⁵ ≈ −4.4047 × 10⁻²³)</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad2.html#aritmetica">2.6 Aritmética en punto flotante</a></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ SEGUNDO PARCIAL ============ -->
+  <section class="section exam" id="p2" style="padding-top:16px;scroll-margin-top:64px">
+    <div class="wrap">
+      <div class="sec-title"><span class="k">2º</span><h2>Segundo parcial</h2></div>
+      <div class="exbar">
+        <p class="exmeta">Unidades 3 a 6 y Verilog · <b>10 puntos + 3 extra</b></p>
+        <div class="exbtns">
+          <button type="button" class="btn small" data-all="p2">Mostrar todas las soluciones</button>
+          <button type="button" class="btn small" data-print="p2" data-sol="0">Imprimir examen</button>
+          <button type="button" class="btn small primary" data-print="p2" data-sol="1">Imprimir con soluciones</button>
+        </div>
+      </div>
+      <div class="print-only exname">Segundo parcial: Electrónica Digital<br>Nombre: ______________________________________________</div>
+      <p class="note"><b>Notación.</b> X' es el complemento de X (NOT X); el producto lógico (AND) se escribe por yuxtaposición y la suma lógica (OR) con +. En los mapas, cada grupo tiene un color y su término aparece debajo; un grupo que toca un borde y continúa en el lado opuesto se dibuja abierto hacia ese borde.</p>
+
+      <!-- P1 -->
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">1</span><div class="exq-st"><p><b>Simplificación por mapas de Karnaugh.</b> Dada la siguiente función lógica de 4 variables, obtenga la ecuación booleana mínima en forma de suma de productos usando mapas de Karnaugh.</p><p class="mono big">F(A, B, C, D) = Σm(0, 1, 2, 5, 8, 9, 10, 13, 15)</p></div><span class="exq-pts">2 puntos</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p><b>Paso 1. Colocar los mintérminos.</b> Mapa de 4 variables con filas AB y columnas CD en código Gray (00, 01, 11, 10). Se escribe un 1 en las casillas 0, 1, 2, 5, 8, 9, 10, 13 y 15 y un 0 en el resto.</p>
+          <p><b>Paso 2. Formar los grupos más grandes posibles</b> (potencias de 2):</p>
+          <ul>
+            <li><b class="gc1">B'D'</b> · las cuatro esquinas (m0, m2, m8, m10). Son adyacentes porque el mapa “se enrolla” horizontal y verticalmente. Es esencial: es el único que cubre m2 y m10.</li>
+            <li><b class="gc2">C'D</b> · columna CD = 01 (m1, m5, m9, m13). Es esencial: es el único que cubre m1 y m5.</li>
+            <li><b class="gc3">ABD</b> · m13 y m15. m15 no tiene otro vecino en 1 (m7, m11 y m14 valen 0).</li>
+          </ul>
+          <div class="figs"><figure class="fig"><div data-km="p1"></div><figcaption>Mapa de Karnaugh de F con sus tres grupos.</figcaption></figure></div>
+          <p><b>Paso 3. Ecuación mínima.</b> La suma de los tres implicantes cubre todos los 1 (m13 queda cubierto dos veces, lo cual está permitido).</p>
+          <p class="res">F(A, B, C, D) = B'D' + C'D + ABD</p>
+          <p class="muted">El grupo m0, m1, m8, m9 (B'C') también es un implicante primo, pero es redundante: esas casillas ya están cubiertas por B'D' y C'D.</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad3.html#karnaugh">3.5 Mapas de Karnaugh</a> · <a href="karnaugh.html">Laboratorio de mapas de Karnaugh</a></p>
+      </article>
+
+      <!-- P2 -->
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">2</span><div class="exq-st"><p><b>Diseño de circuito combinacional.</b> Diseñe un circuito convertidor de código de BCD (8421) a código Exceso-3 (XS-3) de 4 bits, cuyas salidas se denominan W X Y Z (W es el bit más significativo). El código Exceso-3 se obtiene sumando 3 al valor del dígito decimal: si entra el 0 (0000), la salida debe ser 0011<sub>XS-3</sub>; si entra un 5 (0101), la salida debe ser 1000<sub>XS-3</sub>, y así para los dígitos del 0 al 9.</p><p class="muted">Las combinaciones de entrada del 10 al 15 se consideran condiciones de “no importa”.</p><ol class="exparts"><li>Presente la tabla de verdad del circuito.</li><li>Muestre los mapas de Karnaugh para cada uno de los 4 bits de salida.</li><li>Obtenga las ecuaciones booleanas simplificadas para cada bit de salida.</li></ol></div><span class="exq-pts">2 puntos</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p><b>1. Tabla de verdad.</b> Para cada dígito N (0–9) la salida es el binario de N + 3. Las combinaciones 1010 a 1111 no son BCD válidas y se marcan con X.</p>
+          <div class="tablewrap"><table class="tt extt" id="p2-tt"></table></div>
+          <p><b>2. Mapas de Karnaugh.</b> Las casillas 10 a 15 son X y se aprovechan para formar grupos más grandes. Una X solo se incluye si ayuda a agrandar un grupo; no es obligatorio cubrirla.</p>
+          <div class="figs"><figure class="fig"><div data-km="W"></div><figcaption>W</figcaption></figure><figure class="fig"><div data-km="X"></div><figcaption>X</figcaption></figure><figure class="fig"><div data-km="Y"></div><figcaption>Y</figcaption></figure><figure class="fig"><div data-km="Z"></div><figcaption>Z</figcaption></figure></div>
+          <p><b>3. Ecuaciones simplificadas.</b></p>
+          <ul>
+            <li><b>W:</b> el grupo de 8 casillas (filas AB = 11 y 10) da A; con ayuda de las X, m6–m7 forman BC y m5–m7 forman BD.</li>
+            <li><b>X:</b> B'C y B'D se forman con las filas superior e inferior (adyacentes por el enrollamiento); m4 se une con la X de m12 para dar BC'D'.</li>
+            <li><b>Y:</b> columna CD = 11 → CD, y columna CD = 00 → C'D'.</li>
+            <li><b>Z:</b> las columnas CD = 00 y CD = 10 son adyacentes (bordes izquierdo y derecho) → D'.</li>
+          </ul>
+          <p class="res">W = A + BC + BD &nbsp;&nbsp; X = B'C + B'D + BC'D'<br>Y = CD + C'D' = (C ⊕ D)' &nbsp;&nbsp; Z = D'</p>
+          <p class="muted">Formas equivalentes con menos compuertas: W = A + B(C + D) y X = B ⊕ (C + D). Ambas se comprueban sustituyendo los diez códigos BCD válidos.</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad4.html#decodificador">4.2 Codificadores y decodificadores</a> · <a href="unidad3.html#karnaugh">3.5 Mapas de Karnaugh</a></p>
+      </article>
+
+      <!-- P3 -->
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">3</span><div class="exq-st"><p><b>Diseño de contadores síncronos.</b> Diseñe un contador síncrono de 3 bits (Q2 Q1 Q0) que genere de forma cíclica la siguiente secuencia:</p><p class="mono big">001 → 100 → 110 → 011 → 111 → 001</p><p>Utilice flip-flops tipo D. Los estados que no aparecen en la secuencia pueden tratarse como condiciones de “no importa”.</p><ol class="exparts"><li>Elabore la tabla de transiciones de estados del contador (estado actual, estado siguiente y entradas de los flip-flops).</li><li>Obtenga las ecuaciones booleanas simplificadas para las entradas de excitación de cada flip-flop (D2, D1, D0).</li><li>Verifique a qué estado pasa el contador si arranca en alguno de los estados no utilizados.</li></ol></div><span class="exq-pts">2 puntos</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <div class="figs one"><figure class="fig"><div id="p3-seq"></div><figcaption>Secuencia del contador (5 estados). En gris, a dónde va cada estado no usado.</figcaption></figure></div>
+          <p><b>1. Tabla de transiciones.</b> En un flip-flop D el estado siguiente es igual a la entrada D (Q⁺ = D), así que las columnas de excitación son una copia del estado siguiente. Los estados 000, 010 y 101 no se usan y se marcan con X.</p>
+          <div class="tablewrap"><table class="tt extt" id="p3-tt"></table></div>
+          <p><b>2. Mapas y ecuaciones de excitación.</b> Mapas de 3 variables: fila Q2, columnas Q1Q0 en código Gray.</p>
+          <div class="figs"><figure class="fig"><div data-km="D2"></div><figcaption>D2</figcaption></figure><figure class="fig"><div data-km="D1"></div><figcaption>D1</figcaption></figure><figure class="fig"><div data-km="D0"></div><figcaption>D0</figcaption></figure></div>
+          <ul>
+            <li><b>D2:</b> los 1 están en m1, m3 y m4. La fila Q2 = 0 completa (con las X de m0 y m2) da Q2'; las columnas 00 y 01 (con las X de m0 y m5) dan Q1'.</li>
+            <li><b>D1:</b> m4 y m6 se agrupan con las X de m0 y m2 en las columnas de los bordes (Q0 = 0) → Q0'; m3 se une con la X de m2 → Q2'Q1.</li>
+            <li><b>D0:</b> los 1 (m3, m6, m7) junto con la X de m2 forman las columnas Q1Q0 = 11 y 10, donde Q1 = 1 → Q1.</li>
+          </ul>
+          <p class="res">D2 = Q2' + Q1' = (Q2·Q1)' &nbsp;&nbsp; D1 = Q0' + Q2'Q1 &nbsp;&nbsp; D0 = Q1</p>
+          <p><b>3. Estados no utilizados (autoarranque).</b> Se sustituyen en las ecuaciones:</p>
+          <div class="tablewrap"><table class="tt extt" style="max-width:520px"><thead><tr><th>Estado no usado Q2Q1Q0</th><th>D2</th><th>D1</th><th>D0</th><th>Pasa a</th></tr></thead><tbody>
+            <tr><td>000</td><td>1</td><td>1</td><td>0</td><td class="l">110 (en la secuencia)</td></tr>
+            <tr><td>010</td><td>1</td><td>1</td><td>1</td><td class="l">111 (en la secuencia)</td></tr>
+            <tr><td>101</td><td>1</td><td>0</td><td>0</td><td class="l">100 (en la secuencia)</td></tr>
+          </tbody></table></div>
+          <p>Todos los estados no utilizados entran a la secuencia principal en un solo pulso de reloj: el contador es autoarrancable y no tiene ciclos parásitos.</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad5.html#contadores">5.5 Contadores</a> · <a href="unidad5.html#flipflops">5.3 Flip-flops</a></p>
+      </article>
+
+      <!-- P4 -->
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">4</span><div class="exq-st"><p><b>Máquina de estados finitos (FSM), arquitectura Moore.</b> Se desea diseñar una FSM tipo Moore que monitorice una señal de entrada secuencial w. La única salida Z debe activarse (Z = 1) cada vez que se detecte el patrón <b>“010”</b>. Se permiten secuencias traslapadas: si la entrada es …01010…, Z se activa con el primer “010” y vuelve a activarse con los últimos tres dígitos, que comparten el 0 intermedio. En cualquier otro caso Z = 0.</p><ol class="exparts"><li>Realice el diagrama de estados detallado para esta máquina de Moore. <b>(2 puntos)</b></li><li>Desarrolle la tabla de estados e identifique las ecuaciones de estado siguiente (con flip-flops D) y de la salida Z. <b>(2 puntos extra)</b></li></ol></div><span class="exq-pts">2 + 2 extra</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p><b>1. Diagrama de estados.</b> En Moore la salida depende solo del estado, así que se necesita un estado propio que indique que se acaba de recibir el patrón completo. Cada estado recuerda el prefijo más largo del patrón que coincide con los últimos bits recibidos:</p>
+          <div class="tablewrap"><table class="tt extt" style="max-width:560px"><thead><tr><th>Estado</th><th>Significado (últimos bits recibidos)</th><th>Z</th></tr></thead><tbody>
+            <tr><td>S0</td><td class="l">Inicio, ningún prefijo útil</td><td>0</td></tr>
+            <tr><td>S1</td><td class="l">Se recibió “0”</td><td>0</td></tr>
+            <tr><td>S2</td><td class="l">Se recibió “01”</td><td>0</td></tr>
+            <tr><td>S3</td><td class="l">Se recibió “010” (patrón detectado)</td><td>1</td></tr>
+          </tbody></table></div>
+          <div class="figs one"><figure class="fig"><div id="p4-fsm"></div><figcaption>Máquina de Moore: la salida se escribe dentro de cada estado; las flechas llevan el valor de w.</figcaption></figure></div>
+          <p><b>Clave del traslape:</b> desde S3 (“010”), si llega w = 1 los últimos bits son “01”, que es otra vez el inicio del patrón; por eso se va a S2 y no a S0. Si llega w = 0, los últimos bits terminan en “0” y se va a S1.</p>
+          <p><b>Ejemplo:</b> w = 0 1 0 1 0 0 1 0 → estados S1, S2, S3, S2, S3, S1, S2, S3 → Z = 0 0 1 0 1 0 0 1. La salida se activa tres veces, dos de ellas por traslape.</p>
+          <p><b>2. Tabla de estados y ecuaciones.</b> Codificación S0 = 00, S1 = 01, S2 = 10, S3 = 11 (Q1 Q0). Con flip-flops D, D1 = Q1⁺ y D0 = Q0⁺.</p>
+          <div class="tablewrap"><table class="tt extt" id="p4-tt"></table></div>
+          <p>Mapas de 3 variables: fila Q1, columnas Q0w en código Gray.</p>
+          <div class="figs"><figure class="fig"><div data-km="F1"></div><figcaption>D1</figcaption></figure><figure class="fig"><div data-km="F0"></div><figcaption>D0</figcaption></figure></div>
+          <ul>
+            <li><b>D1:</b> m3 y m7 forman la columna Q0w = 11 → Q0w; m4 queda aislado (sus vecinos m0, m5 y m6 valen 0) → Q1Q0'w'.</li>
+            <li><b>D0:</b> todas las casillas con w = 0 (columnas de los bordes) valen 1 → w'. Cada vez que llega un 0 el estado siguiente es S1 o S3, ambos con Q0 = 1.</li>
+            <li><b>Z:</b> vale 1 solo en S3 = 11, sin importar w (por ser Moore).</li>
+          </ul>
+          <p class="res">D1 = Q0·w + Q1·Q0'·w' &nbsp;&nbsp; D0 = w' &nbsp;&nbsp; Z = Q1·Q0</p>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad6.html#tipos">6.2 Moore y Mealy</a> · <a href="unidad6.html#diseno">6.3 Diseñador de detectores</a> (prueba la secuencia 010 con traslape)</p>
+      </article>
+
+      <!-- P5 -->
+      <article class="exq">
+        <div class="exq-h"><span class="exq-n">5</span><div class="exq-st"><p><b>Análisis de código HDL y dibujo de circuito.</b> Dibuje el diagrama esquemático a nivel de compuertas y bloques lógicos (flip-flops, sumadores o multiplexores) que representa el siguiente código en Verilog:</p>
+          <div class="codewrap"><pre class="code" id="p5-code"></pre></div>
+          <p>Dibuje las formas de onda de clk, rst, en, cnt[1:0] y clk_out (como en una simulación de ModelSim) de 0 a 200 ns, con un reloj de 10 ns de periodo y el primer flanco de subida en 5 ns, rst = 1 de 0 a 12 ns, y en = 1 de 20 a 110 ns y de 140 ns en adelante (0 en los demás intervalos). <b>(1 punto extra)</b></p></div><span class="exq-pts">2 + 1 extra</span></div>
+        <details class="sol"><summary>Ver solución</summary><div class="sol-b">
+          <p><b>Interpretación del código</b></p>
+          <ul>
+            <li><span class="mono">always @(posedge clk or posedge rst)</span>: cnt se actualiza en el flanco de subida de clk y tiene reset asíncrono. Son 2 flip-flops D con entrada de borrado (CLR).</li>
+            <li><span class="mono">if (rst) cnt &lt;= 2'b00;</span>: rst va a CLR de ambos flip-flops.</li>
+            <li><span class="mono">else if (en) cnt &lt;= cnt + 2'b01;</span>: un sumador de 2 bits calcula cnt + 1 y un multiplexor 2 a 1 controlado por en elige entre el valor incrementado (en = 1) y el actual (en = 0, el registro conserva su valor).</li>
+            <li><span class="mono">assign clk_out = cnt[1];</span>: la salida es el bit más significativo del contador, sin lógica adicional.</li>
+          </ul>
+          <div class="figs"><figure class="fig"><div id="p5-rtl"></div><figcaption>Nivel de bloques (RTL): sumador, multiplexor 2 a 1 y registro de 2 bits con reset asíncrono.</figcaption></figure>
+          <figure class="fig"><div id="p5-gates"></div><figcaption>Nivel de compuertas: dos flip-flops D con CLR, dos XOR y una AND.</figcaption></figure></div>
+          <p><b>A nivel de compuertas.</b> Al desarrollar el sumador y el multiplexor bit a bit: el bit 0 cambia cuando en = 1, y el bit 1 cambia cuando en = 1 y q0 = 1 (acarreo).</p>
+          <p class="res">D0 = q0 ⊕ en &nbsp;&nbsp; D1 = q1 ⊕ (q0 · en) &nbsp;&nbsp; clk_out = q1</p>
+          <p><b>Formas de onda</b> (0 a 200 ns):</p>
+          <div class="wavebox" id="p5-wave"></div>
+          <ul>
+            <li>Mientras rst = 1 (0–12 ns) el contador permanece en 0, aunque haya un flanco de reloj en 5 ns.</li>
+            <li>En 15 ns en todavía vale 0, así que cnt no cambia; el primer incremento ocurre en el flanco de 25 ns.</li>
+            <li>Con en = 1, cnt recorre 0 → 1 → 2 → 3 → 0… y clk_out (= cnt[1]) es una señal cuadrada de periodo 40 ns: la frecuencia del reloj dividida entre 4, con ciclo de trabajo del 50 %.</li>
+            <li>Entre 110 y 140 ns en = 0: cnt se queda en 1 (los flancos de 115, 125 y 135 ns no lo modifican) y clk_out se mantiene en 0. El conteo se reanuda en el flanco de 145 ns.</li>
+          </ul>
+        </div></details>
+        <p class="exq-rel">Repasa: <a href="unidad5.html#vd-count">Contadores en Verilog (vista doble)</a> · <a href="verilog.html#v10">Verilog · 10 Contadores</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section noprint" style="padding-top:8px">
+    <div class="wrap">
+      <div class="next">
+        <a href="index.html#temario"><small>Volver</small><b>Temario completo</b></a>
+        <a href="unidad2.html"><small>Para el primer parcial</small><b>Unidad 2 · Numeración</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Electrónica Digital · Dr. David Camarena Martínez · División de Ingenierías, Campus Irapuato-Salamanca</span>
+    <span class="mono">Prototipo · 2026</span>
+  </div>
+</footer>
+
+<script src="assets/comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $=ED.$,$$=ED.$$,G=ED.G,bs=ED.bstr;
+
+/* ---------- Mapas de Karnaugh estáticos (mismo estilo que el laboratorio) ---------- */
+var GRAY=[0,1,3,2],GC=['var(--g1)','var(--g2)','var(--g3)','var(--g4)','var(--g5)','var(--g6)'];
+function segs(idx,N){
+  var s=idx.filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
+  if(s.length===N)return [{a:0,b:N-1,o1:false,o2:false}];
+  var runs=[],st=s[0],pr=s[0];
+  for(var i=1;i<s.length;i++){if(s[i]===pr+1)pr=s[i];else{runs.push([st,pr]);st=pr=s[i];}}
+  runs.push([st,pr]);
+  if(runs.length===2&&runs[0][0]===0&&runs[1][1]===N-1)return [{a:runs[1][0],b:N-1,o1:false,o2:true},{a:0,b:runs[0][1],o1:true,o2:false}];
+  return runs.map(function(r){return {a:r[0],b:r[1],o1:false,o2:false};});
+}
+/* k={rv,cv,rb (bits de fila),vals:{m:'1'|'X'} (resto 0),groups:[[celdas,término]]} */
+function kmap(k){
+  var rb=k.rb,cb=2,NR=1<<rb,NC=4,rows=rb===1?[0,1]:GRAY,cols=GRAY;
+  function pos(m){return {r:rows.indexOf(m>>cb),c:cols.indexOf(m&3)};}
+  var h='<div class="kmap kstatic" style="--cols:'+NC+';--rows:'+NR+'">';
+  h+='<div class="corner"><span class="cv">'+k.cv+'</span><span class="rv">'+k.rv+'</span></div>';
+  h+='<div class="colheads">'+cols.map(function(c){return '<div>'+bs(c,2)+'</div>';}).join('')+'</div>';
+  h+='<div class="rowheads">'+rows.map(function(r){return '<div>'+bs(r,rb)+'</div>';}).join('')+'</div><div class="cells">';
+  rows.forEach(function(r){cols.forEach(function(c){var m=(r<<cb)|c,v=k.vals[m]||'0';
+    h+='<div class="cell '+(v==='X'?'vx':'v'+v)+'"><small>'+m+'</small>'+v+'</div>';});});
+  h+='<div class="ovl">';
+  k.groups.forEach(function(g,i){
+    var ps=g[0].map(pos),ins=4+(i%4)*4,rs=segs(ps.map(function(p){return p.r;}),NR),cs=segs(ps.map(function(p){return p.c;}),NC);
+    rs.forEach(function(r){cs.forEach(function(c){
+      var top=r.o1?-3:ins,bot=r.o2?-3:ins,lef=c.o1?-3:ins,rig=c.o2?-3:ins;
+      var st='--gc:'+GC[i]+';top:calc('+(r.a*100/NR)+'% + '+top+'px);height:calc('+((r.b-r.a+1)*100/NR)+'% - '+(top+bot)+'px);left:calc('+(c.a*100/NC)+'% + '+lef+'px);width:calc('+((c.b-c.a+1)*100/NC)+'% - '+(lef+rig)+'px);';
+      if(r.o1)st+='border-top-color:transparent;border-top-left-radius:0;border-top-right-radius:0;';
+      if(r.o2)st+='border-bottom-color:transparent;border-bottom-left-radius:0;border-bottom-right-radius:0;';
+      if(c.o1)st+='border-left-color:transparent;border-top-left-radius:0;border-bottom-left-radius:0;';
+      if(c.o2)st+='border-right-color:transparent;border-top-right-radius:0;border-bottom-right-radius:0;';
+      h+='<div class="grp" style="'+st+'"></div>';
+    });});
+  });
+  h+='</div></div></div>';
+  h+='<div class="maplegend">'+k.groups.map(function(g,i){return '<span><i class="sw" style="--gc:'+GC[i]+'"></i><b>'+g[1]+'</b></span>';}).join('')+'</div>';
+  return h;
+}
+function V(ones,xs){var o={};ones.forEach(function(m){o[m]='1';});(xs||[]).forEach(function(m){o[m]='X';});return o;}
+var X15=[10,11,12,13,14,15];
+var KM={
+  p1:{rv:'AB',cv:'CD',rb:2,vals:V([0,1,2,5,8,9,10,13,15]),groups:[[[0,2,8,10],"B'D'"],[[1,5,9,13],"C'D"],[[13,15],'ABD']]},
+  W:{rv:'AB',cv:'CD',rb:2,vals:V([5,6,7,8,9],X15),groups:[[[8,9,10,11,12,13,14,15],'A'],[[6,7,14,15],'BC'],[[5,7,13,15],'BD']]},
+  X:{rv:'AB',cv:'CD',rb:2,vals:V([1,2,3,4,9],X15),groups:[[[2,3,10,11],"B'C"],[[1,3,9,11],"B'D"],[[4,12],"BC'D'"]]},
+  Y:{rv:'AB',cv:'CD',rb:2,vals:V([0,3,4,7,8],X15),groups:[[[3,7,11,15],'CD'],[[0,4,8,12],"C'D'"]]},
+  Z:{rv:'AB',cv:'CD',rb:2,vals:V([0,2,4,6,8],X15),groups:[[[0,2,4,6,8,10,12,14],"D'"]]},
+  D2:{rv:'Q2',cv:'Q1Q0',rb:1,vals:V([1,3,4],[0,2,5]),groups:[[[0,1,2,3],"Q2'"],[[0,1,4,5],"Q1'"]]},
+  D1:{rv:'Q2',cv:'Q1Q0',rb:1,vals:V([3,4,6],[0,2,5]),groups:[[[0,2,4,6],"Q0'"],[[2,3],"Q2'Q1"]]},
+  D0:{rv:'Q2',cv:'Q1Q0',rb:1,vals:V([3,6,7],[0,2,5]),groups:[[[2,3,6,7],'Q1']]},
+  F1:{rv:'Q1',cv:'Q0w',rb:1,vals:V([3,4,7]),groups:[[[3,7],'Q0w'],[[4],"Q1Q0'w'"]]},
+  F0:{rv:'Q1',cv:'Q0w',rb:1,vals:V([0,2,4,6]),groups:[[[0,2,4,6],"w'"]]}
+};
+$$('[data-km]').forEach(function(el){el.innerHTML=kmap(KM[el.dataset.km]);});
+
+/* ---------- Tablas ---------- */
+function table(id,head,rows){var h='<thead><tr>'+head.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(r){h+='<tr'+(r.cls?' class="'+r.cls+'"':'')+'>'+r.map(function(x){var s=String(x);return '<td class="'+(s==='X'?'x':s==='0'?'zero':'')+'">'+s+'</td>';}).join('')+'</tr>';});
+  $('#'+id).innerHTML=h+'</tbody>';}
+var r2=[];for(var n=0;n<16;n++){var row=[n<10?n:'('+n+')'].concat(bs(n,4).split(''));row=row.concat(n<10?bs(n+3,4).split(''):['X','X','X','X']);r2.push(row);}
+table('p2-tt',['Dígito','A','B','C','D','W','X','Y','Z'],r2);
+var NX={1:4,3:7,4:6,6:3,7:1},r3=[];
+for(n=0;n<8;n++){var q=bs(n,3).split(''),nx=NX[n]!==undefined?bs(NX[n],3).split(''):['X','X','X'];var rr=[n].concat(q,nx,nx);if(NX[n]===undefined)rr.cls='unused';r3.push(rr);}
+table('p3-tt',['m','Q2','Q1','Q0','Q2⁺','Q1⁺','Q0⁺','D2','D1','D0'],r3);
+var FN=[[1,0],[1,2],[3,0],[1,2]],r4=[];   // FN[estado][w]
+for(n=0;n<4;n++)for(var w=0;w<2;w++){var s2=FN[n][w];r4.push(['S'+n].concat(bs(n,2).split(''),[w],bs(s2,2).split(''),[n===3?1:0]));}
+table('p4-tt',['Estado','Q1','Q0','w','Q1⁺ = D1','Q0⁺ = D0','Z'],r4);
+
+/* ---------- Flechas y estados (mismo trazo que las FSM de la Unidad 6) ---------- */
+function u(dx,dy){var l=Math.sqrt(dx*dx+dy*dy)||1;return [dx/l,dy/l];}
+function head(x,y,dx,dy,cls){var d=u(dx,dy),b=[x-d[0]*11,y-d[1]*11],nx=-d[1]*5,ny=d[0]*5;
+  return '<polygon class="ah'+(cls?' '+cls:'')+'" points="'+x.toFixed(1)+','+y.toFixed(1)+' '+(b[0]+nx).toFixed(1)+','+(b[1]+ny).toFixed(1)+' '+(b[0]-nx).toFixed(1)+','+(b[1]-ny).toFixed(1)+'"/>';}
+function arc(A,B,c,r,lab,lx,ly,cls){
+  var a=u(c[0]-A[0],c[1]-A[1]),b=u(c[0]-B[0],c[1]-B[1]),p1=[A[0]+a[0]*r,A[1]+a[1]*r],p2=[B[0]+b[0]*(r+1),B[1]+b[1]*(r+1)];
+  return '<path class="tr'+(cls?' '+cls:'')+'" d="M'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' Q'+c[0]+','+c[1]+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+'"/>'+head(p2[0],p2[1],p2[0]-c[0],p2[1]-c[1],cls)+
+    (lab!=null?'<text class="tl" x="'+lx+'" y="'+ly+'" text-anchor="middle">'+lab+'</text>':'');}
+function mid(A,B){return [(A[0]+B[0])/2,(A[1]+B[1])/2];}
+function loop(A,ang,r,lab){var t=ang*Math.PI/180,e=0.42,L=46;
+  function pt(q,d){return [A[0]+Math.cos(q)*d,A[1]+Math.sin(q)*d];}
+  var p1=pt(t-e,r),p2=pt(t+e,r+1),c1=pt(t-0.55,r+L),c2=pt(t+0.55,r+L),lp=pt(t,r+L+4);
+  return '<path class="tr" d="M'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' C'+c1[0].toFixed(1)+','+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+','+c2[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+'"/>'+head(p2[0],p2[1],p2[0]-c2[0],p2[1]-c2[1])+
+    '<text class="tl" x="'+lp[0].toFixed(1)+'" y="'+(lp[1]+4).toFixed(1)+'" text-anchor="middle">'+lab+'</text>';}
+function st(P,r,name,out,cls){return '<circle class="st'+(cls?' '+cls:'')+'" cx="'+P[0]+'" cy="'+P[1]+'" r="'+r+'"/><text class="'+(out?'sn':'sc')+'" x="'+P[0]+'" y="'+(P[1]+(out?1:5))+'" text-anchor="middle">'+name+'</text>'+(out?'<text class="so" x="'+P[0]+'" y="'+(P[1]+17)+'" text-anchor="middle">'+out+'</text>':'');}
+function svg(vb,inner,label){return '<svg class="gatesvg vd-svg exfig" viewBox="'+vb+'" role="img" aria-label="'+label+'">'+inner+'</svg>';}
+
+/* P3: secuencia del contador */
+(function(){
+  var C=[230,150],R=105,r=26,seq=['001','100','110','011','111'],P=[];
+  for(var i=0;i<5;i++){var a=(-90+i*72)*Math.PI/180;P.push([Math.round(C[0]+R*Math.cos(a)),Math.round(C[1]+R*Math.sin(a))]);}
+  var h='';
+  for(i=0;i<5;i++){var A=P[i],B=P[(i+1)%5],m=mid(A,B),o=u(m[0]-C[0],m[1]-C[1]);h+=arc(A,B,[m[0]+o[0]*16,m[1]+o[1]*16],r);}
+  var U=[['000',2,[420,262]],['010',4,[40,40]],['101',1,[420,40]]];
+  U.forEach(function(x){var T=P[x[1]];h+=arc(x[2],T,mid(x[2],T),r,null,0,0,'un');});
+  for(i=0;i<5;i++)h+=st(P[i],r,seq[i]);
+  U.forEach(function(x){h+=st(x[2],r,x[0],null,'un');});
+  $('#p3-seq').innerHTML=svg('0 0 460 300',h,'Secuencia del contador');
+})();
+
+/* P4: Moore detector de 010 */
+(function(){
+  var S=[[95,95],[305,95],[305,255],[95,255]],r=32,h='';
+  h+=loop(S[0],-135,r,'1');
+  h+=arc(S[0],S[1],[200,70],r,'0',200,72);
+  h+=loop(S[1],-45,r,'0');
+  h+=arc(S[1],S[2],[330,175],r,'1',334,180);
+  h+=arc(S[2],S[3],[200,300],r,'0',200,300);
+  h+=arc(S[3],S[2],[200,225],r,'1',200,222);
+  h+=arc(S[2],S[0],[225,135],r,'1',276,204);
+  h+=arc(S[3],S[1],[175,135],r,'0',124,204);
+  for(var i=0;i<4;i++)h+=st(S[i],r,'S'+i,'Z = '+(i===3?1:0),i===3?'cur':'');
+  $('#p4-fsm').innerHTML=svg('0 0 400 330',h,'Diagrama de estados Moore');
+})();
+
+/* P5: código, RTL, compuertas y formas de onda */
+$('#p5-code').innerHTML=ED.hlVerilog('module divisor_por4 (\n  input clk,       // Reloj principal del sistema\n  input rst,       // Reset asíncrono activo en alto\n  input en,        // Habilitación del conteo\n  output clk_out   // Salida de reloj dividida\n);\n  reg [1:0] cnt;\n\n  always @(posedge clk or posedge rst) begin\n    if (rst)\n      cnt <= 2\'b00;\n    else if (en)\n      cnt <= cnt + 2\'b01;\n  end\n\n  assign clk_out = cnt[1];\nendmodule');
+(function(){
+  var h=G.box(60,40,60,40,'+1','inc');
+  h+='<path class="gs" d="M160,30 L190,46 L190,124 L160,140 Z"/>'+G.t(166,64,'1','sm')+G.t(166,114,'0','sm');
+  h+=G.bus('M120,60 H160',null,0)+G.bus('M190,85 H230',null,0,210,85,2);
+  h+=G.w('M175,132 V180',null,0)+G.t(175,196,'en','lb',null,'middle');
+  h+=G.box(230,40,90,90,'REG','reg','2 bits')+'<path class="gsl" d="M243,130 L250,120 L257,130"/>';
+  h+=G.w('M250,130 V180',null,0)+G.t(250,196,'clk','lb',null,'middle');
+  h+=G.w('M300,130 V180',null,0)+G.t(300,196,'rst','lb',null,'middle')+G.t(300,124,'CLR','sm',null,'middle');
+  h+=G.bus('M320,85 H360',null,0)+G.t(326,74,'cnt','lb');
+  h+=G.bus('M360,85 V215 H30 V60 H60',null,0)+G.bus('M30,110 H160',null,0)+G.dot(360,85,0)+G.dot(30,110,0);
+  h+=G.w('M360,85 H400 V40 H440',null,0)+G.t(404,100,'cnt[1]','sm')+G.t(440,30,'clk_out','lb',null,'end');
+  $('#p5-rtl').innerHTML=svg('0 0 460 230',h,'Diagrama RTL del divisor entre 4');
+})();
+(function(){
+  var h='';
+  // FF0 arriba, FF1 abajo (D en y+22, reloj en y+54)
+  h+=G.ff(280,30,'ff0','FF0')+G.ff(280,160,'ff1','FF1');
+  h+=G.t(311,96,'CLR','sm',null,'middle')+G.t(311,226,'CLR','sm',null,'middle');
+  h+=G.w('M311,100 V118',null,0)+G.t(311,132,'rst','sm',null,'middle')+G.w('M311,230 V248',null,0)+G.t(311,262,'rst','sm',null,'middle');
+  h+=G.w('M250,84 H280',null,0)+G.t(246,88,'clk','sm',null,'end')+G.w('M250,214 H280',null,0)+G.t(246,218,'clk','sm',null,'end');
+  // XOR0: q0 ⊕ en
+  h+=G.or(150,52,40,'x0',true)+G.w('M216,52 H280',null,0)+G.t(248,44,'D0','sm',null,'middle');
+  // XOR1: (q0·en) ⊕ q1
+  h+=G.or(150,182,40,'x1',true)+G.w('M216,182 H280',null,0)+G.t(248,174,'D1','sm',null,'middle');
+  // AND q0·en
+  h+=G.and(70,150,34,'a')+G.w('M'+G.andOut(70,34)+',150 H118 V172 H156',null,0);
+  // q0: realimentación por arriba
+  h+=G.w('M342,52 H370 V14 H40 V42 H156',null,0)+G.dot(370,52,0)+G.t(378,48,'q0','sm');
+  h+=G.w('M40,42 V140 H70',null,0)+G.dot(40,42,0);
+  // en
+  h+=G.w('M8,62 H156',null,0)+G.t(8,56,'en','lb')+G.w('M56,62 V160 H70',null,0)+G.dot(56,62,0);
+  // q1 y clk_out
+  h+=G.w('M342,182 H440',null,0)+G.dot(370,182,0)+G.t(440,174,'clk_out','lb',null,'end')+G.t(378,200,'q1','sm');
+  h+=G.w('M370,182 V276 H130 V192 H156',null,0);
+  $('#p5-gates').innerHTML=svg('0 0 460 290',h,'Divisor entre 4 a nivel de compuertas');
+})();
+(function(){
+  var T=200,clk=[],rst=[],en=[],cnt=[],co=[],c=0,ck=0;
+  for(var t=0;t<T;t++){
+    if(t>0&&t%5===0){ck^=1;if(ck&&!(t<12)&&((t>=20&&t<110)||t>=140))c=(c+1)&3;}
+    var r=t<12?1:0;if(r)c=0;
+    clk.push(ck);rst.push(r);en.push((t>=20&&t<110)||t>=140?1:0);cnt.push(bs(c,2));co.push(c>>1);
+  }
+  var cw=3,lw=86,s=ED.wave([{name:'clk',v:clk},{name:'rst',v:rst},{name:'en',v:en},{name:'cnt[1:0]',v:cnt,bus:true},{name:'clk_out',v:co,cls:'alt2'}],{cell:cw,label:lw});
+  var H=5*30+6,W=lw+T*cw+8,ax='';
+  for(t=0;t<=T;t+=20)ax+='<line class="wg" x1="'+(lw+t*cw)+'" y1="'+(H-6)+'" x2="'+(lw+t*cw)+'" y2="'+(H)+'"/><text class="wtk" x="'+(lw+t*cw)+'" y="'+(H+11)+'" text-anchor="middle">'+t+'</text>';
+  s=s.replace('viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"','viewBox="0 0 '+W+' '+(H+16)+'" width="'+W+'" height="'+(H+16)+'"').replace('</svg>',ax+'<text class="wtk" x="'+(lw-6)+'" y="'+(H+11)+'" text-anchor="end">ns</text></svg>');
+  $('#p5-wave').innerHTML=s;
+})();
+
+/* ---------- Mostrar todo e imprimir ---------- */
+$$('details.sol').forEach(function(d){var s=d.querySelector('summary');d.addEventListener('toggle',function(){s.textContent=d.open?'Ocultar solución':'Ver solución';});});
+$$('[data-all]').forEach(function(b){b.addEventListener('click',function(){
+  var ds=$$('#'+b.dataset.all+' details.sol'),open=!ds.every(function(d){return d.open;});
+  ds.forEach(function(d){d.open=open;});b.textContent=open?'Ocultar todas las soluciones':'Mostrar todas las soluciones';});});
+var saved=null;
+$$('[data-print]').forEach(function(b){b.addEventListener('click',function(){
+  var id=b.dataset.print,sol=b.dataset.sol==='1';
+  saved=$$('details.sol').map(function(d){return d.open;});
+  $$('#'+id+' details.sol').forEach(function(d){d.open=sol;});
+  document.body.classList.add('pr-'+id);document.body.classList.toggle('pr-nosol',!sol);
+  window.print();
+});});
+window.addEventListener('afterprint',function(){
+  document.body.classList.remove('pr-p1','pr-p2','pr-nosol');
+  if(saved){$$('details.sol').forEach(function(d,i){d.open=saved[i];});saved=null;}
+});
+})();
+</script>
+</body>
+</html>
